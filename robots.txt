@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /admin.html
 Disallow: /dashboard.html
 
-Sitemap: https://exilecheats.com/sitemap.xml
+Sitemap: https://exilecheats.net/sitemap.xml

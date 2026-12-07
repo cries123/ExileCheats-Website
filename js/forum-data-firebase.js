@@ -18,7 +18,7 @@ import { ForumError, SECTIONS, PAGE_SIZE, POST_GAP_SECONDS, checkName, checkThre
 
 // Must match isAdmin() in firestore.rules. Only decides which buttons are shown;
 // the rules are what actually allow or refuse a staff action.
-const STAFF_EMAIL = 'admin@exilecheats.com';
+const STAFF_EMAIL = 'criesemail123@gmail.com';
 
 const app = initializeApp(firebaseConfig, 'forum');
 const db = getFirestore(app);

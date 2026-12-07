@@ -98,7 +98,7 @@ async function initDefaults() {
 // ---- Auth (Firebase Auth) ----
 // Must match isAdmin() in firestore.rules. Forum members have email accounts in the same
 // Firebase project, so being signed in is not enough to be shown the panel.
-const ADMIN_EMAIL = 'admin@exilecheats.com';
+const ADMIN_EMAIL = 'criesemail123@gmail.com';
 const isAdminUser = (user) => !!user && !user.isAnonymous && user.email === ADMIN_EMAIL;
 
 async function adminLogin() {
@@ -581,7 +581,7 @@ function previewEmail() {
   section.style.display = 'block';
   document.getElementById('emailPreviewContent').innerHTML = `
     <div class="email-header">
-      <div class="email-row"><span class="el">From:</span> Exile Cheats &lt;noreply@exilecheats.com&gt;</div>
+      <div class="email-row"><span class="el">From:</span> Exile Cheats &lt;noreply@exilecheats.net&gt;</div>
       <div class="email-row"><span class="el">To:</span> customer@example.com</div>
       <div class="email-row"><span class="el">Subject:</span> <strong style="color:var(--text-primary);">${esc(subject)}</strong></div>
     </div>

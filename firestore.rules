@@ -4,12 +4,13 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'admin@exilecheats.com';
+      return request.auth != null && request.auth.token.email == 'criesemail123@gmail.com';
     }
 
-    // Site config — public read, admin writes only
+    // Site config — admin writes only. Only site/status and site/stats are public (pages read them).
+    // The rest (settings with the KeyAuth seller key, deliverables with the download link) is admin only.
     match /site/{docId} {
-      allow read: if true;
+      allow read: if docId in ['status', 'stats'] || isAdmin();
       allow write: if isAdmin();
     }
 
@@ -19,10 +20,10 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Licenses — public read for key validation, admin writes
+    // Licenses — anyone may look up one key they already know; only the admin may list or write
     match /licenses/{key} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get: if true;
+      allow list, write: if isAdmin();
     }
 
     // Orders — admin read/write only
@@ -191,6 +192,13 @@ service cloud.firestore {
         allow delete: if isAdmin();
       }
     }
+
+    // Reseller and HWID-reset records — admin only for now. The dashboard cannot read or
+    // write these: letting a browser edit its own balance or reset count would not be safe.
+    match /resellers/{id} { allow read, write: if isAdmin(); }
+    match /reseller_keys/{id} { allow read, write: if isAdmin(); }
+    match /hwid_resets/{id} { allow read, write: if isAdmin(); }
+    match /hwid_reset_requests/{id} { allow read, write: if isAdmin(); }
 
     // Default deny
     match /{document=**} {

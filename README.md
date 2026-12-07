@@ -24,7 +24,7 @@ Static HTML/CSS/JS — no framework, no build step. Deploy to any static hosting
 
 ## Admin Panel
 
-Default login: `admin` / `exile2024`
+Sign in with the admin account from Firebase Authentication (there is no default login).
 
 Sections: Overview, Products (CRUD), Orders (deliver/filter), Customers, Deliverables (download config + email templates), Status Management (detection + incidents), Settings.
 
