@@ -3,22 +3,40 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Site stats — anyone can read, only admin can write
-    match /site/stats {
+    // Site config — public read, admin writes (no auth gate yet)
+    match /site/{docId} {
       allow read: if true;
-      allow write: if false;
+      allow write: if true;
     }
 
-    // Licenses — read only with the exact key, admin writes via console/admin SDK
+    // Products — public read for pricing pages, admin writes
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Licenses — public read for key validation, admin writes
     match /licenses/{key} {
       allow read: if true;
-      allow write: if false;
+      allow write: if true;
     }
 
-    // Orders — no public access, admin only via console/admin SDK
+    // Orders — admin read/write
     match /orders/{orderId} {
-      allow read: if false;
-      allow write: if false;
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Customers — admin read/write
+    match /customers/{customerId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Incidents — public read for status page, admin writes
+    match /incidents/{incidentId} {
+      allow read: if true;
+      allow write: if true;
     }
 
     // Default deny

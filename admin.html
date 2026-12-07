@@ -92,8 +92,19 @@
       </div>
     </aside>
 
+    <!-- Sidebar backdrop (mobile) -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
     <!-- Main Content -->
     <main class="admin-main">
+
+      <!-- Mobile header -->
+      <div class="admin-mobile-header" id="mobileHeader">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span class="mobile-logo">EXILE<span style="color:var(--red);">CHEATS</span> Admin</span>
+      </div>
 
       <!-- ===== OVERVIEW ===== -->
       <div class="admin-page active" id="page-overview">
@@ -512,6 +523,6 @@ Dashboard: https://exilecheats.com/dashboard
     </div>
   </div>
 
-  <script src="js/admin.js"></script>
+  <script type="module" src="js/admin.js"></script>
 </body>
 </html>

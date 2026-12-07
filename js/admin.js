@@ -1,20 +1,25 @@
 /* ============================================================
    Exile Cheats — Admin Panel Logic
-   localStorage-backed CRUD, KeyAuth integration ready
+   Firebase Firestore-backed CRUD
    ============================================================ */
 
-const DB_KEYS = {
-  products: 'exile_products',
-  orders: 'exile_orders',
-  customers: 'exile_customers',
-  incidents: 'exile_incidents',
-  status: 'exile_status',
-  deliverables: 'exile_deliverables',
-  settings: 'exile_settings',
-  auth: 'exile_admin_auth'
+import {
+  db, collection, doc, getDoc, getDocs, setDoc, addDoc,
+  updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp
+} from './firebase.js';
+
+// ---- Local cache (loaded from Firestore on init) ----
+let cache = {
+  products: [],
+  orders: [],
+  customers: [],
+  incidents: [],
+  status: {},
+  deliverables: {},
+  settings: {}
 };
 
-// ---- Default data ----
+// ---- Default seed data ----
 const DEFAULT_PRODUCTS = [
   { id: 'p1', name: '1 Day Pass', price: 5.99, duration: 1, desc: '24-hour full access', features: ['Full ESP Suite','Precision Aimbot','Live Radar','Loot ESP','Auto Updates'], featured: false },
   { id: 'p2', name: '7 Day Pass', price: 14.99, duration: 7, desc: '7-day full access — most popular', features: ['Full ESP Suite','Precision Aimbot','Live Radar','Loot ESP','Auto Updates','Priority Support'], featured: true },
@@ -41,25 +46,11 @@ const DEFAULT_INCIDENTS = [
   { id: 'i3', title: 'Scheduled maintenance', desc: 'License server migration completed. No downtime for end users.', severity: 'resolved', date: '2024-11-01T08:00:00Z' }
 ];
 
-// ---- Storage helpers ----
-function db(key, val) {
-  if (val === undefined) {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
-  }
-  localStorage.setItem(key, JSON.stringify(val));
-}
+const DEFAULT_STATUS = { cheatStatus: 'undetected', gameVersion: 'v2.4.1', daysUndetected: 47 };
+const DEFAULT_DELIVERABLES = { url: '', version: '1.0', files: 'ExileRR.exe\nWebView2Loader.dll\nread.sys\nREADME.txt' };
+const DEFAULT_SETTINGS = { username: 'admin', password: 'exile2024', sellerKey: '' };
 
-function initDefaults() {
-  if (!db(DB_KEYS.products)) db(DB_KEYS.products, DEFAULT_PRODUCTS);
-  if (!db(DB_KEYS.orders)) db(DB_KEYS.orders, DEFAULT_ORDERS);
-  if (!db(DB_KEYS.customers)) db(DB_KEYS.customers, DEFAULT_CUSTOMERS);
-  if (!db(DB_KEYS.incidents)) db(DB_KEYS.incidents, DEFAULT_INCIDENTS);
-  if (!db(DB_KEYS.status)) db(DB_KEYS.status, { cheatStatus: 'undetected', gameVersion: 'v2.4.1', daysUndetected: 47 });
-  if (!db(DB_KEYS.deliverables)) db(DB_KEYS.deliverables, { url: '', version: '1.0', files: 'ExileRR.exe\nWebView2Loader.dll\nread.sys\nREADME.txt' });
-  if (!db(DB_KEYS.settings)) db(DB_KEYS.settings, { username: 'admin', password: 'exile2024', sellerKey: '' });
-}
-
+// ---- Helpers ----
 function uid() { return Math.random().toString(36).substring(2, 10); }
 
 function genKey() {
@@ -69,25 +60,104 @@ function genKey() {
 }
 
 function fmtDate(iso) {
+  if (!iso) return '—';
   return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 function fmtMoney(n) { return '$' + Number(n).toFixed(2); }
 
+// ---- Firestore helpers ----
+async function loadCollection(name) {
+  const snap = await getDocs(collection(db, name));
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+async function loadConfig(name) {
+  const snap = await getDoc(doc(db, 'site', name));
+  return snap.exists() ? snap.data() : null;
+}
+
+async function saveConfig(name, data) {
+  await setDoc(doc(db, 'site', name), data, { merge: true });
+}
+
+// ---- Init: seed defaults if Firestore is empty ----
+async function initDefaults() {
+  const products = await loadCollection('products');
+  if (products.length === 0) {
+    for (const p of DEFAULT_PRODUCTS) await setDoc(doc(db, 'products', p.id), p);
+    cache.products = [...DEFAULT_PRODUCTS];
+  } else {
+    cache.products = products;
+  }
+
+  const orders = await loadCollection('orders');
+  if (orders.length === 0) {
+    for (const o of DEFAULT_ORDERS) await setDoc(doc(db, 'orders', o.id), o);
+    cache.orders = [...DEFAULT_ORDERS];
+  } else {
+    cache.orders = orders;
+  }
+
+  const customers = await loadCollection('customers');
+  if (customers.length === 0) {
+    for (const c of DEFAULT_CUSTOMERS) await setDoc(doc(db, 'customers', c.id), c);
+    cache.customers = [...DEFAULT_CUSTOMERS];
+  } else {
+    cache.customers = customers;
+  }
+
+  const incidents = await loadCollection('incidents');
+  if (incidents.length === 0) {
+    for (const i of DEFAULT_INCIDENTS) await setDoc(doc(db, 'incidents', i.id), i);
+    cache.incidents = [...DEFAULT_INCIDENTS];
+  } else {
+    cache.incidents = incidents;
+  }
+
+  const status = await loadConfig('status');
+  cache.status = status || { ...DEFAULT_STATUS };
+  if (!status) await saveConfig('status', DEFAULT_STATUS);
+
+  const deliverables = await loadConfig('deliverables');
+  cache.deliverables = deliverables || { ...DEFAULT_DELIVERABLES };
+  if (!deliverables) await saveConfig('deliverables', DEFAULT_DELIVERABLES);
+
+  const settings = await loadConfig('settings');
+  cache.settings = settings || { ...DEFAULT_SETTINGS };
+  if (!settings) await saveConfig('settings', DEFAULT_SETTINGS);
+}
+
 // ---- Auth ----
-function adminLogin() {
+async function adminLogin() {
   const user = document.getElementById('adminUser').value.trim();
   const pass = document.getElementById('adminPass').value;
-  const settings = db(DB_KEYS.settings);
+  const btn = document.querySelector('#adminLogin .btn-primary');
+  const err = document.getElementById('loginError');
 
-  if (user === (settings?.username || 'admin') && pass === (settings?.password || 'exile2024')) {
-    sessionStorage.setItem('exile_admin', 'true');
-    showPanel();
-  } else {
-    const err = document.getElementById('loginError');
-    err.textContent = 'Invalid credentials.';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="display:inline-block;width:16px;height:16px;border-width:2px;margin:0 auto;"></span>';
+  err.classList.remove('visible');
+
+  try {
+    const settings = await loadConfig('settings');
+    const checkUser = settings?.username || 'admin';
+    const checkPass = settings?.password || 'exile2024';
+
+    if (user === checkUser && pass === checkPass) {
+      sessionStorage.setItem('exile_admin', 'true');
+      await showPanel();
+    } else {
+      err.textContent = 'Invalid credentials.';
+      err.classList.add('visible');
+    }
+  } catch (e) {
+    err.textContent = 'Connection error. Check your network.';
     err.classList.add('visible');
   }
+
+  btn.disabled = false;
+  btn.textContent = 'Sign In';
 }
 
 function adminLogout() {
@@ -95,29 +165,50 @@ function adminLogout() {
   location.reload();
 }
 
-function showPanel() {
+async function showPanel() {
   document.getElementById('adminLogin').style.display = 'none';
   document.getElementById('adminPanel').style.display = 'flex';
-  renderAll();
+
+  showLoading(true);
+  try {
+    await initDefaults();
+    renderAll();
+  } catch (e) {
+    console.error('Failed to load admin data:', e);
+    showToast('Error loading data — check console');
+  }
+  showLoading(false);
+}
+
+function showLoading(on) {
+  let el = document.getElementById('adminLoading');
+  if (!el && on) {
+    el = document.createElement('div');
+    el.id = 'adminLoading';
+    el.style.cssText = 'position:fixed;inset:0;background:rgba(6,6,11,0.85);z-index:500;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;';
+    el.innerHTML = '<div class="spinner" style="width:32px;height:32px;"></div><div style="font-size:0.78rem;color:var(--text-secondary);">Loading admin data...</div>';
+    document.body.appendChild(el);
+  }
+  if (el) el.style.display = on ? 'flex' : 'none';
 }
 
 // ---- Init ----
-document.addEventListener('DOMContentLoaded', () => {
-  initDefaults();
+document.addEventListener('DOMContentLoaded', async () => {
   if (sessionStorage.getItem('exile_admin') === 'true') {
-    showPanel();
+    await showPanel();
   }
 
   document.getElementById('adminPass').addEventListener('keydown', e => {
     if (e.key === 'Enter') adminLogin();
   });
 
-  // Sidebar navigation
   document.querySelectorAll('.sidebar-nav-item[data-page]').forEach(btn => {
-    btn.addEventListener('click', () => switchPage(btn.dataset.page));
+    btn.addEventListener('click', () => {
+      switchPage(btn.dataset.page);
+      closeSidebarMobile();
+    });
   });
 
-  // Close modals on overlay click
   document.querySelectorAll('.modal-overlay').forEach(overlay => {
     overlay.addEventListener('click', e => {
       if (e.target === overlay) overlay.classList.remove('visible');
@@ -125,12 +216,27 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+// ---- Sidebar toggle (mobile) ----
+function toggleSidebar() {
+  const sidebar = document.querySelector('.admin-sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  sidebar.classList.toggle('open');
+  backdrop.classList.toggle('visible');
+}
+
+function closeSidebarMobile() {
+  const sidebar = document.querySelector('.admin-sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  sidebar.classList.remove('open');
+  backdrop.classList.remove('visible');
+}
+
+// ---- Page navigation ----
 function switchPage(page) {
   document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.sidebar-nav-item[data-page]').forEach(b => b.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
   document.querySelector(`[data-page="${page}"]`).classList.add('active');
-  renderAll();
 }
 
 // ---- Render everything ----
@@ -147,8 +253,8 @@ function renderAll() {
 
 // ---- OVERVIEW ----
 function renderOverview() {
-  const orders = db(DB_KEYS.orders) || [];
-  const products = db(DB_KEYS.products) || [];
+  const orders = cache.orders;
+  const products = cache.products;
 
   const revenue = orders.reduce((s, o) => s + (o.amount || 0), 0);
   const activeKeys = orders.filter(o => o.delivery === 'delivered').length;
@@ -177,7 +283,7 @@ function renderOverview() {
 
 // ---- PRODUCTS ----
 function renderProducts() {
-  const products = db(DB_KEYS.products) || [];
+  const products = cache.products;
   const tbody = document.getElementById('productsBody');
   tbody.innerHTML = products.map(p => `<tr>
     <td><strong style="color:var(--text-primary);">${p.name}</strong><br><span class="mono">${p.desc}</span></td>
@@ -194,7 +300,7 @@ function renderProducts() {
   </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-tertiary);">No products. Add one above.</td></tr>';
 }
 
-function openProductModal(id) {
+function openProductModal() {
   document.getElementById('productEditId').value = '';
   document.getElementById('productModalTitle').textContent = 'Add Product';
   document.getElementById('prodName').value = '';
@@ -207,8 +313,7 @@ function openProductModal(id) {
 }
 
 function editProduct(id) {
-  const products = db(DB_KEYS.products) || [];
-  const p = products.find(x => x.id === id);
+  const p = cache.products.find(x => x.id === id);
   if (!p) return;
   document.getElementById('productEditId').value = id;
   document.getElementById('productModalTitle').textContent = 'Edit Product';
@@ -221,8 +326,7 @@ function editProduct(id) {
   document.getElementById('productModal').classList.add('visible');
 }
 
-function saveProduct() {
-  const products = db(DB_KEYS.products) || [];
+async function saveProduct() {
   const editId = document.getElementById('productEditId').value;
   const data = {
     name: document.getElementById('prodName').value.trim(),
@@ -235,23 +339,37 @@ function saveProduct() {
 
   if (!data.name || !data.price) return;
 
-  if (editId) {
-    const idx = products.findIndex(p => p.id === editId);
-    if (idx >= 0) products[idx] = { ...products[idx], ...data };
-  } else {
-    products.push({ id: 'p' + uid(), ...data });
+  try {
+    if (editId) {
+      await updateDoc(doc(db, 'products', editId), data);
+      const idx = cache.products.findIndex(p => p.id === editId);
+      if (idx >= 0) cache.products[idx] = { ...cache.products[idx], ...data };
+    } else {
+      const newId = 'p' + uid();
+      const newProduct = { id: newId, ...data };
+      await setDoc(doc(db, 'products', newId), newProduct);
+      cache.products.push(newProduct);
+    }
+    closeModal('productModal');
+    renderAll();
+    showToast('Product saved');
+  } catch (e) {
+    showToast('Error saving product');
+    console.error(e);
   }
-
-  db(DB_KEYS.products, products);
-  closeModal('productModal');
-  renderAll();
 }
 
-function deleteProduct(id) {
+async function deleteProduct(id) {
   if (!confirm('Delete this product?')) return;
-  const products = (db(DB_KEYS.products) || []).filter(p => p.id !== id);
-  db(DB_KEYS.products, products);
-  renderAll();
+  try {
+    await deleteDoc(doc(db, 'products', id));
+    cache.products = cache.products.filter(p => p.id !== id);
+    renderAll();
+    showToast('Product deleted');
+  } catch (e) {
+    showToast('Error deleting product');
+    console.error(e);
+  }
 }
 
 // ---- ORDERS ----
@@ -272,8 +390,8 @@ function filterOrders(f) {
 }
 
 function renderOrders() {
-  const orders = db(DB_KEYS.orders) || [];
-  const products = db(DB_KEYS.products) || [];
+  const orders = cache.orders;
+  const products = cache.products;
   const filtered = orderFilter === 'all' ? orders : orders.filter(o => o.delivery === orderFilter);
   const sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
 
@@ -299,7 +417,7 @@ function renderOrders() {
 }
 
 function openOrderModal() {
-  const products = db(DB_KEYS.products) || [];
+  const products = cache.products;
   const select = document.getElementById('orderProduct');
   select.innerHTML = products.map(p => `<option value="${p.id}">${p.name} — ${fmtMoney(p.price)}</option>`).join('');
   document.getElementById('orderEmail').value = '';
@@ -309,75 +427,86 @@ function openOrderModal() {
   document.getElementById('orderModal').classList.add('visible');
 }
 
-function createOrder() {
-  const orders = db(DB_KEYS.orders) || [];
-  const customers = db(DB_KEYS.customers) || [];
-  const products = db(DB_KEYS.products) || [];
-
+async function createOrder() {
   const email = document.getElementById('orderEmail').value.trim();
   const username = document.getElementById('orderUsername').value.trim();
   const productId = document.getElementById('orderProduct').value;
   const key = document.getElementById('orderKey').value.trim() || genKey();
   const sendEmail = document.getElementById('orderSendEmail').classList.contains('on');
-  const product = products.find(p => p.id === productId);
+  const product = cache.products.find(p => p.id === productId);
 
   if (!email || !username || !productId) return;
 
-  // Find or create customer
-  let customer = customers.find(c => c.email === email);
-  if (!customer) {
-    customer = { id: 'c' + uid(), username, email, joined: new Date().toISOString() };
-    customers.push(customer);
-    db(DB_KEYS.customers, customers);
-  }
+  try {
+    let customer = cache.customers.find(c => c.email === email);
+    if (!customer) {
+      const custId = 'c' + uid();
+      customer = { id: custId, username, email, joined: new Date().toISOString() };
+      await setDoc(doc(db, 'customers', custId), customer);
+      cache.customers.push(customer);
+    }
 
-  const orderId = 'ORD-' + String(orders.length + 1).padStart(3, '0');
-  const order = {
-    id: orderId,
-    customerId: customer.id,
-    email,
-    username,
-    productId,
-    key,
-    amount: product?.price || 0,
-    delivery: sendEmail ? 'delivered' : 'pending',
-    date: new Date().toISOString()
-  };
+    const orderId = 'ORD-' + String(cache.orders.length + 1).padStart(3, '0');
+    const order = {
+      id: orderId,
+      customerId: customer.id,
+      email,
+      username,
+      productId,
+      key,
+      amount: product?.price || 0,
+      delivery: sendEmail ? 'delivered' : 'pending',
+      date: new Date().toISOString()
+    };
 
-  orders.push(order);
-  db(DB_KEYS.orders, orders);
-  closeModal('orderModal');
-  renderAll();
-
-  if (sendEmail) {
-    showToast(`Order ${orderId} created and delivered to ${email}`);
-  } else {
-    showToast(`Order ${orderId} created — pending delivery`);
-  }
-}
-
-function deliverOrder(id) {
-  const orders = db(DB_KEYS.orders) || [];
-  const idx = orders.findIndex(o => o.id === id);
-  if (idx >= 0) {
-    orders[idx].delivery = 'delivered';
-    db(DB_KEYS.orders, orders);
+    await setDoc(doc(db, 'orders', orderId), order);
+    cache.orders.push(order);
+    closeModal('orderModal');
     renderAll();
-    showToast(`${id} marked as delivered — email sent to ${orders[idx].email}`);
+
+    if (sendEmail) {
+      showToast(`Order ${orderId} created and delivered to ${email}`);
+    } else {
+      showToast(`Order ${orderId} created — pending delivery`);
+    }
+  } catch (e) {
+    showToast('Error creating order');
+    console.error(e);
   }
 }
 
-function deleteOrder(id) {
+async function deliverOrder(id) {
+  try {
+    await updateDoc(doc(db, 'orders', id), { delivery: 'delivered' });
+    const idx = cache.orders.findIndex(o => o.id === id);
+    if (idx >= 0) {
+      cache.orders[idx].delivery = 'delivered';
+      renderAll();
+      showToast(`${id} marked as delivered`);
+    }
+  } catch (e) {
+    showToast('Error updating order');
+    console.error(e);
+  }
+}
+
+async function deleteOrder(id) {
   if (!confirm('Delete this order?')) return;
-  const orders = (db(DB_KEYS.orders) || []).filter(o => o.id !== id);
-  db(DB_KEYS.orders, orders);
-  renderAll();
+  try {
+    await deleteDoc(doc(db, 'orders', id));
+    cache.orders = cache.orders.filter(o => o.id !== id);
+    renderAll();
+    showToast('Order deleted');
+  } catch (e) {
+    showToast('Error deleting order');
+    console.error(e);
+  }
 }
 
 // ---- CUSTOMERS ----
 function renderCustomers() {
-  const customers = db(DB_KEYS.customers) || [];
-  const orders = db(DB_KEYS.orders) || [];
+  const customers = cache.customers;
+  const orders = cache.orders;
 
   const tbody = document.getElementById('customersBody');
   tbody.innerHTML = customers.map(c => {
@@ -405,51 +534,70 @@ function openCustomerModal() {
   document.getElementById('customerModal').classList.add('visible');
 }
 
-function addCustomer() {
-  const customers = db(DB_KEYS.customers) || [];
+async function addCustomer() {
   const username = document.getElementById('custUsername').value.trim();
   const email = document.getElementById('custEmail').value.trim();
   if (!username || !email) return;
 
-  customers.push({ id: 'c' + uid(), username, email, joined: new Date().toISOString() });
-  db(DB_KEYS.customers, customers);
-  closeModal('customerModal');
-  renderAll();
+  try {
+    const custId = 'c' + uid();
+    const customer = { id: custId, username, email, joined: new Date().toISOString() };
+    await setDoc(doc(db, 'customers', custId), customer);
+    cache.customers.push(customer);
+    closeModal('customerModal');
+    renderAll();
+    showToast('Customer added');
+  } catch (e) {
+    showToast('Error adding customer');
+    console.error(e);
+  }
 }
 
 function viewCustomer(id) {
-  // Switch to orders filtered by this customer
   switchPage('orders');
 }
 
-function deleteCustomer(id) {
+async function deleteCustomer(id) {
   if (!confirm('Delete this customer? Their orders will remain.')) return;
-  const customers = (db(DB_KEYS.customers) || []).filter(c => c.id !== id);
-  db(DB_KEYS.customers, customers);
-  renderAll();
+  try {
+    await deleteDoc(doc(db, 'customers', id));
+    cache.customers = cache.customers.filter(c => c.id !== id);
+    renderAll();
+    showToast('Customer deleted');
+  } catch (e) {
+    showToast('Error deleting customer');
+    console.error(e);
+  }
 }
 
 // ---- DELIVERABLES ----
 function renderDeliverables() {
-  const d = db(DB_KEYS.deliverables) || {};
+  const d = cache.deliverables;
   document.getElementById('deliverableUrl').value = d.url || '';
   document.getElementById('deliverableVersion').value = d.version || '1.0';
   document.getElementById('deliverableFiles').value = d.files || '';
 }
 
-function saveDeliverables() {
-  db(DB_KEYS.deliverables, {
+async function saveDeliverables() {
+  const data = {
     url: document.getElementById('deliverableUrl').value.trim(),
     version: document.getElementById('deliverableVersion').value.trim(),
     files: document.getElementById('deliverableFiles').value
-  });
-  showToast('Deliverable configuration saved');
+  };
+  try {
+    await saveConfig('deliverables', data);
+    cache.deliverables = data;
+    showToast('Deliverable configuration saved');
+  } catch (e) {
+    showToast('Error saving deliverables');
+    console.error(e);
+  }
 }
 
 function previewEmail() {
   const subject = document.getElementById('emailSubject').value;
   const body = document.getElementById('emailBody').value;
-  const d = db(DB_KEYS.deliverables) || {};
+  const d = cache.deliverables;
 
   const rendered = body
     .replace(/{key}/g, 'EXILE-XXXXX-XXXXX-XXXXX-XXXXX')
@@ -471,24 +619,31 @@ function previewEmail() {
 
 // ---- STATUS ----
 function renderStatus() {
-  const s = db(DB_KEYS.status) || {};
+  const s = cache.status;
   document.getElementById('cheatStatusSelect').value = s.cheatStatus || 'undetected';
   document.getElementById('gameVersion').value = s.gameVersion || '';
   document.getElementById('daysUd').value = s.daysUndetected || 0;
 }
 
-function saveStatus() {
-  db(DB_KEYS.status, {
+async function saveStatus() {
+  const data = {
     cheatStatus: document.getElementById('cheatStatusSelect').value,
     gameVersion: document.getElementById('gameVersion').value.trim(),
     daysUndetected: parseInt(document.getElementById('daysUd').value) || 0
-  });
-  showToast('Status updated — changes reflect on the public status page');
+  };
+  try {
+    await saveConfig('status', data);
+    cache.status = data;
+    showToast('Status updated — changes reflect on the public status page');
+  } catch (e) {
+    showToast('Error saving status');
+    console.error(e);
+  }
 }
 
 // ---- INCIDENTS ----
 function renderIncidents() {
-  const incidents = db(DB_KEYS.incidents) || [];
+  const incidents = cache.incidents;
   const sorted = [...incidents].sort((a, b) => new Date(b.date) - new Date(a.date));
 
   const tbody = document.getElementById('incidentsBody');
@@ -510,49 +665,63 @@ function renderIncidents() {
   </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--text-tertiary);">No incidents recorded</td></tr>';
 }
 
-function addIncident() {
-  const incidents = db(DB_KEYS.incidents) || [];
+async function addIncident() {
   const title = document.getElementById('incidentTitle').value.trim();
   const desc = document.getElementById('incidentDesc').value.trim();
   const severity = document.getElementById('incidentSeverity').value;
 
   if (!title) return;
 
-  incidents.push({
-    id: 'i' + uid(),
-    title,
-    desc,
-    severity,
-    date: new Date().toISOString()
-  });
+  try {
+    const incidentId = 'i' + uid();
+    const incident = { id: incidentId, title, desc, severity, date: new Date().toISOString() };
+    await setDoc(doc(db, 'incidents', incidentId), incident);
+    cache.incidents.push(incident);
 
-  db(DB_KEYS.incidents, incidents);
-  document.getElementById('incidentTitle').value = '';
-  document.getElementById('incidentDesc').value = '';
-  renderIncidents();
-  showToast('Incident posted');
+    document.getElementById('incidentTitle').value = '';
+    document.getElementById('incidentDesc').value = '';
+    renderIncidents();
+    showToast('Incident posted');
+  } catch (e) {
+    showToast('Error posting incident');
+    console.error(e);
+  }
 }
 
-function deleteIncident(id) {
+async function deleteIncident(id) {
   if (!confirm('Delete this incident?')) return;
-  const incidents = (db(DB_KEYS.incidents) || []).filter(i => i.id !== id);
-  db(DB_KEYS.incidents, incidents);
-  renderIncidents();
+  try {
+    await deleteDoc(doc(db, 'incidents', id));
+    cache.incidents = cache.incidents.filter(i => i.id !== id);
+    renderIncidents();
+    showToast('Incident deleted');
+  } catch (e) {
+    showToast('Error deleting incident');
+    console.error(e);
+  }
 }
 
 // ---- SETTINGS ----
-function saveSettings() {
-  const current = db(DB_KEYS.settings) || {};
+async function saveSettings() {
+  const current = cache.settings;
   const newUser = document.getElementById('settingsUser').value.trim();
   const newPass = document.getElementById('settingsPass').value;
   const sellerKey = document.getElementById('settingsSellerKey').value.trim();
 
-  db(DB_KEYS.settings, {
+  const data = {
     username: newUser || current.username,
     password: newPass || current.password,
     sellerKey
-  });
-  showToast('Settings saved');
+  };
+
+  try {
+    await saveConfig('settings', data);
+    cache.settings = data;
+    showToast('Settings saved');
+  } catch (e) {
+    showToast('Error saving settings');
+    console.error(e);
+  }
 }
 
 // ---- Helpers ----
@@ -561,7 +730,7 @@ function closeModal(id) {
 }
 
 function updatePendingBadge() {
-  const orders = db(DB_KEYS.orders) || [];
+  const orders = cache.orders;
   const pending = orders.filter(o => o.delivery === 'pending').length;
   const badge = document.getElementById('pendingBadge');
   if (pending > 0) {
@@ -572,7 +741,6 @@ function updatePendingBadge() {
   }
 }
 
-// Toast notification
 function showToast(msg) {
   let toast = document.getElementById('adminToast');
   if (!toast) {
@@ -600,3 +768,14 @@ function showToast(msg) {
     toast.style.opacity = '0';
   }, 3000);
 }
+
+// ---- Expose to window for inline onclick handlers ----
+Object.assign(window, {
+  adminLogin, adminLogout, switchPage, toggleSidebar,
+  openProductModal, editProduct, saveProduct, deleteProduct,
+  filterOrders, openOrderModal, createOrder, deliverOrder, deleteOrder,
+  openCustomerModal, addCustomer, viewCustomer, deleteCustomer,
+  saveDeliverables, previewEmail,
+  saveStatus, addIncident, deleteIncident,
+  saveSettings, closeModal
+});
