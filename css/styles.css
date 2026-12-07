@@ -1245,6 +1245,7 @@ img {
     max-width: 360px;
   }
   .hero-stat-divider { display: none; }
+  .scroll-indicator { display: none; }
   .hero-actions { flex-direction: column; }
   .pricing-grid { grid-template-columns: 1fr; }
   .testimonials-grid { grid-template-columns: 1fr; }
