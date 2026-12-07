@@ -3,38 +3,42 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Site config — public read, authenticated writes only
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'admin@exilecheats.com';
+    }
+
+    // Site config — public read, admin writes only
     match /site/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
-    // Products — public read for pricing pages, authenticated writes
+    // Products — public read for pricing pages, admin writes
     match /products/{productId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
-    // Licenses — public read for key validation, authenticated writes
+    // Licenses — public read for key validation, admin writes
     match /licenses/{key} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
-    // Orders — authenticated read/write only
+    // Orders — admin read/write only
     match /orders/{orderId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isAdmin();
     }
 
-    // Customers — authenticated read/write only
+    // Customers — admin read/write only
     match /customers/{customerId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isAdmin();
     }
 
-    // Incidents — public read for status page, authenticated writes
+    // Incidents — public read for status page, admin writes
     match /incidents/{incidentId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     // Default deny

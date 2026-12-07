@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Status — Exile Cheats</title>
+  <meta name="description" content="Real-time detection and service status for all Exile Cheats products. Check uptime, incidents, and anti-cheat status.">
+  <meta property="og:title" content="Status — Exile Cheats">
+  <meta property="og:description" content="Real-time detection and service status for all Exile Cheats products.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/preview.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
 </head>
@@ -262,16 +270,17 @@
           container.innerHTML = '<p style="font-size:0.82rem;color:var(--text-tertiary);text-align:center;padding:24px;">No incidents recorded.</p>';
         } else {
           const severityColors = { resolved: 'var(--green)', partial: 'var(--yellow)', major: 'var(--red)' };
+          const esc = s => s == null ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
           container.innerHTML = incSnap.docs.map(d => {
             const i = d.data();
             const date = i.date ? new Date(i.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
             const color = severityColors[i.severity] || 'var(--green)';
             return `<div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid ${color};">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-                <span style="font-size:0.82rem;font-weight:600;">${i.title || ''}</span>
+                <span style="font-size:0.82rem;font-weight:600;">${esc(i.title)}</span>
                 <span style="font-size:0.68rem;color:var(--text-tertiary);">${date}</span>
               </div>
-              <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">${i.desc || ''}</p>
+              <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">${esc(i.desc)}</p>
             </div>`;
           }).join('');
         }

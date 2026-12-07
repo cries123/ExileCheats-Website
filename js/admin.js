@@ -46,6 +46,11 @@ function fmtDate(iso) {
 
 function fmtMoney(n) { return '$' + Number(n).toFixed(2); }
 
+function esc(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
 // ---- Firestore helpers ----
 async function loadCollection(name) {
   const snap = await getDocs(collection(db, name));
@@ -232,11 +237,11 @@ function renderOverview() {
   tbody.innerHTML = recent.map(o => {
     const prod = products.find(p => p.id === o.productId);
     return `<tr>
-      <td class="mono">${o.id}</td>
-      <td>${o.username || '—'}</td>
-      <td>${prod ? prod.name : '—'}</td>
+      <td class="mono">${esc(o.id)}</td>
+      <td>${esc(o.username) || '—'}</td>
+      <td>${prod ? esc(prod.name) : '—'}</td>
       <td>${fmtMoney(o.amount)}</td>
-      <td><span class="delivery-badge ${o.delivery}">${o.delivery}</span></td>
+      <td><span class="delivery-badge ${esc(o.delivery)}">${esc(o.delivery)}</span></td>
       <td class="mono">${fmtDate(o.date)}</td>
     </tr>`;
   }).join('') || '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-tertiary);">No orders yet</td></tr>';
@@ -247,15 +252,15 @@ function renderProducts() {
   const products = cache.products;
   const tbody = document.getElementById('productsBody');
   tbody.innerHTML = products.map(p => `<tr>
-    <td data-label="Name"><strong style="color:var(--text-primary);">${p.name}</strong><br><span class="mono">${p.desc}</span></td>
+    <td data-label="Name"><strong style="color:var(--text-primary);">${esc(p.name)}</strong><br><span class="mono">${esc(p.desc)}</span></td>
     <td data-label="Price" style="color:var(--text-primary);font-weight:600;">${fmtMoney(p.price)}</td>
     <td data-label="Duration">${p.duration} day${p.duration !== 1 ? 's' : ''}</td>
     <td data-label="Features">${p.features?.length || 0} features</td>
     <td data-label="Featured">${p.featured ? '<span style="color:var(--red);font-weight:600;">Yes</span>' : '—'}</td>
     <td data-label="">
       <div class="table-actions">
-        <button onclick="editProduct('${p.id}')">Edit</button>
-        <button class="danger" onclick="deleteProduct('${p.id}')">Delete</button>
+        <button onclick="editProduct('${esc(p.id)}')">Edit</button>
+        <button class="danger" onclick="deleteProduct('${esc(p.id)}')">Delete</button>
       </div>
     </td>
   </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-tertiary);">No products. Add one above.</td></tr>';
@@ -360,17 +365,17 @@ function renderOrders() {
   tbody.innerHTML = sorted.map(o => {
     const prod = products.find(p => p.id === o.productId);
     return `<tr>
-      <td data-label="Order" class="mono">${o.id}</td>
-      <td data-label="User">${o.username || '—'}</td>
-      <td data-label="Email" class="mono" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.email || '—'}</td>
-      <td data-label="Product">${prod ? prod.name : '—'}</td>
-      <td data-label="Key" class="mono" style="font-size:0.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${o.key}">${o.key}</td>
-      <td data-label="Status"><span class="delivery-badge ${o.delivery}">${o.delivery}</span></td>
+      <td data-label="Order" class="mono">${esc(o.id)}</td>
+      <td data-label="User">${esc(o.username) || '—'}</td>
+      <td data-label="Email" class="mono" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(o.email) || '—'}</td>
+      <td data-label="Product">${prod ? esc(prod.name) : '—'}</td>
+      <td data-label="Key" class="mono" style="font-size:0.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(o.key)}">${esc(o.key)}</td>
+      <td data-label="Status"><span class="delivery-badge ${esc(o.delivery)}">${esc(o.delivery)}</span></td>
       <td data-label="Date" class="mono">${fmtDate(o.date)}</td>
       <td data-label="">
         <div class="table-actions">
-          ${o.delivery === 'pending' ? `<button class="deliver" onclick="deliverOrder('${o.id}')">Deliver</button>` : ''}
-          <button class="danger" onclick="deleteOrder('${o.id}')">Delete</button>
+          ${o.delivery === 'pending' ? `<button class="deliver" onclick="deliverOrder('${esc(o.id)}')">Deliver</button>` : ''}
+          <button class="danger" onclick="deleteOrder('${esc(o.id)}')">Delete</button>
         </div>
       </td>
     </tr>`;
@@ -380,7 +385,7 @@ function renderOrders() {
 function openOrderModal() {
   const products = cache.products;
   const select = document.getElementById('orderProduct');
-  select.innerHTML = products.map(p => `<option value="${p.id}">${p.name} — ${fmtMoney(p.price)}</option>`).join('');
+  select.innerHTML = products.map(p => `<option value="${esc(p.id)}">${esc(p.name)} — ${fmtMoney(p.price)}</option>`).join('');
   document.getElementById('orderEmail').value = '';
   document.getElementById('orderUsername').value = '';
   document.getElementById('orderKey').value = '';
@@ -474,15 +479,15 @@ function renderCustomers() {
     const custOrders = orders.filter(o => o.customerId === c.id);
     const activeKey = custOrders.find(o => o.delivery === 'delivered');
     return `<tr>
-      <td data-label="User" style="color:var(--text-primary);font-weight:500;">${c.username}</td>
-      <td data-label="Email" class="mono">${c.email}</td>
+      <td data-label="User" style="color:var(--text-primary);font-weight:500;">${esc(c.username)}</td>
+      <td data-label="Email" class="mono">${esc(c.email)}</td>
       <td data-label="Orders">${custOrders.length}</td>
-      <td data-label="Key" class="mono" style="font-size:0.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${activeKey?.key || ''}">${activeKey?.key || '—'}</td>
+      <td data-label="Key" class="mono" style="font-size:0.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(activeKey?.key)}">${esc(activeKey?.key) || '—'}</td>
       <td data-label="Joined" class="mono">${fmtDate(c.joined)}</td>
       <td data-label="">
         <div class="table-actions">
-          <button onclick="viewCustomer('${c.id}')">View</button>
-          <button class="danger" onclick="deleteCustomer('${c.id}')">Delete</button>
+          <button onclick="viewCustomer('${esc(c.id)}')">View</button>
+          <button class="danger" onclick="deleteCustomer('${esc(c.id)}')">Delete</button>
         </div>
       </td>
     </tr>`;
@@ -572,9 +577,9 @@ function previewEmail() {
     <div class="email-header">
       <div class="email-row"><span class="el">From:</span> Exile Cheats &lt;noreply@exilecheats.com&gt;</div>
       <div class="email-row"><span class="el">To:</span> customer@example.com</div>
-      <div class="email-row"><span class="el">Subject:</span> <strong style="color:var(--text-primary);">${subject}</strong></div>
+      <div class="email-row"><span class="el">Subject:</span> <strong style="color:var(--text-primary);">${esc(subject)}</strong></div>
     </div>
-    <pre style="white-space:pre-wrap;font-family:var(--font);font-size:0.78rem;margin:0;">${rendered}</pre>
+    <pre style="white-space:pre-wrap;font-family:var(--font);font-size:0.78rem;margin:0;">${esc(rendered)}</pre>
   `;
 }
 
@@ -614,13 +619,13 @@ function renderIncidents() {
   tbody.innerHTML = sorted.map(i => `<tr>
     <td data-label="Date" class="mono">${fmtDate(i.date)}</td>
     <td data-label="Incident">
-      <strong style="color:var(--text-primary);">${i.title}</strong>
-      <br><span class="mono">${i.desc?.substring(0, 60)}${i.desc?.length > 60 ? '...' : ''}</span>
+      <strong style="color:var(--text-primary);">${esc(i.title)}</strong>
+      <br><span class="mono">${esc(i.desc?.substring(0, 60))}${i.desc?.length > 60 ? '...' : ''}</span>
     </td>
-    <td data-label="Severity"><span style="color:${severityColors[i.severity] || 'var(--text-tertiary)'};font-weight:600;font-size:0.72rem;">${severityLabels[i.severity] || i.severity}</span></td>
+    <td data-label="Severity"><span style="color:${severityColors[i.severity] || 'var(--text-tertiary)'};font-weight:600;font-size:0.72rem;">${severityLabels[i.severity] || esc(i.severity)}</span></td>
     <td data-label="">
       <div class="table-actions">
-        <button class="danger" onclick="deleteIncident('${i.id}')">Delete</button>
+        <button class="danger" onclick="deleteIncident('${esc(i.id)}')">Delete</button>
       </div>
     </td>
   </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--text-tertiary);">No incidents recorded</td></tr>';
