@@ -3,40 +3,38 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Site config — public read, admin writes (no auth gate yet)
+    // Site config — public read, authenticated writes only
     match /site/{docId} {
       allow read: if true;
-      allow write: if true;
+      allow write: if request.auth != null;
     }
 
-    // Products — public read for pricing pages, admin writes
+    // Products — public read for pricing pages, authenticated writes
     match /products/{productId} {
       allow read: if true;
-      allow write: if true;
+      allow write: if request.auth != null;
     }
 
-    // Licenses — public read for key validation, admin writes
+    // Licenses — public read for key validation, authenticated writes
     match /licenses/{key} {
       allow read: if true;
-      allow write: if true;
+      allow write: if request.auth != null;
     }
 
-    // Orders — admin read/write
+    // Orders — authenticated read/write only
     match /orders/{orderId} {
-      allow read: if true;
-      allow write: if true;
+      allow read, write: if request.auth != null;
     }
 
-    // Customers — admin read/write
+    // Customers — authenticated read/write only
     match /customers/{customerId} {
-      allow read: if true;
-      allow write: if true;
+      allow read, write: if request.auth != null;
     }
 
-    // Incidents — public read for status page, admin writes
+    // Incidents — public read for status page, authenticated writes
     match /incidents/{incidentId} {
       allow read: if true;
-      allow write: if true;
+      allow write: if request.auth != null;
     }
 
     // Default deny

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Exile Cheats</title>
+  <meta name="description" content="Page not found — Exile Cheats">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header" id="header">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
+          <path d="M14 15.5l2 2 4-4" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        EXILE<span>CHEATS</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="products.html">Products</a></li>
+          <li><a href="status.html">Status</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-cta">
+        <a href="dashboard.html" class="btn btn-ghost btn-sm">Dashboard</a>
+        <a href="products.html" class="btn btn-primary btn-sm">Get Access</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 404 ===== -->
+  <section style="display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:120px 24px 80px;">
+    <div>
+      <div style="font-size:8rem;font-weight:800;line-height:1;color:var(--red);opacity:0.15;margin-bottom:-16px;">404</div>
+      <h1 style="font-size:2rem;font-weight:700;color:var(--text-primary);margin-bottom:12px;">Page Not Found</h1>
+      <p style="color:var(--text-secondary);max-width:400px;margin:0 auto 32px;line-height:1.6;">
+        The page you're looking for doesn't exist or has been moved.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-primary btn-sm">Back to Home</a>
+        <a href="products.html" class="btn btn-ghost btn-sm">Browse Products</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
+              <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
+            </svg>
+            EXILE<span>CHEATS</span>
+          </a>
+          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Products</h4>
+          <ul>
+            <li><a href="products.html">All Products</a></li>
+            <li><a href="exile-rr.html">Exile RR</a></li>
+            <li><a href="exile-fn.html">Exile FN</a></li>
+            <li><a href="exile-apex.html">Exile Apex</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Account</h4>
+          <ul>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="dashboard.html">Download</a></li>
+            <li><a href="status.html">Support</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
+        <span>For educational purposes only.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      document.getElementById('header').classList.toggle('scrolled', window.scrollY > 50);
+    });
+    document.getElementById('mobileToggle').addEventListener('click', function() {
+      this.classList.toggle('active');
+      document.querySelector('.nav-links').classList.toggle('active');
+    });
+  </script>
+</body>
+</html>

@@ -17,11 +17,11 @@
         <path d="M40 16L20 24v10c0 11.6 7.68 22.44 18 25.16C48.32 56.44 60 45.6 60 34V24L40 16z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
       </svg>
       <h2>Admin Panel</h2>
-      <p>Enter admin credentials to continue.</p>
+      <p>Sign in with your admin account.</p>
       <div class="auth-error" id="loginError"></div>
       <div class="input-group">
-        <label>Username</label>
-        <input type="text" id="adminUser" placeholder="admin" autocomplete="off">
+        <label>Email</label>
+        <input type="email" id="adminUser" placeholder="admin@exilecheats.com" autocomplete="email">
       </div>
       <div class="input-group">
         <label>Password</label>
@@ -371,12 +371,12 @@ Dashboard: https://exilecheats.com/dashboard
           <h3 style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:20px;">General</h3>
 
           <div class="input-group">
-            <label>Admin Username</label>
-            <input type="text" id="settingsUser" value="admin">
+            <label>Admin Email</label>
+            <input type="email" id="settingsUser" disabled style="opacity:0.6;">
           </div>
           <div class="input-group">
-            <label>Admin Password</label>
-            <input type="password" id="settingsPass" placeholder="Change password...">
+            <label>New Password</label>
+            <input type="password" id="settingsPass" placeholder="Enter new password (min 6 chars)">
           </div>
 
           <div style="border-top:1px solid var(--border-glass);margin:20px 0;"></div>

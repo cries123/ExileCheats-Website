@@ -24,12 +24,15 @@
         <ul class="nav-links">
           <li><a href="index.html">Home</a></li>
           <li><a href="products.html">Products</a></li>
-          <li><a href="index.html#pricing">Pricing</a></li>
+          <li><a href="products.html">Products</a></li>
           <li><a href="status.html">Status</a></li>
         </ul>
       </nav>
       <div class="nav-cta">
         <a href="dashboard.html" class="btn btn-primary btn-sm" style="pointer-events:none;opacity:0.7;">Dashboard</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
@@ -63,7 +66,7 @@
         </button>
 
         <p style="font-size:0.72rem;color:var(--text-tertiary);margin-top:20px;">
-          Don't have a key? <a href="index.html#pricing" style="color:var(--red);">Purchase access</a>
+          Don't have a key? <a href="products.html" style="color:var(--red);">Purchase access</a>
         </p>
       </div>
 
@@ -235,29 +238,34 @@
           <h4>Account</h4>
           <ul>
             <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="#">Download</a></li>
-            <li><a href="#">Discord</a></li>
-            <li><a href="#">Support</a></li>
+            <li><a href="dashboard.html">Download</a></li>
+            <li><a href="status.html">Support</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h4>Legal</h4>
           <ul>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Refund Policy</a></li>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2025 Exile Cheats. All rights reserved.</span>
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
         <span>For educational purposes only.</span>
       </div>
     </div>
   </footer>
 
   <script src="js/dashboard.js"></script>
+  <script>
+    document.getElementById('mobileToggle').addEventListener('click', function() {
+      this.classList.toggle('active');
+      document.querySelector('.nav-links').classList.toggle('active');
+    });
+  </script>
 </body>
 </html>

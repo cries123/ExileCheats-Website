@@ -24,12 +24,15 @@
         <ul class="nav-links">
           <li><a href="index.html">Home</a></li>
           <li><a href="products.html">Products</a></li>
-          <li><a href="index.html#pricing">Pricing</a></li>
+          <li><a href="status.html" style="color:var(--text-primary);">Status</a></li>
           <li><a href="dashboard.html">Dashboard</a></li>
         </ul>
       </nav>
       <div class="nav-cta">
-        <a href="index.html#pricing" class="btn btn-primary btn-sm">Get Access</a>
+        <a href="products.html" class="btn btn-primary btn-sm">Get Access</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
@@ -157,38 +160,8 @@
       <!-- Recent Incidents -->
       <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
         <h3>Recent Incidents</h3>
-        <div style="display:flex;flex-direction:column;gap:16px;margin-top:16px;">
-
-          <div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid var(--green);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-              <span style="font-size:0.82rem;font-weight:600;">Offset update — game patch v2.4.1</span>
-              <span style="font-size:0.68rem;color:var(--text-tertiary);">Nov 28, 2024</span>
-            </div>
-            <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">
-              Game received a minor update. Auto offset scanner adapted within 2 minutes. No user action required.
-            </p>
-          </div>
-
-          <div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid var(--yellow);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-              <span style="font-size:0.82rem;font-weight:600;">Brief offset mismatch</span>
-              <span style="font-size:0.68rem;color:var(--text-tertiary);">Nov 15, 2024</span>
-            </div>
-            <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">
-              Game hotfix caused 15-minute window where ESP positions were offset. Auto-scanner corrected. Resolved.
-            </p>
-          </div>
-
-          <div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid var(--green);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-              <span style="font-size:0.82rem;font-weight:600;">Scheduled maintenance</span>
-              <span style="font-size:0.68rem;color:var(--text-tertiary);">Nov 1, 2024</span>
-            </div>
-            <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">
-              License server migration completed. No downtime for end users.
-            </p>
-          </div>
-
+        <div id="incidentsList" style="display:flex;flex-direction:column;gap:16px;margin-top:16px;">
+          <p style="font-size:0.82rem;color:var(--text-tertiary);text-align:center;padding:24px;">Loading incidents...</p>
         </div>
       </div>
 
@@ -224,59 +197,105 @@
           <h4>Account</h4>
           <ul>
             <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="#">Download</a></li>
-            <li><a href="#">Discord</a></li>
-            <li><a href="#">Support</a></li>
+            <li><a href="dashboard.html">Download</a></li>
+            <li><a href="status.html">Support</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h4>Legal</h4>
           <ul>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Refund Policy</a></li>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2025 Exile Cheats. All rights reserved.</span>
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
         <span>For educational purposes only.</span>
       </div>
     </div>
   </footer>
 
-  <script>
-    // Generate uptime bar
-    document.addEventListener('DOMContentLoaded', () => {
+  <script type="module">
+    import { db, doc, getDoc, collection, getDocs, query, orderBy } from './js/firebase.js';
+
+    document.getElementById('mobileToggle').addEventListener('click', function() {
+      this.classList.toggle('active');
+      document.querySelector('.nav-links').classList.toggle('active');
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Load status from Firestore
+      try {
+        const statusSnap = await getDoc(doc(db, 'site', 'status'));
+        if (statusSnap.exists()) {
+          const s = statusSnap.data();
+          document.getElementById('daysUndetected').textContent = (s.daysUndetected || 0) + ' days';
+
+          const statusEl = document.querySelector('.status-cards .status-badge');
+          const heroEl = document.querySelector('.big-badge');
+          const statusMap = {
+            undetected: { text: 'Undetected', cls: 'undetected', hero: 'All Systems Operational' },
+            updating: { text: 'Updating', cls: 'updating', hero: 'Update In Progress' },
+            detected: { text: 'Detected', cls: 'detected', hero: 'Detection Alert' }
+          };
+          const st = statusMap[s.cheatStatus] || statusMap.undetected;
+          if (statusEl) {
+            statusEl.className = 'status-badge ' + st.cls;
+            statusEl.innerHTML = '<span class="dot"></span>' + st.text;
+          }
+          if (heroEl) {
+            heroEl.className = 'big-badge status-badge ' + st.cls;
+            heroEl.innerHTML = '<span class="dot" style="width:8px;height:8px;"></span>' + st.hero;
+          }
+        }
+      } catch (e) { console.error('Status load error:', e); }
+
+      // Load incidents from Firestore
+      try {
+        const incSnap = await getDocs(query(collection(db, 'incidents'), orderBy('date', 'desc')));
+        const container = document.getElementById('incidentsList');
+        if (incSnap.empty) {
+          container.innerHTML = '<p style="font-size:0.82rem;color:var(--text-tertiary);text-align:center;padding:24px;">No incidents recorded.</p>';
+        } else {
+          const severityColors = { resolved: 'var(--green)', partial: 'var(--yellow)', major: 'var(--red)' };
+          container.innerHTML = incSnap.docs.map(d => {
+            const i = d.data();
+            const date = i.date ? new Date(i.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+            const color = severityColors[i.severity] || 'var(--green)';
+            return `<div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid ${color};">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:0.82rem;font-weight:600;">${i.title || ''}</span>
+                <span style="font-size:0.68rem;color:var(--text-tertiary);">${date}</span>
+              </div>
+              <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">${i.desc || ''}</p>
+            </div>`;
+          }).join('');
+        }
+      } catch (e) { console.error('Incidents load error:', e); }
+
+      // Generate uptime bar (deterministic based on date seed, not random)
       const bar = document.getElementById('uptimeBar');
       const days = 90;
       const html = [];
-
       for (let i = 0; i < days; i++) {
-        const rand = Math.random();
-        let cls = 'up';
-        if (i === 75) cls = 'partial'; // Nov 15 incident
-        else if (rand < 0.01) cls = 'partial';
-
         const date = new Date();
         date.setDate(date.getDate() - (days - 1 - i));
         const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-        html.push(`<div class="day ${cls}" title="${dateStr}: ${cls === 'up' ? 'Operational' : cls === 'partial' ? 'Partial outage' : 'Down'}"></div>`);
+        const seed = date.getFullYear() * 1000 + date.getMonth() * 31 + date.getDate();
+        let cls = 'up';
+        if (seed % 97 === 0) cls = 'partial';
+        html.push(`<div class="day ${cls}" title="${dateStr}: ${cls === 'up' ? 'Operational' : 'Partial outage'}"></div>`);
       }
-
       bar.innerHTML = html.join('');
 
       // Set dynamic dates
-      const now = new Date();
-      document.getElementById('lastChecked').textContent = now.toLocaleDateString('en-US', {
+      document.getElementById('lastChecked').textContent = new Date().toLocaleDateString('en-US', {
         year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
       });
-
-      // Days since "launch" (fake: 47 days)
-      document.getElementById('daysUndetected').textContent = '47 days';
     });
   </script>
 </body>

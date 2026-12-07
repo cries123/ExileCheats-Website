@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Exile FN — Fortnite Cheat | Exile Cheats</title>
   <meta name="description" content="Exile FN — advanced external ESP overlay for Fortnite. ESP, Aimbot, Radar, Loot ESP, Streamer Mode. Currently updating.">
+  <meta property="og:title" content="Exile FN — Fortnite Cheat | Exile Cheats">
+  <meta property="og:description" content="Advanced external overlay for Fortnite. Same kernel-level architecture and stealth technology. Currently updating.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/thumb-fortnite.jpg">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
 </head>
@@ -22,7 +26,12 @@
         <li><a href="status.html">Status</a></li>
         <li><a href="dashboard.html">Dashboard</a></li>
       </ul></nav>
-      <div class="nav-cta"><a href="#pricing" class="btn btn-primary btn-sm">Get Access</a></div>
+      <div class="nav-cta">
+        <a href="#pricing" class="btn btn-primary btn-sm">Get Access</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -186,27 +195,39 @@
           <h4>Account</h4>
           <ul>
             <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="#">Download</a></li>
-            <li><a href="#">Discord</a></li>
-            <li><a href="#">Support</a></li>
+            <li><a href="dashboard.html">Download</a></li>
+            <li><a href="status.html">Support</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h4>Legal</h4>
           <ul>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Refund Policy</a></li>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2025 Exile Cheats. All rights reserved.</span>
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
         <span>For educational purposes only.</span>
       </div>
     </div>
   </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+    document.querySelectorAll('.feature-card, .price-card').forEach((el, i) => {
+      gsap.from(el, { scrollTrigger: { trigger: el, start: 'top 85%' }, opacity: 0, y: 40, duration: 0.6, delay: i * 0.08, ease: 'power2.out' });
+    });
+    document.getElementById('mobileToggle').addEventListener('click', function() {
+      this.classList.toggle('active');
+      document.querySelector('.nav-links').classList.toggle('active');
+    });
+  </script>
 </body>
 </html>

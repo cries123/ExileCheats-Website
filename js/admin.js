@@ -1,11 +1,12 @@
 /* ============================================================
    Exile Cheats — Admin Panel Logic
-   Firebase Firestore-backed CRUD
+   Firebase Auth + Firestore-backed CRUD
    ============================================================ */
 
 import {
-  db, collection, doc, getDoc, getDocs, setDoc, addDoc,
-  updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp
+  db, auth, collection, doc, getDoc, getDocs, setDoc, addDoc,
+  updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp,
+  signInWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword
 } from './firebase.js';
 
 // ---- Local cache (loaded from Firestore on init) ----
@@ -28,7 +29,6 @@ const DEFAULT_PRODUCTS = [
 
 const DEFAULT_STATUS = { cheatStatus: 'undetected', gameVersion: 'v2.4.1', daysUndetected: 47 };
 const DEFAULT_DELIVERABLES = { url: '', version: '1.0', files: 'ExileRR.exe\nWebView2Loader.dll\nread.sys\nREADME.txt' };
-const DEFAULT_SETTINGS = { username: 'admin', password: 'exile2024', sellerKey: '' };
 
 // ---- Helpers ----
 function uid() { return Math.random().toString(36).substring(2, 10); }
@@ -84,13 +84,12 @@ async function initDefaults() {
   if (!deliverables) await saveConfig('deliverables', DEFAULT_DELIVERABLES);
 
   const settings = await loadConfig('settings');
-  cache.settings = settings || { ...DEFAULT_SETTINGS };
-  if (!settings) await saveConfig('settings', DEFAULT_SETTINGS);
+  cache.settings = settings || {};
 }
 
-// ---- Auth ----
+// ---- Auth (Firebase Auth) ----
 async function adminLogin() {
-  const user = document.getElementById('adminUser').value.trim();
+  const email = document.getElementById('adminUser').value.trim();
   const pass = document.getElementById('adminPass').value;
   const btn = document.querySelector('#adminLogin .btn-primary');
   const err = document.getElementById('loginError');
@@ -100,19 +99,15 @@ async function adminLogin() {
   err.classList.remove('visible');
 
   try {
-    const settings = await loadConfig('settings');
-    const checkUser = settings?.username || 'admin';
-    const checkPass = settings?.password || 'exile2024';
-
-    if (user === checkUser && pass === checkPass) {
-      sessionStorage.setItem('exile_admin', 'true');
-      await showPanel();
-    } else {
-      err.textContent = 'Invalid credentials.';
-      err.classList.add('visible');
-    }
+    await signInWithEmailAndPassword(auth, email, pass);
   } catch (e) {
-    err.textContent = 'Connection error. Check your network.';
+    let msg = 'Invalid credentials.';
+    if (e.code === 'auth/invalid-email') msg = 'Enter a valid email address.';
+    else if (e.code === 'auth/user-not-found') msg = 'No admin account found for this email.';
+    else if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') msg = 'Wrong password.';
+    else if (e.code === 'auth/too-many-requests') msg = 'Too many attempts. Try again later.';
+    else if (e.code === 'auth/network-request-failed') msg = 'Network error. Check your connection.';
+    err.textContent = msg;
     err.classList.add('visible');
   }
 
@@ -121,8 +116,7 @@ async function adminLogin() {
 }
 
 function adminLogout() {
-  sessionStorage.removeItem('exile_admin');
-  location.reload();
+  signOut(auth).then(() => location.reload());
 }
 
 async function showPanel() {
@@ -153,10 +147,16 @@ function showLoading(on) {
 }
 
 // ---- Init ----
-document.addEventListener('DOMContentLoaded', async () => {
-  if (sessionStorage.getItem('exile_admin') === 'true') {
-    await showPanel();
-  }
+document.addEventListener('DOMContentLoaded', () => {
+  // Listen for Firebase Auth state changes
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      await showPanel();
+    } else {
+      document.getElementById('adminLogin').style.display = 'flex';
+      document.getElementById('adminPanel').style.display = 'none';
+    }
+  });
 
   document.getElementById('adminPass').addEventListener('keydown', e => {
     if (e.key === 'Enter') adminLogin();
@@ -208,6 +208,7 @@ function renderAll() {
   renderIncidents();
   renderDeliverables();
   renderStatus();
+  renderSettings();
   updatePendingBadge();
 }
 
@@ -662,24 +663,36 @@ async function deleteIncident(id) {
 }
 
 // ---- SETTINGS ----
+function renderSettings() {
+  const user = auth.currentUser;
+  if (user) {
+    document.getElementById('settingsUser').value = user.email || '';
+  }
+}
+
 async function saveSettings() {
-  const current = cache.settings;
-  const newUser = document.getElementById('settingsUser').value.trim();
   const newPass = document.getElementById('settingsPass').value;
   const sellerKey = document.getElementById('settingsSellerKey').value.trim();
 
-  const data = {
-    username: newUser || current.username,
-    password: newPass || current.password,
-    sellerKey
-  };
-
   try {
-    await saveConfig('settings', data);
-    cache.settings = data;
+    if (newPass && newPass.length >= 6) {
+      await updatePassword(auth.currentUser, newPass);
+      document.getElementById('settingsPass').value = '';
+      showToast('Password updated');
+    } else if (newPass) {
+      showToast('Password must be at least 6 characters');
+      return;
+    }
+
+    await saveConfig('settings', { sellerKey });
+    cache.settings = { sellerKey };
     showToast('Settings saved');
   } catch (e) {
-    showToast('Error saving settings');
+    if (e.code === 'auth/requires-recent-login') {
+      showToast('Please sign out and back in to change your password');
+    } else {
+      showToast('Error saving settings');
+    }
     console.error(e);
   }
 }
