@@ -1277,6 +1277,9 @@ img {
   .trust-divider { display: none; }
   .trust-items { gap: 16px; }
   .trust-item span { display: none; }
+  .dash-tab { padding: 10px 14px; font-size: 0.72rem; }
+  .dash-tab svg { display: none; }
+  .dash-grid { grid-template-columns: 1fr; }
 }
 
 /* ---- Dashboard specific ---- */
@@ -1363,6 +1366,43 @@ img {
   text-align: left;
 }
 .auth-error.visible { display: block; }
+
+/* ---- Dashboard Tabs ---- */
+.dash-tab-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-glass);
+  padding-bottom: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.dash-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+.dash-tab:hover { color: var(--text-secondary); }
+.dash-tab.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--red);
+}
+.dash-tab svg { opacity: 0.6; }
+.dash-tab.active svg { opacity: 1; }
+
+.dash-tab-content { display: none; }
+.dash-tab-content.active { display: block; }
 
 .dash-grid {
   display: grid;

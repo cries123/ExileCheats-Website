@@ -15,6 +15,7 @@ let cache = {
   orders: [],
   customers: [],
   incidents: [],
+  resellers: [],
   status: {},
   deliverables: {},
   settings: {}
@@ -87,6 +88,8 @@ async function initDefaults() {
   const deliverables = await loadConfig('deliverables');
   cache.deliverables = deliverables || { ...DEFAULT_DELIVERABLES };
   if (!deliverables) await saveConfig('deliverables', DEFAULT_DELIVERABLES);
+
+  cache.resellers = await loadCollection('resellers');
 
   const settings = await loadConfig('settings');
   cache.settings = settings || {};
@@ -212,6 +215,7 @@ function renderAll() {
   renderIncidents();
   renderDeliverables();
   renderStatus();
+  renderResellers();
   renderSettings();
   updatePendingBadge();
 }
@@ -688,6 +692,138 @@ async function saveSettings() {
     }
   }
 }
+
+// ---- RESELLERS ----
+function renderResellers() {
+  const resellers = cache.resellers;
+  const tbody = document.getElementById('resellersTableBody');
+  if (!tbody) return;
+
+  document.getElementById('totalResellers').textContent = resellers.length;
+  document.getElementById('totalResellerBalance').textContent = fmtMoney(resellers.reduce((s, r) => s + (r.balance || 0), 0));
+  document.getElementById('totalResellerKeys').textContent = resellers.reduce((s, r) => s + (r.keysSold || 0), 0);
+
+  if (resellers.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-tertiary);">No resellers yet</td></tr>';
+    return;
+  }
+
+  const tierColors = { bronze: '#CD7F32', silver: '#C0C0C0', gold: '#FFD700' };
+  tbody.innerHTML = resellers.map(r => `
+    <tr>
+      <td><code style="font-size:0.72rem;color:var(--red);">${esc(r.key || r.id)}</code></td>
+      <td><span style="color:${tierColors[r.tier] || '#CD7F32'};font-weight:600;text-transform:capitalize;">${esc(r.tier || 'bronze')}</span></td>
+      <td>${fmtMoney(r.balance || 0)}</td>
+      <td>${r.keysSold || 0}</td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost btn-sm" style="font-size:0.65rem;padding:4px 10px;" onclick="showAddFundsModal('${esc(r.id)}')">+ Funds</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:0.65rem;padding:4px 10px;" onclick="editReseller('${esc(r.id)}')">Edit</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:0.65rem;padding:4px 10px;color:var(--red);" onclick="deleteReseller('${esc(r.id)}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.showAddResellerModal = function() {
+  document.getElementById('resellerEditId').value = '';
+  document.getElementById('resellerKey').value = '';
+  document.getElementById('resellerKey').disabled = false;
+  document.getElementById('resellerTierSelect').value = 'bronze';
+  document.getElementById('resellerBalanceInput').value = '0';
+  document.getElementById('resellerModal').classList.add('visible');
+};
+
+window.editReseller = function(id) {
+  const r = cache.resellers.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('resellerEditId').value = id;
+  document.getElementById('resellerKey').value = r.key || id;
+  document.getElementById('resellerKey').disabled = true;
+  document.getElementById('resellerTierSelect').value = r.tier || 'bronze';
+  document.getElementById('resellerBalanceInput').value = r.balance || 0;
+  document.getElementById('resellerModal').classList.add('visible');
+};
+
+window.saveReseller = async function() {
+  const editId = document.getElementById('resellerEditId').value;
+  const key = document.getElementById('resellerKey').value.trim();
+  const tier = document.getElementById('resellerTierSelect').value;
+  const balance = parseFloat(document.getElementById('resellerBalanceInput').value) || 0;
+
+  if (!key) { showToast('Enter a license key'); return; }
+
+  try {
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) {
+      const c = key.charCodeAt(i);
+      hash = ((hash << 5) - hash) + c;
+      hash |= 0;
+    }
+    const docId = editId || ('k' + Math.abs(hash).toString(36));
+
+    const data = { key, tier, balance, keysSold: 0 };
+
+    if (editId) {
+      const existing = cache.resellers.find(x => x.id === editId);
+      if (existing) data.keysSold = existing.keysSold || 0;
+    }
+
+    await setDoc(doc(db, 'resellers', docId), data, { merge: true });
+
+    if (editId) {
+      const idx = cache.resellers.findIndex(x => x.id === editId);
+      if (idx >= 0) cache.resellers[idx] = { id: editId, ...data };
+    } else {
+      cache.resellers.push({ id: docId, ...data });
+    }
+
+    renderResellers();
+    closeModal('resellerModal');
+    showToast(editId ? 'Reseller updated' : 'Reseller added');
+  } catch (e) {
+    showToast('Error saving reseller');
+  }
+};
+
+window.showAddFundsModal = function(id) {
+  document.getElementById('fundsResellerId').value = id;
+  document.getElementById('fundsAmount').value = '10';
+  document.getElementById('fundsModal').classList.add('visible');
+};
+
+window.addFunds = async function() {
+  const id = document.getElementById('fundsResellerId').value;
+  const amount = parseFloat(document.getElementById('fundsAmount').value) || 0;
+  if (amount <= 0) { showToast('Enter a valid amount'); return; }
+
+  try {
+    const r = cache.resellers.find(x => x.id === id);
+    if (!r) { showToast('Reseller not found'); return; }
+
+    r.balance = (r.balance || 0) + amount;
+    await setDoc(doc(db, 'resellers', id), { balance: r.balance }, { merge: true });
+
+    renderResellers();
+    closeModal('fundsModal');
+    showToast('$' + amount.toFixed(2) + ' added to balance');
+  } catch (e) {
+    showToast('Error adding funds');
+  }
+};
+
+window.deleteReseller = async function(id) {
+  if (!confirm('Delete this reseller?')) return;
+  try {
+    await deleteDoc(doc(db, 'resellers', id));
+    cache.resellers = cache.resellers.filter(x => x.id !== id);
+    renderResellers();
+    showToast('Reseller deleted');
+  } catch (e) {
+    showToast('Error deleting reseller');
+  }
+};
 
 // ---- Helpers ----
 function closeModal(id) {

@@ -80,6 +80,8 @@
 
       <!-- Dashboard (shown after auth) -->
       <div id="dashContent" style="display:none;">
+
+        <!-- Dashboard Header -->
         <div class="dash-header">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
             <div>
@@ -93,124 +95,312 @@
           </div>
         </div>
 
-        <div class="dash-grid">
-
-          <!-- Subscription Status -->
-          <div class="dash-card glass-card">
-            <h3>Subscription</h3>
-            <div id="subStatus"></div>
-            <div class="dash-info">
-              <div class="dash-info-row">
-                <span class="label">Plan</span>
-                <span class="value" id="subPlan">—</span>
-              </div>
-              <div class="dash-info-row">
-                <span class="label">Expires</span>
-                <span class="value" id="subExpiry">—</span>
-              </div>
-              <div class="dash-info-row">
-                <span class="label">Days Left</span>
-                <span class="value" id="subDays">—</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Cheat Status -->
-          <div class="dash-card glass-card">
-            <h3>Cheat Status</h3>
-            <div style="margin-bottom:16px;">
-              <span class="status-badge undetected" id="cheatStatus">
-                <span class="dot"></span>
-                Undetected
-              </span>
-            </div>
-            <div class="dash-info">
-              <div class="dash-info-row">
-                <span class="label">Game</span>
-                <span class="value">ROB RUN</span>
-              </div>
-              <div class="dash-info-row">
-                <span class="label">Last Updated</span>
-                <span class="value" id="lastUpdated">Dec 5, 2024</span>
-              </div>
-              <div class="dash-info-row">
-                <span class="label">Version</span>
-                <span class="value">1.0</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- HWID Info -->
-          <div class="dash-card glass-card">
-            <h3>Hardware ID</h3>
-            <div class="dash-info">
-              <div class="dash-info-row">
-                <span class="label">Bound HWID</span>
-                <span class="value" id="hwidValue" style="font-size:0.72rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span>
-              </div>
-              <div class="dash-info-row">
-                <span class="label">Status</span>
-                <span class="value" id="hwidStatus">—</span>
-              </div>
-            </div>
-            <button class="btn btn-ghost btn-sm" style="margin-top:20px;width:100%;" id="hwidResetBtn" onclick="requestHwidReset()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-              Request HWID Reset
-            </button>
-          </div>
-
-          <!-- Download -->
-          <div class="dash-card glass-card">
-            <h3>Download</h3>
-            <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:20px;line-height:1.6;">
-              Download the latest build of Exile RR. Includes ExileRR.exe, WebView2Loader.dll, read.sys, and README.
-            </p>
-            <a href="#" class="btn btn-primary" style="width:100%;" id="downloadBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Download Exile RR v1.0
-            </a>
-            <div style="margin-top:16px;padding:12px 16px;background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.1);border-radius:var(--radius-sm);">
-              <p style="font-size:0.7rem;color:var(--text-tertiary);line-height:1.6;">
-                <strong style="color:var(--red);">Note:</strong> Run as Administrator. Disable HVCI/VBS before use. Map driver before launching the game.
-              </p>
-            </div>
-          </div>
-
+        <!-- Tab Navigation -->
+        <div class="dash-tab-nav">
+          <button class="dash-tab active" data-tab="overview" onclick="switchTab('overview')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Overview
+          </button>
+          <button class="dash-tab" data-tab="orders" onclick="switchTab('orders')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Orders
+          </button>
+          <button class="dash-tab" data-tab="settings" onclick="switchTab('settings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Settings
+          </button>
+          <button class="dash-tab" data-tab="reseller" onclick="switchTab('reseller')" id="resellerTab" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Reseller
+          </button>
         </div>
 
-        <!-- Quick Setup -->
-        <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
-          <h3>Quick Setup Guide</h3>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-top:16px;">
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">1</div>
-              <div>
-                <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Disable HVCI</div>
-                <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;">Run: <code style="color:var(--red);font-size:0.68rem;">bcdedit /set hypervisorlaunchtype off</code></div>
+        <!-- ==================== OVERVIEW TAB ==================== -->
+        <div class="dash-tab-content active" id="tab-overview">
+          <div class="dash-grid">
+
+            <!-- Subscription Status -->
+            <div class="dash-card glass-card">
+              <h3>Subscription</h3>
+              <div id="subStatus"></div>
+              <div class="dash-info">
+                <div class="dash-info-row">
+                  <span class="label">Plan</span>
+                  <span class="value" id="subPlan">—</span>
+                </div>
+                <div class="dash-info-row">
+                  <span class="label">Expires</span>
+                  <span class="value" id="subExpiry">—</span>
+                </div>
+                <div class="dash-info-row">
+                  <span class="label">Time Left</span>
+                  <span class="value" id="subTimeLeft" style="font-variant-numeric:tabular-nums;">—</span>
+                </div>
+              </div>
+              <div id="countdownBar" style="display:none;margin-top:16px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                  <span style="font-size:0.68rem;color:var(--text-tertiary);">Time remaining</span>
+                  <span style="font-size:0.68rem;color:var(--text-tertiary);" id="countdownPercent">0%</span>
+                </div>
+                <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;">
+                  <div id="countdownFill" style="height:100%;background:var(--green);border-radius:2px;transition:width 1s linear;width:0%;"></div>
+                </div>
               </div>
             </div>
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">2</div>
-              <div>
-                <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Map Driver</div>
-                <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;"><code style="color:var(--red);font-size:0.68rem;">kdmapper.exe --indPages read.sys</code></div>
+
+            <!-- Cheat Status -->
+            <div class="dash-card glass-card">
+              <h3>Cheat Status</h3>
+              <div style="margin-bottom:16px;">
+                <span class="status-badge undetected" id="cheatStatus">
+                  <span class="dot"></span>
+                  Undetected
+                </span>
+              </div>
+              <div class="dash-info">
+                <div class="dash-info-row">
+                  <span class="label">Game</span>
+                  <span class="value">ROB RUN</span>
+                </div>
+                <div class="dash-info-row">
+                  <span class="label">Last Updated</span>
+                  <span class="value" id="lastUpdated">—</span>
+                </div>
+                <div class="dash-info-row">
+                  <span class="label">Version</span>
+                  <span class="value">1.0</span>
+                </div>
               </div>
             </div>
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">3</div>
-              <div>
-                <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Launch Exile RR</div>
-                <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;">Run as Administrator, enter key</div>
+
+            <!-- HWID Info -->
+            <div class="dash-card glass-card">
+              <h3>Hardware ID</h3>
+              <div class="dash-info">
+                <div class="dash-info-row">
+                  <span class="label">Bound HWID</span>
+                  <span class="value" id="hwidValue" style="font-size:0.72rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span>
+                </div>
+                <div class="dash-info-row">
+                  <span class="label">Status</span>
+                  <span class="value" id="hwidStatus">—</span>
+                </div>
+                <div class="dash-info-row">
+                  <span class="label">Free Resets</span>
+                  <span class="value" id="hwidResetsLeft">1 remaining</span>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm" style="margin-top:20px;width:100%;" id="hwidResetBtn" onclick="resetHwid()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                Reset HWID (Free)
+              </button>
+            </div>
+
+            <!-- Download -->
+            <div class="dash-card glass-card">
+              <h3>Download</h3>
+              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:20px;line-height:1.6;">
+                Download the latest build of Exile RR. Includes ExileRR.exe, WebView2Loader.dll, read.sys, and README.
+              </p>
+              <a href="#" class="btn btn-primary" style="width:100%;" id="downloadBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download Exile RR v1.0
+              </a>
+              <div style="margin-top:16px;padding:12px 16px;background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.1);border-radius:var(--radius-sm);">
+                <p style="font-size:0.7rem;color:var(--text-tertiary);line-height:1.6;">
+                  <strong style="color:var(--red);">Note:</strong> Run as Administrator. Disable HVCI/VBS before use. Map driver before launching the game.
+                </p>
               </div>
             </div>
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">4</div>
-              <div>
-                <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Start Game</div>
-                <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;">Open ROB RUN — INSERT for menu</div>
+
+          </div>
+
+          <!-- Quick Setup -->
+          <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
+            <h3>Quick Setup Guide</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-top:16px;">
+              <div style="display:flex;gap:12px;align-items:flex-start;">
+                <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">1</div>
+                <div>
+                  <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Disable HVCI</div>
+                  <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;">Run: <code style="color:var(--red);font-size:0.68rem;">bcdedit /set hypervisorlaunchtype off</code></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:flex-start;">
+                <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">2</div>
+                <div>
+                  <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Map Driver</div>
+                  <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;"><code style="color:var(--red);font-size:0.68rem;">kdmapper.exe --indPages read.sys</code></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:flex-start;">
+                <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">3</div>
+                <div>
+                  <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Launch Exile RR</div>
+                  <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;">Run as Administrator, enter key</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:flex-start;">
+                <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">4</div>
+                <div>
+                  <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Start Game</div>
+                  <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;">Open ROB RUN — INSERT for menu</div>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- ==================== ORDERS TAB ==================== -->
+        <div class="dash-tab-content" id="tab-orders">
+          <div class="dash-card glass-card" style="padding:32px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+              <h3 style="margin:0;">Order History</h3>
+              <span style="font-size:0.72rem;color:var(--text-tertiary);" id="orderCount">0 orders</span>
+            </div>
+            <div id="ordersList">
+              <p style="font-size:0.82rem;color:var(--text-tertiary);text-align:center;padding:40px 0;">Loading orders...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SETTINGS TAB ==================== -->
+        <div class="dash-tab-content" id="tab-settings">
+          <div class="dash-grid" style="grid-template-columns:1fr;">
+
+            <div class="dash-card glass-card" style="padding:32px;">
+              <h3>Account Information</h3>
+              <div class="dash-info" style="margin-top:16px;">
+                <div class="dash-info-row">
+                  <span class="label">License Key</span>
+                  <span class="value" id="settingsKey" style="font-size:0.72rem;font-family:var(--font-mono);">—</span>
+                </div>
+                <div class="dash-info-row">
+                  <span class="label">Subscription</span>
+                  <span class="value" id="settingsSub">—</span>
+                </div>
+                <div class="dash-info-row">
+                  <span class="label">HWID Resets Used</span>
+                  <span class="value" id="settingsResets">0 / 1</span>
+                </div>
+                <div class="dash-info-row">
+                  <span class="label">Account Type</span>
+                  <span class="value" id="settingsType">Customer</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-card glass-card" style="padding:32px;">
+              <h3>Preferences</h3>
+              <div style="display:flex;flex-direction:column;gap:16px;margin-top:16px;">
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                  <div>
+                    <div style="font-size:0.82rem;font-weight:500;">Auto-download updates</div>
+                    <div style="font-size:0.72rem;color:var(--text-tertiary);">Automatically download new builds when available</div>
+                  </div>
+                  <input type="checkbox" id="prefAutoUpdate" checked style="accent-color:var(--red);width:18px;height:18px;">
+                </label>
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                  <div>
+                    <div style="font-size:0.82rem;font-weight:500;">Expiry notifications</div>
+                    <div style="font-size:0.72rem;color:var(--text-tertiary);">Get notified when your subscription is about to expire</div>
+                  </div>
+                  <input type="checkbox" id="prefNotify" checked style="accent-color:var(--red);width:18px;height:18px;">
+                </label>
+              </div>
+            </div>
+
+            <div class="dash-card glass-card" style="padding:32px;">
+              <h3>Support</h3>
+              <p style="font-size:0.82rem;color:var(--text-secondary);line-height:1.6;margin-top:8px;">
+                Need help? Join our Discord server for live support, or check the status page for known issues.
+              </p>
+              <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
+                <a href="status.html" class="btn btn-ghost btn-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                  Status Page
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==================== RESELLER TAB ==================== -->
+        <div class="dash-tab-content" id="tab-reseller">
+
+          <!-- Reseller Stats -->
+          <div class="dash-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+            <div class="dash-card glass-card" style="text-align:center;padding:24px;">
+              <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:8px;">Balance</div>
+              <div style="font-size:1.5rem;font-weight:700;" id="resellerBalance">$0.00</div>
+            </div>
+            <div class="dash-card glass-card" style="text-align:center;padding:24px;">
+              <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:8px;">Tier</div>
+              <div style="font-size:1.5rem;font-weight:700;" id="resellerTier">Bronze</div>
+            </div>
+            <div class="dash-card glass-card" style="text-align:center;padding:24px;">
+              <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:8px;">Discount</div>
+              <div style="font-size:1.5rem;font-weight:700;" id="resellerDiscount">10%</div>
+            </div>
+            <div class="dash-card glass-card" style="text-align:center;padding:24px;">
+              <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:8px;">Keys Sold</div>
+              <div style="font-size:1.5rem;font-weight:700;" id="resellerKeyCount">0</div>
+            </div>
+          </div>
+
+          <!-- Buy Keys -->
+          <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
+            <h3>Buy Keys</h3>
+            <p style="font-size:0.75rem;color:var(--text-tertiary);margin-top:4px;margin-bottom:20px;">Purchase license keys at your tier discount. Keys are added to your inventory instantly.</p>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;">
+              <div>
+                <label style="font-size:0.72rem;color:var(--text-tertiary);display:block;margin-bottom:6px;">Product</label>
+                <select id="buyProduct" style="width:100%;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-mono);font-size:0.82rem;">
+                  <option value="exile-rr">Exile RR</option>
+                  <option value="exile-fn">Exile FN</option>
+                  <option value="exile-apex">Exile Apex</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.72rem;color:var(--text-tertiary);display:block;margin-bottom:6px;">Duration</label>
+                <select id="buyDuration" style="width:100%;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-mono);font-size:0.82rem;" onchange="updateBuyPrice()">
+                  <option value="1" data-price="5.99">1 Day — $5.99</option>
+                  <option value="7" data-price="14.99">7 Days — $14.99</option>
+                  <option value="30" data-price="29.99">30 Days — $29.99</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.72rem;color:var(--text-tertiary);display:block;margin-bottom:6px;">Quantity</label>
+                <input type="number" id="buyQty" value="1" min="1" max="100" style="width:100%;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-mono);font-size:0.82rem;" oninput="updateBuyPrice()">
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px solid var(--border-glass);">
+              <div>
+                <span style="font-size:0.72rem;color:var(--text-tertiary);">Total: </span>
+                <span style="font-size:1.1rem;font-weight:700;" id="buyTotal">$5.39</span>
+                <span style="font-size:0.68rem;color:var(--green);margin-left:8px;" id="buySavings">Save $0.60</span>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="buyKeys()" id="buyKeysBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Purchase Keys
+              </button>
+            </div>
+          </div>
+
+          <!-- My Keys -->
+          <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+              <h3 style="margin:0;">My Keys</h3>
+              <span style="font-size:0.72rem;color:var(--text-tertiary);" id="myKeysCount">0 keys</span>
+            </div>
+            <div id="resellerKeysList">
+              <p style="font-size:0.82rem;color:var(--text-tertiary);text-align:center;padding:40px 0;">No keys purchased yet. Buy keys above to get started.</p>
+            </div>
+          </div>
+
         </div>
 
       </div>
@@ -231,7 +421,6 @@
           </a>
           <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
         </div>
-
         <div class="footer-col">
           <h4>Products</h4>
           <ul>
@@ -241,7 +430,6 @@
             <li><a href="exile-apex.html">Exile Apex</a></li>
           </ul>
         </div>
-
         <div class="footer-col">
           <h4>Account</h4>
           <ul>
@@ -250,7 +438,6 @@
             <li><a href="status.html">Support</a></li>
           </ul>
         </div>
-
         <div class="footer-col">
           <h4>Legal</h4>
           <ul>
@@ -260,7 +447,6 @@
           </ul>
         </div>
       </div>
-
       <div class="footer-bottom">
         <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
         <span>For educational purposes only.</span>
@@ -268,7 +454,7 @@
     </div>
   </footer>
 
-  <script src="js/dashboard.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
   <script>
     document.getElementById('mobileToggle').addEventListener('click', function() {
       this.classList.toggle('active');
