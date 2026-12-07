@@ -19,31 +19,11 @@ let cache = {
   settings: {}
 };
 
-// ---- Default seed data ----
+// ---- Default seed data (products only — orders/customers come from real usage) ----
 const DEFAULT_PRODUCTS = [
   { id: 'p1', name: '1 Day Pass', price: 5.99, duration: 1, desc: '24-hour full access', features: ['Full ESP Suite','Precision Aimbot','Live Radar','Loot ESP','Auto Updates'], featured: false },
   { id: 'p2', name: '7 Day Pass', price: 14.99, duration: 7, desc: '7-day full access — most popular', features: ['Full ESP Suite','Precision Aimbot','Live Radar','Loot ESP','Auto Updates','Priority Support'], featured: true },
   { id: 'p3', name: '30 Day Pass', price: 29.99, duration: 30, desc: '30-day full access — best value', features: ['Full ESP Suite','Precision Aimbot','Live Radar','Loot ESP','Auto Updates','Priority Support','Config Sharing'], featured: false }
-];
-
-const DEFAULT_ORDERS = [
-  { id: 'ORD-001', customerId: 'c1', email: 'razorx@proton.me', username: 'R4z0rX', productId: 'p3', key: 'EXILE-A1B2C-D3E4F-G5H6I-J7K8L', amount: 29.99, delivery: 'delivered', date: '2024-11-20T14:30:00Z' },
-  { id: 'ORD-002', customerId: 'c2', email: 'nightking@pm.me', username: 'NightKing_', productId: 'p2', key: 'EXILE-M9N0P-Q1R2S-T3U4V-W5X6Y', amount: 14.99, delivery: 'delivered', date: '2024-11-28T09:15:00Z' },
-  { id: 'ORD-003', customerId: 'c3', email: 'shadowvault@mail.com', username: 'ShadowVault', productId: 'p3', key: 'EXILE-Z7A8B-C9D0E-F1G2H-I3J4K', amount: 29.99, delivery: 'delivered', date: '2024-12-01T18:45:00Z' },
-  { id: 'ORD-004', customerId: 'c4', email: 'newplayer@gmail.com', username: 'xN0Sc0pe', productId: 'p1', key: 'EXILE-L5M6N-O7P8Q-R9S0T-U1V2W', amount: 5.99, delivery: 'pending', date: '2024-12-05T22:10:00Z' }
-];
-
-const DEFAULT_CUSTOMERS = [
-  { id: 'c1', username: 'R4z0rX', email: 'razorx@proton.me', joined: '2024-11-20T14:30:00Z' },
-  { id: 'c2', username: 'NightKing_', email: 'nightking@pm.me', joined: '2024-11-28T09:15:00Z' },
-  { id: 'c3', username: 'ShadowVault', email: 'shadowvault@mail.com', joined: '2024-12-01T18:45:00Z' },
-  { id: 'c4', username: 'xN0Sc0pe', email: 'newplayer@gmail.com', joined: '2024-12-05T22:10:00Z' }
-];
-
-const DEFAULT_INCIDENTS = [
-  { id: 'i1', title: 'Offset update — game patch v2.4.1', desc: 'Game received a minor update. Auto offset scanner adapted within 2 minutes. No user action required.', severity: 'resolved', date: '2024-11-28T10:00:00Z' },
-  { id: 'i2', title: 'Brief offset mismatch', desc: 'Game hotfix caused 15-minute window where ESP positions were offset. Auto-scanner corrected. Resolved.', severity: 'partial', date: '2024-11-15T16:30:00Z' },
-  { id: 'i3', title: 'Scheduled maintenance', desc: 'License server migration completed. No downtime for end users.', severity: 'resolved', date: '2024-11-01T08:00:00Z' }
 ];
 
 const DEFAULT_STATUS = { cheatStatus: 'undetected', gameVersion: 'v2.4.1', daysUndetected: 47 };
@@ -91,29 +71,9 @@ async function initDefaults() {
     cache.products = products;
   }
 
-  const orders = await loadCollection('orders');
-  if (orders.length === 0) {
-    for (const o of DEFAULT_ORDERS) await setDoc(doc(db, 'orders', o.id), o);
-    cache.orders = [...DEFAULT_ORDERS];
-  } else {
-    cache.orders = orders;
-  }
-
-  const customers = await loadCollection('customers');
-  if (customers.length === 0) {
-    for (const c of DEFAULT_CUSTOMERS) await setDoc(doc(db, 'customers', c.id), c);
-    cache.customers = [...DEFAULT_CUSTOMERS];
-  } else {
-    cache.customers = customers;
-  }
-
-  const incidents = await loadCollection('incidents');
-  if (incidents.length === 0) {
-    for (const i of DEFAULT_INCIDENTS) await setDoc(doc(db, 'incidents', i.id), i);
-    cache.incidents = [...DEFAULT_INCIDENTS];
-  } else {
-    cache.incidents = incidents;
-  }
+  cache.orders = await loadCollection('orders');
+  cache.customers = await loadCollection('customers');
+  cache.incidents = await loadCollection('incidents');
 
   const status = await loadConfig('status');
   cache.status = status || { ...DEFAULT_STATUS };
