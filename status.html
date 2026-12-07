@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status — Exile Cheats</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header scrolled">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
+          <path d="M14 15.5l2 2 4-4" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        EXILE<span>CHEATS</span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#products">Products</a></li>
+          <li><a href="index.html#pricing">Pricing</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a href="index.html#pricing" class="btn btn-primary btn-sm">Get Access</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-container">
+    <div class="container">
+
+      <!-- Status Hero -->
+      <div class="status-hero">
+        <div class="big-badge status-badge undetected" style="font-size:0.88rem;padding:12px 24px;">
+          <span class="dot" style="width:8px;height:8px;"></span>
+          All Systems Operational
+        </div>
+        <h1 style="font-size:clamp(2rem,4vw,3rem);font-weight:700;letter-spacing:-0.02em;margin-bottom:8px;">
+          Exile Cheats Status
+        </h1>
+        <p style="font-size:0.88rem;color:var(--text-secondary);">
+          Real-time detection and service status for all Exile Cheats products.
+        </p>
+      </div>
+
+      <!-- Status Cards -->
+      <div class="status-cards">
+
+        <div class="dash-card glass-card">
+          <h3>Exile RR — Detection Status</h3>
+          <div style="margin-bottom:16px;">
+            <span class="status-badge undetected" style="font-size:0.82rem;">
+              <span class="dot"></span>
+              Undetected
+            </span>
+          </div>
+          <div class="dash-info">
+            <div class="dash-info-row">
+              <span class="label">Anti-Cheat</span>
+              <span class="value">EasyAntiCheat</span>
+            </div>
+            <div class="dash-info-row">
+              <span class="label">Last Checked</span>
+              <span class="value" id="lastChecked">—</span>
+            </div>
+            <div class="dash-info-row">
+              <span class="label">Days Undetected</span>
+              <span class="value" style="color:var(--green);" id="daysUndetected">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-card glass-card">
+          <h3>Game Support</h3>
+          <div style="margin-bottom:16px;">
+            <span class="status-badge active" style="font-size:0.82rem;">
+              <span class="dot"></span>
+              Supported
+            </span>
+          </div>
+          <div class="dash-info">
+            <div class="dash-info-row">
+              <span class="label">Game</span>
+              <span class="value">ROB RUN</span>
+            </div>
+            <div class="dash-info-row">
+              <span class="label">Engine</span>
+              <span class="value">Unity IL2CPP</span>
+            </div>
+            <div class="dash-info-row">
+              <span class="label">Build Version</span>
+              <span class="value">v1.0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-card glass-card">
+          <h3>Service Status</h3>
+          <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:0.82rem;color:var(--text-secondary);">License Server</span>
+              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
+                <span class="dot" style="width:5px;height:5px;"></span>
+                Online
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:0.82rem;color:var(--text-secondary);">Update Server</span>
+              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
+                <span class="dot" style="width:5px;height:5px;"></span>
+                Online
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:0.82rem;color:var(--text-secondary);">Offset Scanner</span>
+              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
+                <span class="dot" style="width:5px;height:5px;"></span>
+                Online
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:0.82rem;color:var(--text-secondary);">Download CDN</span>
+              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
+                <span class="dot" style="width:5px;height:5px;"></span>
+                Online
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Uptime History -->
+      <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <h3 style="margin:0;">90-Day Uptime History</h3>
+          <span style="font-size:0.82rem;color:var(--green);font-weight:600;">99.8% uptime</span>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-tertiary);margin-bottom:12px;">
+          Each bar represents one day. Green = operational, yellow = partial outage, red = down.
+        </p>
+        <div class="uptime-bar" id="uptimeBar"></div>
+        <div class="uptime-labels">
+          <span>90 days ago</span>
+          <span>Today</span>
+        </div>
+      </div>
+
+      <!-- Recent Incidents -->
+      <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
+        <h3>Recent Incidents</h3>
+        <div style="display:flex;flex-direction:column;gap:16px;margin-top:16px;">
+
+          <div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid var(--green);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:0.82rem;font-weight:600;">Offset update — game patch v2.4.1</span>
+              <span style="font-size:0.68rem;color:var(--text-tertiary);">Nov 28, 2024</span>
+            </div>
+            <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">
+              Game received a minor update. Auto offset scanner adapted within 2 minutes. No user action required.
+            </p>
+          </div>
+
+          <div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid var(--yellow);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:0.82rem;font-weight:600;">Brief offset mismatch</span>
+              <span style="font-size:0.68rem;color:var(--text-tertiary);">Nov 15, 2024</span>
+            </div>
+            <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">
+              Game hotfix caused 15-minute window where ESP positions were offset. Auto-scanner corrected. Resolved.
+            </p>
+          </div>
+
+          <div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid var(--green);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:0.82rem;font-weight:600;">Scheduled maintenance</span>
+              <span style="font-size:0.68rem;color:var(--text-tertiary);">Nov 1, 2024</span>
+            </div>
+            <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">
+              License server migration completed. No downtime for end users.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2024 Exile Cheats. All rights reserved.</span>
+        <span><a href="index.html" style="color:var(--text-tertiary);">Home</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Generate uptime bar
+    document.addEventListener('DOMContentLoaded', () => {
+      const bar = document.getElementById('uptimeBar');
+      const days = 90;
+      const html = [];
+
+      for (let i = 0; i < days; i++) {
+        const rand = Math.random();
+        let cls = 'up';
+        if (i === 75) cls = 'partial'; // Nov 15 incident
+        else if (rand < 0.01) cls = 'partial';
+
+        const date = new Date();
+        date.setDate(date.getDate() - (days - 1 - i));
+        const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+        html.push(`<div class="day ${cls}" title="${dateStr}: ${cls === 'up' ? 'Operational' : cls === 'partial' ? 'Partial outage' : 'Down'}"></div>`);
+      }
+
+      bar.innerHTML = html.join('');
+
+      // Set dynamic dates
+      const now = new Date();
+      document.getElementById('lastChecked').textContent = now.toLocaleDateString('en-US', {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      // Days since "launch" (fake: 47 days)
+      document.getElementById('daysUndetected').textContent = '47 days';
+    });
+  </script>
+</body>
+</html>
