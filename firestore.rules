@@ -1,0 +1,29 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Site stats — anyone can read, only admin can write
+    match /site/stats {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Licenses — read only with the exact key, admin writes via console/admin SDK
+    match /licenses/{key} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Orders — no public access, admin only via console/admin SDK
+    match /orders/{orderId} {
+      allow read: if false;
+      allow write: if false;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

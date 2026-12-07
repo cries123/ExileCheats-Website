@@ -74,18 +74,23 @@
 
       <div class="hero-stats">
         <div class="hero-stat">
-          <div class="value">99.8%</div>
+          <div class="value" id="stat-uptime">99.8%</div>
           <div class="label">Uptime</div>
         </div>
         <div class="hero-stat-divider"></div>
         <div class="hero-stat">
-          <div class="value">0</div>
+          <div class="value" id="stat-detections">0</div>
           <div class="label">Detections</div>
         </div>
         <div class="hero-stat-divider"></div>
         <div class="hero-stat">
-          <div class="value">1.8K+</div>
+          <div class="value" id="stat-users">0</div>
           <div class="label">Active Users</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <div class="value" id="stat-orders">0</div>
+          <div class="label">Total Orders</div>
         </div>
       </div>
     </div>
@@ -591,5 +596,24 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="js/main.js"></script>
+  <script type="module">
+    import { onStatsChange } from './js/firebase.js';
+
+    function formatNumber(n) {
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K+';
+      return String(n);
+    }
+
+    onStatsChange((stats) => {
+      const uptime = document.getElementById('stat-uptime');
+      const detections = document.getElementById('stat-detections');
+      const users = document.getElementById('stat-users');
+      const orders = document.getElementById('stat-orders');
+      if (uptime && stats.uptime != null) uptime.textContent = stats.uptime + '%';
+      if (detections && stats.detections != null) detections.textContent = stats.detections;
+      if (users && stats.activeUsers != null) users.textContent = formatNumber(stats.activeUsers);
+      if (orders && stats.totalOrders != null) orders.textContent = formatNumber(stats.totalOrders);
+    });
+  </script>
 </body>
 </html>
