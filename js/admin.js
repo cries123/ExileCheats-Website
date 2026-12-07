@@ -133,8 +133,7 @@ async function showPanel() {
     await initDefaults();
     renderAll();
   } catch (e) {
-    console.error('Failed to load admin data:', e);
-    showToast('Error loading data — check console');
+    showToast('Error loading data');
   }
   showLoading(false);
 }
@@ -321,7 +320,6 @@ async function saveProduct() {
     showToast('Product saved');
   } catch (e) {
     showToast('Error saving product');
-    console.error(e);
   }
 }
 
@@ -334,7 +332,6 @@ async function deleteProduct(id) {
     showToast('Product deleted');
   } catch (e) {
     showToast('Error deleting product');
-    console.error(e);
   }
 }
 
@@ -437,7 +434,6 @@ async function createOrder() {
     }
   } catch (e) {
     showToast('Error creating order');
-    console.error(e);
   }
 }
 
@@ -452,7 +448,6 @@ async function deliverOrder(id) {
     }
   } catch (e) {
     showToast('Error updating order');
-    console.error(e);
   }
 }
 
@@ -465,7 +460,6 @@ async function deleteOrder(id) {
     showToast('Order deleted');
   } catch (e) {
     showToast('Error deleting order');
-    console.error(e);
   }
 }
 
@@ -515,7 +509,6 @@ async function addCustomer() {
     showToast('Customer added');
   } catch (e) {
     showToast('Error adding customer');
-    console.error(e);
   }
 }
 
@@ -532,7 +525,6 @@ async function deleteCustomer(id) {
     showToast('Customer deleted');
   } catch (e) {
     showToast('Error deleting customer');
-    console.error(e);
   }
 }
 
@@ -556,7 +548,6 @@ async function saveDeliverables() {
     showToast('Deliverable configuration saved');
   } catch (e) {
     showToast('Error saving deliverables');
-    console.error(e);
   }
 }
 
@@ -603,7 +594,6 @@ async function saveStatus() {
     showToast('Status updated — changes reflect on the public status page');
   } catch (e) {
     showToast('Error saving status');
-    console.error(e);
   }
 }
 
@@ -650,7 +640,6 @@ async function addIncident() {
     showToast('Incident posted');
   } catch (e) {
     showToast('Error posting incident');
-    console.error(e);
   }
 }
 
@@ -663,7 +652,6 @@ async function deleteIncident(id) {
     showToast('Incident deleted');
   } catch (e) {
     showToast('Error deleting incident');
-    console.error(e);
   }
 }
 
@@ -698,7 +686,6 @@ async function saveSettings() {
     } else {
       showToast('Error saving settings');
     }
-    console.error(e);
   }
 }
 

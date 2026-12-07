@@ -81,7 +81,7 @@ async function authenticate() {
     const params = new URLSearchParams();
     params.append('type', 'license');
     params.append('key', key);
-    params.append('hwid', 'WEB-DASHBOARD');
+    params.append('hwid', 'WEB-DASHBOARD-EXILE-CHEATS');
     params.append('sessionid', sessionId);
     params.append('name', APP_NAME);
     params.append('ownerid', OWNER_ID);
@@ -191,13 +191,12 @@ function requestHwidReset() {
   const btn = document.getElementById('hwidResetBtn');
   btn.disabled = true;
   btn.innerHTML = `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
-    Request Submitted
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    Not available yet
   `;
-  btn.style.borderColor = 'rgba(34, 197, 94, 0.3)';
-  btn.style.color = 'var(--green)';
+  btn.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+  btn.style.color = 'var(--red)';
 
-  // In production this would call the KeyAuth API or a backend
   setTimeout(() => {
     btn.disabled = false;
     btn.innerHTML = `

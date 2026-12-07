@@ -260,7 +260,7 @@
             heroEl.innerHTML = '<span class="dot" style="width:8px;height:8px;"></span>' + st.hero;
           }
         }
-      } catch (e) { console.error('Status load error:', e); }
+      } catch (e) { /* silent */ }
 
       // Load incidents from Firestore
       try {
@@ -284,7 +284,7 @@
             </div>`;
           }).join('');
         }
-      } catch (e) { console.error('Incidents load error:', e); }
+      } catch (e) { /* silent */ }
 
       // Generate uptime bar (deterministic based on date seed, not random)
       const bar = document.getElementById('uptimeBar');
