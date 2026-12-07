@@ -244,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         snap: { textContent: 10 }
       });
-      el.textContent = '2400';
+      el.textContent = '1822';
     }
   });
 
