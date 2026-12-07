@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forum account — Exile Cheats</title>
+  <meta name="description" content="Sign in or create a forum account to start threads and reply on the Exile Cheats forum.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+</head>
+<body data-page="account">
+
+  <header class="header scrolled" id="header">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <img src="assets/logo-emblem.png" alt="" width="36" height="36">
+        EXILE<span>CHEATS</span>
+      </a>
+
+      <nav aria-label="Main">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="forum.html" aria-current="page">Forum</a></li>
+          <li><a href="products.html">Buy now</a></li>
+          <li><a href="status.html">Status</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li class="nav-only-mobile"><a href="dashboard.html">Redeem key</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-cta">
+        <a href="dashboard.html" class="btn btn-ghost btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          Redeem key
+        </a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-body" style="padding-top: calc(var(--header-height) + 56px);">
+      <div class="container">
+        <div class="preview-banner" id="previewBanner" hidden style="max-width:460px;margin-left:auto;margin-right:auto;">Preview mode. Accounts and posts are test data kept in this browser only. Any email works, no password is saved, and an email starting with staff@ gets staff tools.</div>
+
+        <div class="account-panel glass-card">
+
+          <section id="signedOut">
+            <h1>Forum account</h1>
+            <p>This account is for posting on the forum. Your license key is separate: you redeem it on the <a href="dashboard.html" class="text-link">Redeem key</a> page without signing in here.</p>
+
+            <div class="auth-tabs" role="tablist" aria-label="Sign in or create an account">
+              <button type="button" class="auth-tab" id="tabSignIn" role="tab" aria-selected="true" aria-controls="signInForm">Sign in</button>
+              <button type="button" class="auth-tab" id="tabCreate" role="tab" aria-selected="false" aria-controls="createForm">Create account</button>
+            </div>
+
+            <form id="signInForm" role="tabpanel" aria-labelledby="tabSignIn" novalidate>
+              <div class="field">
+                <label for="signInEmail">Email</label>
+                <input type="email" id="signInEmail" autocomplete="email" required>
+              </div>
+              <div class="field">
+                <label for="signInPassword">Password</label>
+                <input type="password" id="signInPassword" autocomplete="current-password" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Sign in</button>
+              <button type="button" class="link-btn" id="forgotBtn">Forgot your password?</button>
+              <span class="form-error" id="signInError" role="alert" hidden></span>
+              <span class="form-note" id="signInNote" role="status" hidden></span>
+            </form>
+
+            <form id="createForm" role="tabpanel" aria-labelledby="tabCreate" hidden novalidate>
+              <div class="field">
+                <label for="createName">Username</label>
+                <input type="text" id="createName" autocomplete="username" maxlength="20" required>
+                <small>Shown next to your posts. 3 to 20 letters, numbers or underscores. It can’t be changed later.</small>
+              </div>
+              <div class="field">
+                <label for="createEmail">Email</label>
+                <input type="email" id="createEmail" autocomplete="email" required>
+                <small>Only used to sign in and reset your password. Never shown on the forum.</small>
+              </div>
+              <div class="field">
+                <label for="createPassword">Password</label>
+                <input type="password" id="createPassword" autocomplete="new-password" minlength="8" required>
+                <small>At least 8 characters. Don’t reuse the password from your email or game accounts.</small>
+              </div>
+              <button type="submit" class="btn btn-primary">Create account</button>
+              <span class="form-error" id="createError" role="alert" hidden></span>
+            </form>
+          </section>
+
+          <section id="needName" hidden>
+            <h1>Choose a username</h1>
+            <p>You’re signed in. Pick the name that shows next to your posts. It can’t be changed later.</p>
+            <form id="nameForm" novalidate>
+              <div class="field">
+                <label for="nameInput">Username</label>
+                <input type="text" id="nameInput" autocomplete="username" maxlength="20" required>
+                <small>3 to 20 letters, numbers or underscores.</small>
+              </div>
+              <button type="submit" class="btn btn-primary">Save username</button>
+              <span class="form-error" id="nameError" role="alert" hidden></span>
+            </form>
+            <button type="button" class="link-btn" data-sign-out>Sign out instead</button>
+          </section>
+
+          <section id="signedIn" hidden>
+            <h1>You’re signed in</h1>
+            <p>Posting as <strong id="signedInName" style="color:var(--text-primary);"></strong>.</p>
+            <a href="forum.html" class="btn btn-primary" id="continueLink">Go to the forum</a>
+            <a href="forum.html" class="btn btn-ghost" id="profileLink">Your profile</a>
+            <button type="button" class="btn btn-ghost" data-sign-out>Sign out</button>
+          </section>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <img src="assets/logo-emblem.png" alt="" width="30" height="30">
+            EXILE<span>CHEATS</span>
+          </a>
+          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Store</h4>
+          <ul>
+            <li><a href="products.html">Buy now</a></li>
+            <li><a href="exile-rr.html">Exile RR</a></li>
+            <li><a href="exile-fn.html">Exile FN</a></li>
+            <li><a href="exile-apex.html">Exile Apex</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="status.html">Status</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="forum.html">Forum</a></li>
+            <li><a href="dashboard.html">Redeem key</a></li>
+            <li><a href="dashboard.html">Download loader</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
+        <span>For educational purposes only.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/forum.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>

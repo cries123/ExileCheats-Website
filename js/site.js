@@ -1,0 +1,61 @@
+/* ============================================================
+   Exile Cheats — behaviour shared by every public page:
+   the top menu and the FAQ accordion.
+   ============================================================ */
+(function () {
+  // ---- Header: transparent over the Home hero, solid once scrolled ----
+  var header = document.querySelector('.header');
+  if (header && header.hasAttribute('data-transparent')) {
+    var onScroll = function () {
+      header.classList.toggle('scrolled', window.scrollY > 50);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  // ---- Mobile menu ----
+  var toggle = document.getElementById('mobileToggle');
+  var nav = document.getElementById('navLinks');
+  if (toggle && nav) {
+    var setOpen = function (open) {
+      toggle.classList.toggle('active', open);
+      nav.classList.toggle('active', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', function () {
+      setOpen(!nav.classList.contains('active'));
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('active')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+
+  // ---- FAQ accordion (one open at a time) ----
+  var questions = document.querySelectorAll('.faq-question');
+  questions.forEach(function (btn) {
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', function () {
+      var item = btn.parentElement;
+      var wasOpen = item.classList.contains('open');
+
+      document.querySelectorAll('.faq-item.open').forEach(function (openItem) {
+        openItem.classList.remove('open');
+        openItem.querySelector('.faq-answer').style.maxHeight = '0';
+        openItem.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+      });
+
+      if (!wasOpen) {
+        var answer = item.querySelector('.faq-answer');
+        item.classList.add('open');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+})();

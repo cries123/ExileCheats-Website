@@ -4,197 +4,151 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Status — Exile Cheats</title>
-  <meta name="description" content="Real-time detection and service status for all Exile Cheats products. Check uptime, incidents, and anti-cheat status.">
+  <meta name="description" content="Current detection status for every Exile Cheats product, plus the update log. Check it before you play.">
   <meta property="og:title" content="Status — Exile Cheats">
-  <meta property="og:description" content="Real-time detection and service status for all Exile Cheats products.">
+  <meta property="og:description" content="Current detection status for every Exile Cheats product, plus the update log.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/preview.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
 
-  <!-- ===== HEADER ===== -->
-  <header class="header scrolled">
+  <header class="header scrolled" id="header">
     <div class="container">
       <a href="index.html" class="logo">
-        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-          <path d="M14 15.5l2 2 4-4" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <img src="assets/logo-emblem.png" alt="" width="36" height="36">
         EXILE<span>CHEATS</span>
       </a>
-      <nav>
-        <ul class="nav-links">
+
+      <nav aria-label="Main">
+        <ul class="nav-links" id="navLinks">
           <li><a href="index.html">Home</a></li>
-          <li><a href="products.html">Products</a></li>
-          <li><a href="status.html" style="color:var(--text-primary);">Status</a></li>
-          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="forum.html">Forum</a></li>
+          <li><a href="products.html">Buy now</a></li>
+          <li><a href="status.html" aria-current="page">Status</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li class="nav-only-mobile"><a href="dashboard.html">Redeem key</a></li>
         </ul>
       </nav>
+
       <div class="nav-cta">
-        <a href="products.html" class="btn btn-primary btn-sm">Get Access</a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+        <a href="dashboard.html" class="btn btn-ghost btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          Redeem key
+        </a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="dash-container">
-    <div class="container">
-
-      <!-- Status Hero -->
-      <div class="status-hero">
-        <div class="big-badge status-badge undetected" style="font-size:0.88rem;padding:12px 24px;">
-          <span class="dot" style="width:8px;height:8px;"></span>
-          All Systems Operational
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <h1>Status</h1>
+        <p>The current state of every product, set by the Exile team. Check it before each session and only play when your product is marked Undetected.</p>
+        <div class="status-summary" aria-live="polite">
+          <span class="status-badge" id="summaryBadge" hidden><span class="dot"></span><span id="summaryText"></span></span>
+          <span class="status-updated" id="summaryUpdated">Loading the current status…</span>
         </div>
-        <h1 style="font-size:clamp(2rem,4vw,3rem);font-weight:700;letter-spacing:-0.02em;margin-bottom:8px;">
-          Exile Cheats Status
-        </h1>
-        <p style="font-size:0.88rem;color:var(--text-secondary);">
-          Real-time detection and service status for all Exile Cheats products.
-        </p>
       </div>
+    </section>
 
-      <!-- Status Cards -->
-      <div class="status-cards">
+    <section class="page-body">
+      <div class="container">
 
-        <div class="dash-card glass-card">
-          <h3>Exile RR — Detection Status</h3>
-          <div style="margin-bottom:16px;">
-            <span class="status-badge undetected" style="font-size:0.82rem;">
-              <span class="dot"></span>
-              Undetected
-            </span>
+        <!-- One row per product -->
+        <div class="status-table glass-card">
+          <div class="status-row status-row--head" aria-hidden="true">
+            <span>Product</span>
+            <span>Status</span>
+            <span>Game version</span>
+            <span>Undetected for</span>
+            <span></span>
           </div>
-          <div class="dash-info">
-            <div class="dash-info-row">
-              <span class="label">Anti-Cheat</span>
-              <span class="value">EasyAntiCheat</span>
+
+          <div class="status-row">
+            <div class="status-product">
+              <img src="assets/thumb-robrun.jpg" alt="" width="616" height="353">
+              <div><strong>Exile RR</strong><span>ROB RUN · EasyAntiCheat</span></div>
             </div>
-            <div class="dash-info-row">
-              <span class="label">Last Checked</span>
-              <span class="value" id="lastChecked">—</span>
+            <div class="status-cell"><small>Status</small><span class="status-badge" id="rrBadge" hidden><span class="dot"></span><span id="rrBadgeText"></span></span><span id="rrBadgeWait" class="is-muted">—</span></div>
+            <div class="status-cell"><small>Game version</small><span id="rrVersion">—</span></div>
+            <div class="status-cell"><small>Undetected for</small><span id="rrDays">—</span></div>
+            <a href="products.html#exile-rr" class="btn btn-primary">Buy now</a>
+          </div>
+
+          <div class="status-row status-row--idle">
+            <div class="status-product">
+              <img src="assets/thumb-fortnite.jpg" alt="" width="1920" height="1080">
+              <div><strong>Exile FN</strong><span>Fortnite</span></div>
             </div>
-            <div class="dash-info-row">
-              <span class="label">Days Undetected</span>
-              <span class="value" style="color:var(--green);" id="daysUndetected">—</span>
+            <div class="status-cell"><small>Status</small><span class="stage-badge">In development</span></div>
+            <div class="status-cell is-muted"><small>Game version</small>—</div>
+            <div class="status-cell is-muted"><small>Undetected for</small>Not released</div>
+            <a href="exile-fn.html" class="btn btn-ghost">Details</a>
+          </div>
+
+          <div class="status-row status-row--idle">
+            <div class="status-product">
+              <img src="assets/thumb-apex.jpg" alt="" width="736" height="736">
+              <div><strong>Exile Apex</strong><span>Apex Legends</span></div>
             </div>
+            <div class="status-cell"><small>Status</small><span class="stage-badge">Planned</span></div>
+            <div class="status-cell is-muted"><small>Game version</small>—</div>
+            <div class="status-cell is-muted"><small>Undetected for</small>Not released</div>
+            <a href="exile-apex.html" class="btn btn-ghost">Details</a>
           </div>
         </div>
 
-        <div class="dash-card glass-card">
-          <h3>Game Support</h3>
-          <div style="margin-bottom:16px;">
-            <span class="status-badge active" style="font-size:0.82rem;">
-              <span class="dot"></span>
-              Supported
-            </span>
+        <!-- What each status means -->
+        <div class="status-legend">
+          <div>
+            <span class="status-badge undetected"><span class="dot"></span>Undetected</span>
+            <p>Working on the current game version with no known detection. Safe to use.</p>
           </div>
-          <div class="dash-info">
-            <div class="dash-info-row">
-              <span class="label">Game</span>
-              <span class="value">ROB RUN</span>
-            </div>
-            <div class="dash-info-row">
-              <span class="label">Engine</span>
-              <span class="value">Unity IL2CPP</span>
-            </div>
-            <div class="dash-info-row">
-              <span class="label">Build Version</span>
-              <span class="value">v1.0</span>
-            </div>
+          <div>
+            <span class="status-badge updating"><span class="dot"></span>Updating</span>
+            <p>The game patched or a new build is on the way. Wait until it's back to Undetected.</p>
+          </div>
+          <div>
+            <span class="status-badge detected"><span class="dot"></span>Detected</span>
+            <p>Do not use. We post what happened and what's next in the update log below.</p>
           </div>
         </div>
 
-        <div class="dash-card glass-card">
-          <h3>Service Status</h3>
-          <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:0.82rem;color:var(--text-secondary);">License Server</span>
-              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
-                <span class="dot" style="width:5px;height:5px;"></span>
-                Online
-              </span>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:0.82rem;color:var(--text-secondary);">Update Server</span>
-              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
-                <span class="dot" style="width:5px;height:5px;"></span>
-                Online
-              </span>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:0.82rem;color:var(--text-secondary);">Offset Scanner</span>
-              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
-                <span class="dot" style="width:5px;height:5px;"></span>
-                Online
-              </span>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:0.82rem;color:var(--text-secondary);">Download CDN</span>
-              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
-                <span class="dot" style="width:5px;height:5px;"></span>
-                Online
-              </span>
-            </div>
-          </div>
+        <!-- Update log -->
+        <h2 class="status-log-title">Update log</h2>
+        <p class="status-log-sub">Patches, outages and detections, newest first.</p>
+        <div class="status-log" id="statusLog">
+          <p class="log-empty">Loading the update log…</p>
         </div>
 
       </div>
-
-      <!-- Uptime History -->
-      <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <h3 style="margin:0;">90-Day Uptime History</h3>
-          <span style="font-size:0.82rem;color:var(--green);font-weight:600;">99.8% uptime</span>
-        </div>
-        <p style="font-size:0.75rem;color:var(--text-tertiary);margin-bottom:12px;">
-          Each bar represents one day. Green = operational, yellow = partial outage, red = down.
-        </p>
-        <div class="uptime-bar" id="uptimeBar"></div>
-        <div class="uptime-labels">
-          <span>90 days ago</span>
-          <span>Today</span>
-        </div>
-      </div>
-
-      <!-- Recent Incidents -->
-      <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
-        <h3>Recent Incidents</h3>
-        <div id="incidentsList" style="display:flex;flex-direction:column;gap:16px;margin-top:16px;">
-          <p style="font-size:0.82rem;color:var(--text-tertiary);text-align:center;padding:24px;">Loading incidents...</p>
-        </div>
-      </div>
-
-    </div>
+    </section>
   </main>
 
-  <!-- ===== FOOTER ===== -->
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="logo">
-            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
-              <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-            </svg>
+            <img src="assets/logo-emblem.png" alt="" width="30" height="30">
             EXILE<span>CHEATS</span>
           </a>
           <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
         </div>
 
         <div class="footer-col">
-          <h4>Products</h4>
+          <h4>Store</h4>
           <ul>
-            <li><a href="products.html">All Products</a></li>
+            <li><a href="products.html">Buy now</a></li>
             <li><a href="exile-rr.html">Exile RR</a></li>
             <li><a href="exile-fn.html">Exile FN</a></li>
             <li><a href="exile-apex.html">Exile Apex</a></li>
@@ -202,11 +156,13 @@
         </div>
 
         <div class="footer-col">
-          <h4>Account</h4>
+          <h4>Support</h4>
           <ul>
-            <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="dashboard.html">Download</a></li>
-            <li><a href="status.html">Support</a></li>
+            <li><a href="status.html">Status</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="forum.html">Forum</a></li>
+            <li><a href="dashboard.html">Redeem key</a></li>
+            <li><a href="dashboard.html">Download loader</a></li>
           </ul>
         </div>
 
@@ -228,84 +184,66 @@
   </footer>
 
   <script type="module">
-    import { db, doc, getDoc, collection, getDocs, query, orderBy } from './js/firebase.js';
+    import { db, collection, getDocs, query, orderBy } from './js/firebase.js';
+    import { watchStatus, daysUndetected, formatUpdated } from './js/status.js';
 
-    document.getElementById('mobileToggle').addEventListener('click', function() {
-      this.classList.toggle('active');
-      document.querySelector('.nav-links').classList.toggle('active');
-    });
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      // Load status from Firestore
-      try {
-        const statusSnap = await getDoc(doc(db, 'site', 'status'));
-        if (statusSnap.exists()) {
-          const s = statusSnap.data();
-          document.getElementById('daysUndetected').textContent = (s.daysUndetected || 0) + ' days';
+    // ---- Exile RR: live from the admin panel ----
+    watchStatus((status, meta) => {
+      if (!meta) return statusUnavailable();
 
-          const statusEl = document.querySelector('.status-cards .status-badge');
-          const heroEl = document.querySelector('.big-badge');
-          const statusMap = {
-            undetected: { text: 'Undetected', cls: 'undetected', hero: 'All Systems Operational' },
-            updating: { text: 'Updating', cls: 'updating', hero: 'Update In Progress' },
-            detected: { text: 'Detected', cls: 'detected', hero: 'Detection Alert' }
-          };
-          const st = statusMap[s.cheatStatus] || statusMap.undetected;
-          if (statusEl) {
-            statusEl.className = 'status-badge ' + st.cls;
-            statusEl.innerHTML = '<span class="dot"></span>' + st.text;
-          }
-          if (heroEl) {
-            heroEl.className = 'big-badge status-badge ' + st.cls;
-            heroEl.innerHTML = '<span class="dot" style="width:8px;height:8px;"></span>' + st.hero;
-          }
-        }
-      } catch (e) { /* silent */ }
+      $('summaryBadge').className = 'status-badge ' + meta.cls;
+      $('summaryText').textContent = meta.sentence;
+      $('summaryBadge').hidden = false;
+      const updated = formatUpdated(status);
+      $('summaryUpdated').textContent = updated ? 'Last updated ' + updated : '';
 
-      // Load incidents from Firestore
-      try {
-        const incSnap = await getDocs(query(collection(db, 'incidents'), orderBy('date', 'desc')));
-        const container = document.getElementById('incidentsList');
-        if (incSnap.empty) {
-          container.innerHTML = '<p style="font-size:0.82rem;color:var(--text-tertiary);text-align:center;padding:24px;">No incidents recorded.</p>';
-        } else {
-          const severityColors = { resolved: 'var(--green)', partial: 'var(--yellow)', major: 'var(--red)' };
-          const esc = s => s == null ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-          container.innerHTML = incSnap.docs.map(d => {
-            const i = d.data();
-            const date = i.date ? new Date(i.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
-            const color = severityColors[i.severity] || 'var(--green)';
-            return `<div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid ${color};">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-                <span style="font-size:0.82rem;font-weight:600;">${esc(i.title)}</span>
-                <span style="font-size:0.68rem;color:var(--text-tertiary);">${date}</span>
-              </div>
-              <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">${esc(i.desc)}</p>
-            </div>`;
-          }).join('');
-        }
-      } catch (e) { /* silent */ }
+      $('rrBadge').className = 'status-badge ' + meta.cls;
+      $('rrBadgeText').textContent = meta.label;
+      $('rrBadge').hidden = false;
+      $('rrBadgeWait').hidden = true;
 
-      // Generate uptime bar (deterministic based on date seed, not random)
-      const bar = document.getElementById('uptimeBar');
-      const days = 90;
-      const html = [];
-      for (let i = 0; i < days; i++) {
-        const date = new Date();
-        date.setDate(date.getDate() - (days - 1 - i));
-        const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-        const seed = date.getFullYear() * 1000 + date.getMonth() * 31 + date.getDate();
-        let cls = 'up';
-        if (seed % 97 === 0) cls = 'partial';
-        html.push(`<div class="day ${cls}" title="${dateStr}: ${cls === 'up' ? 'Operational' : 'Partial outage'}"></div>`);
+      $('rrVersion').textContent = status.gameVersion || '—';
+
+      const days = daysUndetected(status);
+      $('rrDays').textContent = days == null ? '—' : days + (days === 1 ? ' day' : ' days');
+    }, statusUnavailable);
+
+    function statusUnavailable() {
+      $('summaryBadge').hidden = true;
+      $('summaryUpdated').textContent = 'The status couldn’t be loaded. Refresh the page to try again.';
+    }
+
+    // ---- Update log ----
+    const SEVERITY = { resolved: 'Resolved', partial: 'Partial', major: 'Major' };
+    const log = $('statusLog');
+
+    getDocs(query(collection(db, 'incidents'), orderBy('date', 'desc'))).then(snap => {
+      if (snap.empty) {
+        log.innerHTML = '<p class="log-empty">No updates posted yet.</p>';
+        return;
       }
-      bar.innerHTML = html.join('');
-
-      // Set dynamic dates
-      document.getElementById('lastChecked').textContent = new Date().toLocaleDateString('en-US', {
-        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+      log.innerHTML = snap.docs.map(d => {
+        const i = d.data();
+        const when = i.date ? new Date(i.date) : null;
+        const date = when && !Number.isNaN(when.getTime())
+          ? when.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+          : '';
+        const severity = SEVERITY[i.severity] ? i.severity : 'resolved';
+        return `<article class="log-item" data-severity="${severity}">
+          <header>
+            <h3>${esc(i.title)}</h3>
+            <time>${date}${date ? ' · ' : ''}${SEVERITY[severity]}</time>
+          </header>
+          ${i.desc ? `<p>${esc(i.desc)}</p>` : ''}
+        </article>`;
+      }).join('');
+    }).catch(() => {
+      log.innerHTML = '<p class="log-empty">The update log couldn’t be loaded. Refresh the page to try again.</p>';
     });
   </script>
+  <script src="js/site.js"></script>
 </body>
 </html>

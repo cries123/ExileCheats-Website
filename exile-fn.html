@@ -13,25 +13,35 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
 
-  <header class="header scrolled">
+  <header class="header scrolled" id="header">
     <div class="container">
       <a href="index.html" class="logo">
-        <svg viewBox="0 0 32 32" fill="none"><path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/><path d="M14 15.5l2 2 4-4" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <img src="assets/logo-emblem.png" alt="" width="36" height="36">
         EXILE<span>CHEATS</span>
       </a>
-      <nav><ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="products.html">Products</a></li>
-        <li><a href="status.html">Status</a></li>
-        <li><a href="dashboard.html">Dashboard</a></li>
-      </ul></nav>
+
+      <nav aria-label="Main">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="forum.html">Forum</a></li>
+          <li><a href="products.html" aria-current="page">Buy now</a></li>
+          <li><a href="status.html">Status</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li class="nav-only-mobile"><a href="dashboard.html">Redeem key</a></li>
+        </ul>
+      </nav>
+
       <div class="nav-cta">
-        <a href="#pricing" class="btn btn-primary btn-sm">Get Access</a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+        <a href="dashboard.html" class="btn btn-ghost btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          Redeem key
+        </a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -44,14 +54,14 @@
     <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(6,6,11,0.3) 0%, var(--bg-primary) 85%);"></div>
     <div class="container product-hero-content">
       <div class="breadcrumb">
-        <a href="index.html">Home</a> <span>/</span> <a href="products.html">Products</a> <span>/</span> <span style="color:var(--text-secondary);">Exile FN</span>
+        <a href="index.html">Home</a> <span>/</span> <a href="products.html">Buy now</a> <span>/</span> <span style="color:var(--text-secondary);">Exile FN</span>
       </div>
       <div class="product-hero-game">FORTNITE</div>
       <h1 class="product-hero-title">EXILE<span style="color:var(--purple);">FN</span></h1>
       <p class="product-hero-desc">Advanced external overlay for Fortnite. Same kernel-level architecture and stealth technology that powers Exile RR — built specifically for Fortnite's anti-cheat system.</p>
       <div class="product-hero-actions">
-        <a href="#pricing" class="btn btn-primary">View Pricing</a>
-        <span class="status-badge updating" style="font-size:0.72rem;padding:6px 14px;"><span class="dot"></span>Updating</span>
+        <a href="#pricing" class="btn btn-primary">Planned pricing</a>
+        <span class="stage-badge" style="font-size:0.72rem;padding:6px 14px;">In development</span>
       </div>
     </div>
   </section>
@@ -114,7 +124,7 @@
       <div style="text-align:center;">
         <div class="section-label" style="justify-content:center;"><span style="display:none;"></span>Pricing</div>
         <h2 class="section-title">Exile FN Plans</h2>
-        <p class="section-subtitle" style="margin:0 auto;">Full feature access on every plan. No restrictions. Instant key delivery.</p>
+        <p class="section-subtitle" style="margin:0 auto;">Planned pricing. Exile FN isn't on sale yet.</p>
       </div>
 
       <div class="pricing-grid" style="margin-top:48px;">
@@ -130,7 +140,7 @@
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Loot ESP</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Auto Updates</li>
           </ul>
-          <a href="#" class="btn btn-ghost">Select Plan</a>
+          <span class="btn btn-ghost" aria-disabled="true" style="cursor:default;opacity:0.6;">Not on sale yet</span>
         </div>
 
         <div class="price-card glass-card featured">
@@ -147,7 +157,7 @@
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Auto Updates</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Priority Support</li>
           </ul>
-          <a href="#" class="btn btn-primary">Select Plan</a>
+          <span class="btn btn-ghost" aria-disabled="true" style="cursor:default;opacity:0.6;">Not on sale yet</span>
         </div>
 
         <div class="price-card glass-card">
@@ -164,7 +174,7 @@
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Priority Support</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Config Sharing</li>
           </ul>
-          <a href="#" class="btn btn-ghost">Select Plan</a>
+          <span class="btn btn-ghost" aria-disabled="true" style="cursor:default;opacity:0.6;">Not on sale yet</span>
         </div>
       </div>
     </div>
@@ -175,19 +185,16 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="logo">
-            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
-              <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-            </svg>
+            <img src="assets/logo-emblem.png" alt="" width="30" height="30">
             EXILE<span>CHEATS</span>
           </a>
           <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
         </div>
 
         <div class="footer-col">
-          <h4>Products</h4>
+          <h4>Store</h4>
           <ul>
-            <li><a href="products.html">All Products</a></li>
+            <li><a href="products.html">Buy now</a></li>
             <li><a href="exile-rr.html">Exile RR</a></li>
             <li><a href="exile-fn.html">Exile FN</a></li>
             <li><a href="exile-apex.html">Exile Apex</a></li>
@@ -195,11 +202,13 @@
         </div>
 
         <div class="footer-col">
-          <h4>Account</h4>
+          <h4>Support</h4>
           <ul>
-            <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="dashboard.html">Download</a></li>
-            <li><a href="status.html">Support</a></li>
+            <li><a href="status.html">Status</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="forum.html">Forum</a></li>
+            <li><a href="dashboard.html">Redeem key</a></li>
+            <li><a href="dashboard.html">Download loader</a></li>
           </ul>
         </div>
 
@@ -227,10 +236,7 @@
     document.querySelectorAll('.feature-card, .price-card').forEach((el, i) => {
       gsap.from(el, { scrollTrigger: { trigger: el, start: 'top 85%' }, opacity: 0, y: 40, duration: 0.6, delay: i * 0.08, ease: 'power2.out' });
     });
-    document.getElementById('mobileToggle').addEventListener('click', function() {
-      this.classList.toggle('active');
-      document.querySelector('.nav-links').classList.toggle('active');
-    });
   </script>
+  <script src="js/site.js"></script>
 </body>
 </html>

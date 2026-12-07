@@ -88,4 +88,4 @@ export function onStatsChange(callback) {
 }
 
 // ── Exports ──
-export { db, app, auth, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp, increment, signInWithEmailAndPassword, signInAnonymously, onAuthStateChanged, signOut, updatePassword };
+export { firebaseConfig, db, app, auth, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp, increment, signInWithEmailAndPassword, signInAnonymously, onAuthStateChanged, signOut, updatePassword };

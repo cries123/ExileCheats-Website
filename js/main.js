@@ -4,16 +4,7 @@
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
-
-  // ---- Header scroll state ----
-  const header = document.getElementById('header');
-  let lastScroll = 0;
-
-  window.addEventListener('scroll', () => {
-    const y = window.scrollY;
-    header.classList.toggle('scrolled', y > 50);
-    lastScroll = y;
-  }, { passive: true });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- Hero particles ----
   const canvas = document.getElementById('heroParticles');
@@ -92,24 +83,28 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.clearRect(0, 0, w, h);
       particles.forEach(p => { p.update(); p.draw(); });
       drawLines();
-      requestAnimationFrame(animate);
+      if (!reduceMotion) requestAnimationFrame(animate);
     }
     animate();
   }
 
+  initSmoothScroll();
+  if (reduceMotion) return;
+
   // ---- GSAP animations ----
   gsap.registerPlugin(ScrollTrigger);
 
-  // Hero entrance
-  const heroTl = gsap.timeline({ delay: 0.3 });
+  // Hero entrance: copy first, then the menu preview slides in beside it
+  const heroTl = gsap.timeline({ delay: 0.2, defaults: { ease: 'power2.out', clearProps: 'opacity,transform' } });
   heroTl
-    .from('.hero-badge', { opacity: 0, y: 20, duration: 0.6 })
-    .from('.hero-shield', { opacity: 0, scale: 0.8, duration: 0.8, ease: 'back.out(1.7)' }, '-=0.3')
-    .from('.hero-title', { opacity: 0, y: 30, duration: 0.7 }, '-=0.4')
-    .from('.hero-description', { opacity: 0, y: 20, duration: 0.6 }, '-=0.3')
-    .from('.hero-actions', { opacity: 0, y: 20, duration: 0.6 }, '-=0.3')
-    .from('.hero-stats', { opacity: 0, y: 20, duration: 0.6 }, '-=0.2')
-    .from('.scroll-indicator', { opacity: 0, duration: 0.5 }, '-=0.1');
+    .from('.hero-badge', { opacity: 0, y: 16, duration: 0.5 })
+    .from('.hero-title', { opacity: 0, y: 24, duration: 0.6 }, '-=0.3')
+    .from('.hero-description', { opacity: 0, y: 16, duration: 0.5 }, '-=0.35')
+    .from('.hero-actions', { opacity: 0, y: 16, duration: 0.5 }, '-=0.3')
+    .from('.hero-points', { opacity: 0, duration: 0.5 }, '-=0.25')
+    .from('.demo-scene', { opacity: 0, y: 24, duration: 0.7 }, 0.35)
+    .from('.demo-menu', { opacity: 0, y: 24, duration: 0.6 }, 0.6)
+    .from('.demo-note', { opacity: 0, duration: 0.4 }, '-=0.2');
 
   // Scroll-triggered reveals
   document.querySelectorAll('.reveal').forEach((el, i) => {
@@ -120,11 +115,11 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleActions: 'play none none none'
       },
       opacity: 0,
-      y: 40,
-      duration: 0.7,
-      delay: (i % 4) * 0.1,
+      y: 16,
+      duration: 0.5,
       ease: 'power2.out',
-      clearProps: 'all'
+      // only clear what the tween set: 'all' also wiped inline text-align on centred headers
+      clearProps: 'opacity,transform'
     });
   });
 
@@ -136,9 +131,9 @@ document.addEventListener('DOMContentLoaded', () => {
         start: 'top 85%'
       },
       opacity: 0,
-      y: 50,
-      duration: 0.6,
-      delay: i * 0.08,
+      y: 16,
+      duration: 0.5,
+      delay: (i % 3) * 0.06,
       ease: 'power2.out'
     });
   });
@@ -167,9 +162,9 @@ document.addEventListener('DOMContentLoaded', () => {
         start: 'top 85%'
       },
       opacity: 0,
-      y: 30,
-      duration: 0.6,
-      delay: i * 0.1,
+      y: 16,
+      duration: 0.5,
+      delay: i * 0.06,
       ease: 'power2.out'
     });
   });
@@ -187,15 +182,6 @@ document.addEventListener('DOMContentLoaded', () => {
       delay: i * 0.15,
       ease: 'power2.out'
     });
-  });
-
-  // Shield glow pulse
-  gsap.to('.hero-shield', {
-    filter: 'drop-shadow(0 0 60px rgba(239, 68, 68, 0.5))',
-    duration: 2,
-    repeat: -1,
-    yoyo: true,
-    ease: 'sine.inOut'
   });
 
   // Hero glow drift
@@ -247,27 +233,10 @@ document.addEventListener('DOMContentLoaded', () => {
       el.textContent = '1822';
     }
   });
+});
 
-  // ---- FAQ accordion ----
-  document.querySelectorAll('.faq-question').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const item = btn.parentElement;
-      const answer = item.querySelector('.faq-answer');
-      const isOpen = item.classList.contains('open');
-
-      // Close all
-      document.querySelectorAll('.faq-item.open').forEach(openItem => {
-        openItem.classList.remove('open');
-        openItem.querySelector('.faq-answer').style.maxHeight = '0';
-      });
-
-      if (!isOpen) {
-        item.classList.add('open');
-        answer.style.maxHeight = answer.scrollHeight + 'px';
-      }
-    });
-  });
-
+// The menu and the FAQ accordion live in js/site.js, shared by every page.
+function initSmoothScroll() {
   // ---- Smooth scroll for anchor links ----
   document.querySelectorAll('a[href^="#"]').forEach(a => {
     a.addEventListener('click', e => {
@@ -278,24 +247,4 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
-
-  // ---- Mobile menu ----
-  const toggle = document.getElementById('mobileToggle');
-  const navLinks = document.querySelector('.nav-links');
-  if (toggle && navLinks) {
-    toggle.addEventListener('click', () => {
-      const isOpen = navLinks.style.display === 'flex';
-      navLinks.style.display = isOpen ? 'none' : 'flex';
-      navLinks.style.flexDirection = 'column';
-      navLinks.style.position = 'absolute';
-      navLinks.style.top = 'var(--header-height)';
-      navLinks.style.left = '0';
-      navLinks.style.right = '0';
-      navLinks.style.padding = '16px 24px';
-      navLinks.style.background = 'rgba(6, 6, 11, 0.95)';
-      navLinks.style.backdropFilter = 'blur(20px)';
-      navLinks.style.borderBottom = '1px solid var(--border-glass)';
-      if (isOpen) navLinks.removeAttribute('style');
-    });
-  }
-});
+}

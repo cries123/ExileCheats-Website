@@ -41,6 +41,157 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ---------------- Forum ----------------
+    // Accounts are email + password. Anonymous sessions (used by the dashboard) can't post.
+    function isMember() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    function memberName() {
+      return get(/databases/$(database)/documents/forum_users/$(request.auth.uid)).data.name;
+    }
+
+    // A member can post once they have a username and are not banned.
+    function canPost() {
+      return isMember()
+        && exists(/databases/$(database)/documents/forum_users/$(request.auth.uid))
+        && !exists(/databases/$(database)/documents/forum_bans/$(request.auth.uid));
+    }
+
+    // Every new thread or reply has to be written together with a bump of the author's own
+    // profile (see forum_users below), and that bump is refused inside 15 seconds of the last
+    // one. This is what limits how fast one account can post.
+    function postCounted() {
+      return getAfter(/databases/$(database)/documents/forum_users/$(request.auth.uid)).data.lastPostAt == request.time;
+    }
+
+    function validTitle(title) {
+      return title is string && title.size() >= 3 && title.size() <= 120;
+    }
+
+    function validBody(body) {
+      return body is string && body.size() >= 1 && body.size() <= 8000;
+    }
+
+    // Forum profile: public username, join date and post count. Created once, together with
+    // the matching forum_usernames doc, so two people can't take the same name.
+    match /forum_users/{uid} {
+      allow read: if true;
+      allow create: if isMember()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'nameLower', 'createdAt', 'postCount', 'staff'])
+        && request.resource.data.name is string
+        && request.resource.data.name.matches('^[A-Za-z0-9_]{3,20}$')
+        && request.resource.data.nameLower == request.resource.data.name.lower()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.postCount == 0
+        && request.resource.data.staff == isAdmin()
+        && (isAdmin() || !(request.resource.data.nameLower in ['admin', 'administrator', 'staff', 'exile', 'exilecheats', 'moderator', 'mod', 'support']))
+        && getAfter(/databases/$(database)/documents/forum_usernames/$(request.resource.data.nameLower)).data.uid == uid;
+
+      // The only change a member can make: count one more post, at most once every 15 seconds.
+      allow update: if isAdmin()
+        || (isMember()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['postCount', 'lastPostAt'])
+          && request.resource.data.postCount == resource.data.postCount + 1
+          && request.resource.data.lastPostAt == request.time
+          && (!('lastPostAt' in resource.data)
+            || request.time > resource.data.lastPostAt + duration.value(15, 's')));
+
+      allow delete: if isAdmin();
+    }
+
+    match /forum_usernames/{name} {
+      allow get: if true;
+      allow list: if isAdmin();
+      // Create only: an existing name can never be overwritten.
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/forum_users/$(request.auth.uid)).data.nameLower == name;
+      allow delete: if isAdmin();
+    }
+
+    // Staff ban and unban. A member can see their own ban, so the site can tell them.
+    match /forum_bans/{uid} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow list, write: if isAdmin();
+    }
+
+    match /forum_sections/{section}/threads/{threadId} {
+      allow read: if true;
+
+      // The opening post lives on the thread itself. Only staff can start threads in News.
+      allow create: if canPost()
+        && section in ['news', 'rr-general', 'rr-configs', 'presale', 'support']
+        && (section != 'news' || isAdmin())
+        && request.resource.data.keys().hasOnly(['title', 'body', 'authorId', 'authorName', 'staff', 'createdAt', 'lastPostAt', 'lastPostName', 'replyCount', 'pinned', 'locked', 'solved'])
+        && validTitle(request.resource.data.title)
+        && validBody(request.resource.data.body)
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.authorName == memberName()
+        && request.resource.data.staff == isAdmin()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastPostAt == request.time
+        && request.resource.data.lastPostName == memberName()
+        && request.resource.data.replyCount == 0
+        && request.resource.data.pinned == false
+        && request.resource.data.locked == false
+        && request.resource.data.solved == false
+        && postCounted();
+
+      // Staff can change anything. On an open thread a member can do exactly three things:
+      // count their reply, edit their own opening post, or mark their own thread solved.
+      allow update: if isAdmin()
+        || (canPost()
+          && resource.data.locked == false
+          && (
+            (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyCount', 'lastPostAt', 'lastPostName'])
+              && request.resource.data.replyCount == resource.data.replyCount + 1
+              && request.resource.data.lastPostAt == request.time
+              && request.resource.data.lastPostName == memberName()
+              && postCounted())
+            || (resource.data.authorId == request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'editedAt'])
+              && validTitle(request.resource.data.title)
+              && validBody(request.resource.data.body)
+              && request.resource.data.editedAt == request.time)
+            || (resource.data.authorId == request.auth.uid
+              && section in ['presale', 'support']
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['solved'])
+              && request.resource.data.solved is bool)
+          ));
+
+      allow delete: if isAdmin();
+
+      match /posts/{postId} {
+        allow read: if true;
+
+        allow create: if canPost()
+          && (isAdmin() || get(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data.locked == false)
+          && request.resource.data.keys().hasOnly(['body', 'authorId', 'authorName', 'staff', 'createdAt'])
+          && validBody(request.resource.data.body)
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.authorName == memberName()
+          && request.resource.data.staff == isAdmin()
+          && request.resource.data.createdAt == request.time
+          && postCounted();
+
+        // Members can reword their own reply while the thread is open.
+        allow update: if isAdmin()
+          || (canPost()
+            && resource.data.authorId == request.auth.uid
+            && get(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data.locked == false
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'editedAt'])
+            && validBody(request.resource.data.body)
+            && request.resource.data.editedAt == request.time);
+
+        allow delete: if isAdmin();
+      }
+    }
+
     // Default deny
     match /{document=**} {
       allow read, write: if false;

@@ -96,6 +96,11 @@ async function initDefaults() {
 }
 
 // ---- Auth (Firebase Auth) ----
+// Must match isAdmin() in firestore.rules. Forum members have email accounts in the same
+// Firebase project, so being signed in is not enough to be shown the panel.
+const ADMIN_EMAIL = 'admin@exilecheats.com';
+const isAdminUser = (user) => !!user && !user.isAnonymous && user.email === ADMIN_EMAIL;
+
 async function adminLogin() {
   const email = document.getElementById('adminUser').value.trim();
   const pass = document.getElementById('adminPass').value;
@@ -107,7 +112,12 @@ async function adminLogin() {
   err.classList.remove('visible');
 
   try {
-    await signInWithEmailAndPassword(auth, email, pass);
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    if (!isAdminUser(cred.user)) {
+      await signOut(auth);
+      err.textContent = 'This account does not have admin access.';
+      err.classList.add('visible');
+    }
   } catch (e) {
     let msg = 'Invalid credentials.';
     if (e.code === 'auth/invalid-email') msg = 'Enter a valid email address.';
@@ -157,7 +167,8 @@ function showLoading(on) {
 document.addEventListener('DOMContentLoaded', () => {
   // Listen for Firebase Auth state changes
   onAuthStateChanged(auth, async (user) => {
-    if (user) {
+    // The dashboard signs visitors in anonymously on the same Firebase app; that is not an admin session.
+    if (isAdminUser(user)) {
       await showPanel();
     } else {
       document.getElementById('adminLogin').style.display = 'flex';
@@ -583,14 +594,28 @@ function renderStatus() {
   const s = cache.status;
   document.getElementById('cheatStatusSelect').value = s.cheatStatus || 'undetected';
   document.getElementById('gameVersion').value = s.gameVersion || '';
-  document.getElementById('daysUd').value = s.daysUndetected || 0;
+  document.getElementById('daysUd').value = currentDaysUndetected(s);
+}
+
+// The public pages count the days up from `undetectedSince`, so show the same number here
+// instead of the figure that was typed in on the last save.
+function currentDaysUndetected(s) {
+  if (s.cheatStatus === 'undetected' && s.undetectedSince) {
+    const since = new Date(s.undetectedSince).getTime();
+    if (!Number.isNaN(since)) return Math.max(0, Math.floor((Date.now() - since) / 86400000));
+  }
+  return s.daysUndetected || 0;
 }
 
 async function saveStatus() {
+  const days = parseInt(document.getElementById('daysUd').value) || 0;
   const data = {
     cheatStatus: document.getElementById('cheatStatusSelect').value,
     gameVersion: document.getElementById('gameVersion').value.trim(),
-    daysUndetected: parseInt(document.getElementById('daysUd').value) || 0
+    daysUndetected: days,
+    // Lets the status page count the days up on its own and show when this was last changed.
+    undetectedSince: new Date(Date.now() - days * 86400000).toISOString(),
+    updatedAt: new Date().toISOString()
   };
   try {
     await saveConfig('status', data);
