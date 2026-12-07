@@ -1,6 +1,10 @@
 # Exile Cheats — Website
 
+![Preview](assets/preview.jpg)
+
 Premium cheat seller website for Exile Cheats. Dark theme, frosted glass UI, JetBrains Mono font, red (#EF4444) accent.
+
+**[Live Site](https://cries123.github.io/ExileCheats-Website/)**
 
 ## Pages
 
