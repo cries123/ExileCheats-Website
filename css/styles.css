@@ -2217,9 +2217,52 @@ img {
   .stat-card .stat-value { font-size: 1.3rem; }
   .stat-card .stat-label { font-size: 0.6rem; }
 
-  .admin-table { font-size: 0.7rem; }
-  .admin-table th { font-size: 0.58rem; padding: 10px; }
-  .admin-table td { padding: 10px; font-size: 0.7rem; }
+  .admin-table thead { display: none; }
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td { display: block; width: 100%; }
+  .admin-table tr {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    padding: 12px;
+  }
+  .admin-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: none;
+    font-size: 0.75rem;
+    max-width: none !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+  }
+  .admin-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-tertiary);
+    min-width: 70px;
+    flex-shrink: 0;
+  }
+  .admin-table td[data-label=""]::before { display: none; }
+  .admin-table td[data-label=""] {
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-glass);
+    margin-top: 4px;
+  }
+  .admin-table .table-actions {
+    flex-direction: row;
+    width: auto;
+  }
+  .admin-table .table-actions button { width: auto; }
 
   .modal { width: 94%; padding: 20px; max-height: 90vh; }
   .modal h2 { font-size: 0.95rem; margin-bottom: 16px; }
@@ -2236,8 +2279,6 @@ img {
 @media (max-width: 480px) {
   .stats-row { grid-template-columns: 1fr !important; }
   .admin-main { padding: 12px; }
-  .table-actions { flex-direction: column; gap: 4px; }
-  .table-actions button { width: 100%; text-align: center; }
   .admin-topbar { margin-bottom: 20px; }
 }
 

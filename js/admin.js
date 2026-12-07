@@ -246,12 +246,12 @@ function renderProducts() {
   const products = cache.products;
   const tbody = document.getElementById('productsBody');
   tbody.innerHTML = products.map(p => `<tr>
-    <td><strong style="color:var(--text-primary);">${p.name}</strong><br><span class="mono">${p.desc}</span></td>
-    <td style="color:var(--text-primary);font-weight:600;">${fmtMoney(p.price)}</td>
-    <td>${p.duration} day${p.duration !== 1 ? 's' : ''}</td>
-    <td>${p.features?.length || 0} features</td>
-    <td>${p.featured ? '<span style="color:var(--red);font-weight:600;">Yes</span>' : '—'}</td>
-    <td>
+    <td data-label="Name"><strong style="color:var(--text-primary);">${p.name}</strong><br><span class="mono">${p.desc}</span></td>
+    <td data-label="Price" style="color:var(--text-primary);font-weight:600;">${fmtMoney(p.price)}</td>
+    <td data-label="Duration">${p.duration} day${p.duration !== 1 ? 's' : ''}</td>
+    <td data-label="Features">${p.features?.length || 0} features</td>
+    <td data-label="Featured">${p.featured ? '<span style="color:var(--red);font-weight:600;">Yes</span>' : '—'}</td>
+    <td data-label="">
       <div class="table-actions">
         <button onclick="editProduct('${p.id}')">Edit</button>
         <button class="danger" onclick="deleteProduct('${p.id}')">Delete</button>
@@ -359,14 +359,14 @@ function renderOrders() {
   tbody.innerHTML = sorted.map(o => {
     const prod = products.find(p => p.id === o.productId);
     return `<tr>
-      <td class="mono">${o.id}</td>
-      <td>${o.username || '—'}</td>
-      <td class="mono" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.email || '—'}</td>
-      <td>${prod ? prod.name : '—'}</td>
-      <td class="mono" style="font-size:0.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${o.key}">${o.key}</td>
-      <td><span class="delivery-badge ${o.delivery}">${o.delivery}</span></td>
-      <td class="mono">${fmtDate(o.date)}</td>
-      <td>
+      <td data-label="Order" class="mono">${o.id}</td>
+      <td data-label="User">${o.username || '—'}</td>
+      <td data-label="Email" class="mono" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.email || '—'}</td>
+      <td data-label="Product">${prod ? prod.name : '—'}</td>
+      <td data-label="Key" class="mono" style="font-size:0.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${o.key}">${o.key}</td>
+      <td data-label="Status"><span class="delivery-badge ${o.delivery}">${o.delivery}</span></td>
+      <td data-label="Date" class="mono">${fmtDate(o.date)}</td>
+      <td data-label="">
         <div class="table-actions">
           ${o.delivery === 'pending' ? `<button class="deliver" onclick="deliverOrder('${o.id}')">Deliver</button>` : ''}
           <button class="danger" onclick="deleteOrder('${o.id}')">Delete</button>
@@ -473,12 +473,12 @@ function renderCustomers() {
     const custOrders = orders.filter(o => o.customerId === c.id);
     const activeKey = custOrders.find(o => o.delivery === 'delivered');
     return `<tr>
-      <td style="color:var(--text-primary);font-weight:500;">${c.username}</td>
-      <td class="mono">${c.email}</td>
-      <td>${custOrders.length}</td>
-      <td class="mono" style="font-size:0.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${activeKey?.key || ''}">${activeKey?.key || '—'}</td>
-      <td class="mono">${fmtDate(c.joined)}</td>
-      <td>
+      <td data-label="User" style="color:var(--text-primary);font-weight:500;">${c.username}</td>
+      <td data-label="Email" class="mono">${c.email}</td>
+      <td data-label="Orders">${custOrders.length}</td>
+      <td data-label="Key" class="mono" style="font-size:0.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${activeKey?.key || ''}">${activeKey?.key || '—'}</td>
+      <td data-label="Joined" class="mono">${fmtDate(c.joined)}</td>
+      <td data-label="">
         <div class="table-actions">
           <button onclick="viewCustomer('${c.id}')">View</button>
           <button class="danger" onclick="deleteCustomer('${c.id}')">Delete</button>
@@ -611,13 +611,13 @@ function renderIncidents() {
   const severityLabels = { resolved: 'Resolved', partial: 'Partial', major: 'Major' };
 
   tbody.innerHTML = sorted.map(i => `<tr>
-    <td class="mono">${fmtDate(i.date)}</td>
-    <td>
+    <td data-label="Date" class="mono">${fmtDate(i.date)}</td>
+    <td data-label="Incident">
       <strong style="color:var(--text-primary);">${i.title}</strong>
       <br><span class="mono">${i.desc?.substring(0, 60)}${i.desc?.length > 60 ? '...' : ''}</span>
     </td>
-    <td><span style="color:${severityColors[i.severity] || 'var(--text-tertiary)'};font-weight:600;font-size:0.72rem;">${severityLabels[i.severity] || i.severity}</span></td>
-    <td>
+    <td data-label="Severity"><span style="color:${severityColors[i.severity] || 'var(--text-tertiary)'};font-weight:600;font-size:0.72rem;">${severityLabels[i.severity] || i.severity}</span></td>
+    <td data-label="">
       <div class="table-actions">
         <button class="danger" onclick="deleteIncident('${i.id}')">Delete</button>
       </div>
