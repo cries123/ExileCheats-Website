@@ -1561,6 +1561,12 @@ img {
   display: flex;
   flex-direction: column;
 }
+.product-body .product-name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
 .product-body .product-desc {
   font-size: 0.8rem;
   color: var(--text-secondary);
