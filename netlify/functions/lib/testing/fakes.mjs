@@ -377,7 +377,7 @@ export function captureErrors() {
 /* ---- A whole fake world: Firebase, the network and the environment ---- */
 import { setServicesForTests } from '../admin.mjs';
 
-const ENV_NAMES = ['FIREBASE_SERVICE_ACCOUNT', 'RESEND_API_KEY', 'MAIL_FROM', 'MAIL_REPLY_TO', 'KEYAUTH_SELLER_KEY', 'SITE_URL', 'STORAGE_BUCKET'];
+const ENV_NAMES = ['FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_SERVICE_ACCOUNT_KEY', 'RESEND_API_KEY', 'MAIL_FROM', 'MAIL_REPLY_TO', 'KEYAUTH_SELLER_KEY', 'SITE_URL', 'STORAGE_BUCKET'];
 
 export const ADMIN = 'nG3q2yxpVUZ2JGOMlpQHyIDPA0A2';
 

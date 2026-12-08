@@ -1,7 +1,7 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { handler, ApiError, MAX_BODY_BYTES } from '../lib/http.mjs';
-import { parseServiceAccount, setServicesForTests } from '../lib/admin.mjs';
+import { parseServiceAccount, setServicesForTests, firebaseConfigured } from '../lib/admin.mjs';
 import { world, call, captureErrors, ADMIN } from '../lib/testing/fakes.mjs';
 
 let w;
@@ -71,6 +71,7 @@ test('a non-admin is forbidden on an admin route, even when verified', async () 
 test('without the service account the answer is 503 not-configured', async () => {
   setServicesForTests(null);
   delete process.env.FIREBASE_SERVICE_ACCOUNT;
+  delete process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
   const { status, data } = await call(echo('user'), '/api/x', { token: 'anything' });
   assert.equal(status, 503);
   assert.equal(data.code, 'not-configured');
@@ -85,6 +86,19 @@ test('an unreadable service account is also not-configured', async () => {
     assert.equal(status, 503);
     assert.equal(data.code, 'not-configured');
   } finally { logged.restore(); }
+});
+
+test('the service account is also read from FIREBASE_SERVICE_ACCOUNT_KEY', async () => {
+  setServicesForTests(null);
+  delete process.env.FIREBASE_SERVICE_ACCOUNT;
+  process.env.FIREBASE_SERVICE_ACCOUNT_KEY = 'this is not json';
+  const logged = captureErrors();
+  try {
+    assert.equal(firebaseConfigured(), true);
+    const { status } = await call(echo('user'), '/api/x', { token: 'anything' });
+    assert.equal(status, 503);
+    assert.ok(logged.lines.some(l => l.includes('service account is set but')), 'the _KEY value was read');
+  } finally { logged.restore(); delete process.env.FIREBASE_SERVICE_ACCOUNT_KEY; }
 });
 
 test('bodies over the limit, bad JSON and non-object JSON are invalid', async () => {

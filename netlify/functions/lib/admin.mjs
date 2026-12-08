@@ -1,6 +1,7 @@
 /* ============================================================
    Exile Cheats — Firebase Admin, started on first use.
-   The service-account key comes from FIREBASE_SERVICE_ACCOUNT
+   The service-account key comes from FIREBASE_SERVICE_ACCOUNT, or
+   FIREBASE_SERVICE_ACCOUNT_KEY if that is the name used in Netlify
    (the JSON file's contents, either as-is or base64-encoded).
    Without it every getter throws a `not-configured` ApiError,
    which the endpoint wrapper turns into a 503.
@@ -37,15 +38,18 @@ export function parseServiceAccount(raw) {
   return account;
 }
 
+/* Either name works: the Netlify setting may have been saved with _KEY on the end. */
+const serviceAccountRaw = () => env('FIREBASE_SERVICE_ACCOUNT') || env('FIREBASE_SERVICE_ACCOUNT_KEY');
+
 function start() {
   if (overrides) return overrides;
   if (services) return services;
 
-  const raw = env('FIREBASE_SERVICE_ACCOUNT');
+  const raw = serviceAccountRaw();
   if (!raw) throw notConfigured();
   const account = parseServiceAccount(raw);
   if (!account) {
-    console.error('[admin] FIREBASE_SERVICE_ACCOUNT is set but is not a readable service-account JSON.');
+    console.error('[admin] The Firebase service account is set but is not a readable service-account JSON.');
     throw notConfigured();
   }
 
@@ -76,7 +80,7 @@ export const getAuth = () => start().auth;
 export const getDb = () => start().db;
 export const getBucket = () => start().bucket;
 
-export const firebaseConfigured = () => Boolean(overrides) || Boolean(env('FIREBASE_SERVICE_ACCOUNT'));
+export const firebaseConfigured = () => Boolean(overrides) || Boolean(serviceAccountRaw());
 
 /* Tests swap in fakes; passing null goes back to the real thing. */
 export function setServicesForTests(fakes) {

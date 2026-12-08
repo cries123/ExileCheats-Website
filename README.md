@@ -63,7 +63,7 @@ They need these environment variables, set in Netlify and never in the repositor
 
 | Variable | Used for |
 |---|---|
-| `FIREBASE_SERVICE_ACCOUNT` | the Firebase Admin SDK (service-account JSON, raw or base64) |
+| `FIREBASE_SERVICE_ACCOUNT` | the Firebase Admin SDK (service-account JSON, raw or base64). `FIREBASE_SERVICE_ACCOUNT_KEY` also works |
 | `RESEND_API_KEY` | sending email through Resend |
 | `MAIL_FROM` | the From line of those emails |
 | `KEYAUTH_SELLER_KEY` | checking keys and resetting HWIDs in KeyAuth |

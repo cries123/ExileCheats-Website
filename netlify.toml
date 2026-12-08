@@ -15,6 +15,11 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # The Firebase web API key in js/firebase.js is public by design (every visitor
+  # downloads it; Firestore rules protect the data). Netlify's smart secret
+  # detection flags it anyway, so it is listed here as a known false positive.
+  # Scanning stays on for everything else.
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyAmAXoVVg5Wzm6UW3ZEh6fh5NAOECsbQ7g"
 
 [functions]
   directory = "netlify/functions"
