@@ -3,6 +3,8 @@
    Needs a signed-in account with a confirmed email. Everything on
    it comes from the site's server (`/api/me`) and the product
    catalog: keys, HWID resets, downloads, setup steps and orders.
+   The menu on the left switches between its parts; the address
+   keeps which one is open (dashboard.html#keys, #orders, …).
    ============================================================ */
 import { isPreview, watchSession, signOutUser } from './forum-data.js';
 import { api } from './api.js';
@@ -128,11 +130,137 @@ function forgetAccount() {
 }
 
 function renderAll() {
+  renderOverview();
   renderKeys();
   renderDownloads();
   renderGuide();
   renderOrders();
   renderStatus();
+}
+
+// ---- The parts of the dashboard: one shows at a time ----
+const TABS = ['overview', 'keys', 'downloads', 'setup', 'orders'];
+let openTab = null;
+
+function showTab(wanted) {
+  // An address that names no part (a preview download link, a typo) leaves the open part alone.
+  const tab = TABS.includes(wanted) ? wanted : (openTab || 'overview');
+  openTab = tab;
+  TABS.forEach(t => { $(t).hidden = t !== tab; });
+  document.querySelectorAll('[data-tab]').forEach(link => {
+    if (link.dataset.tab === tab) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+window.addEventListener('hashchange', () => {
+  const wanted = window.location.hash.slice(1);
+  if (!TABS.includes(wanted)) return;
+  showTab(wanted);
+  window.scrollTo(0, 0);
+});
+showTab(window.location.hash.slice(1));
+
+// ---- Overview: where each product stands, and the way to everything else ----
+const KEY_ORDER = { active: 0, unused: 1, unknown: 2, expired: 3, banned: 4 };
+
+// The key that matters most for a product: one that is running, then one not started yet.
+function leadKey(productId) {
+  return data.keys
+    .filter(k => k.productId === productId)
+    .sort((a, b) => {
+      const byState = (KEY_ORDER[a.state] ?? 2) - (KEY_ORDER[b.state] ?? 2);
+      if (byState) return byState;
+      return new Date(b.expiresAt || 0).getTime() - new Date(a.expiresAt || 0).getTime();
+    })[0];
+}
+
+function accessRow(productId) {
+  const k = leadKey(productId);
+  const state = keyState(k);
+  const others = data.keys.filter(x => x.productId === productId).length - 1;
+  const download = data.downloads.find(d => d.productId === productId && d.allowed);
+  let detail = state.detail;
+  if (k.state === 'active' && k.expiresAt) {
+    const left = timeLeft(k.expiresAt);
+    detail = left ? `${left} left. Ends ${fullDate(k.expiresAt)}.` : state.detail;
+  }
+  if (k.state === 'banned') detail = 'This key has been banned and can’t be used.';
+  return `
+    <li class="ov-row">
+      <div class="ov-row-main">
+        <div class="ov-row-head">
+          <h3>${esc(productName(productId))}</h3>
+          <span class="status-badge ${state.cls}"><span class="dot"></span>${esc(state.label)}</span>
+        </div>
+        ${detail ? `<p>${esc(detail)}${state.renew ? ' <a href="products.html" class="text-link">Buy more time</a>' : ''}</p>` : ''}
+        ${others > 0 ? `<p class="ov-more">${count(others, 'other key', 'other keys')} for this product under Licenses.</p>` : ''}
+      </div>
+      <div class="ov-row-actions">
+        <a href="#keys" class="btn btn-ghost btn-sm">Show key</a>
+        ${download ? '<a href="#downloads" class="btn btn-primary btn-sm">Download</a>' : ''}
+      </div>
+    </li>`;
+}
+
+function renderOverview() {
+  const keys = data.keys;
+  const running = keys.filter(k => k.state === 'active').length;
+  const fresh = keys.filter(k => k.state === 'unused').length;
+  const products = ownedProducts();
+
+  $('navKeys').textContent = String(keys.length);
+  $('navKeys').hidden = !keys.length;
+  $('navOrders').textContent = String(data.orders.length);
+  $('navOrders').hidden = !data.orders.length;
+
+  if (!keys.length) {
+    $('overviewLead').textContent = 'There are no keys on this account yet.';
+    $('overviewBody').innerHTML = `
+      <div class="ov-start glass-card">
+        <h2>Get started</h2>
+        <p>Buy a key and it shows up here straight away, with the download and the setup guide. Already have a key from a reseller? Link it to this account.</p>
+        <div class="ov-row-actions">
+          <a href="products.html" class="btn btn-primary btn-sm">Buy now</a>
+          <a href="#keys" class="btn btn-ghost btn-sm">Link a key</a>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const parts = [];
+  if (running) parts.push(count(running, 'key is', 'keys are') + ' running');
+  if (fresh) parts.push(count(fresh, 'key hasn’t', 'keys haven’t') + ' been started yet');
+  $('overviewLead').textContent = parts.length ? parts.join(', ') + '.' : 'No key is running right now.';
+
+  const newest = data.downloads.find(d => d.allowed);
+  const lastOrder = data.orders[0];
+  const tiles = [
+    ['#keys', 'Licenses', count(keys.length, 'key', 'keys'), running ? running + ' running' : 'None running'],
+    ['#downloads', 'Latest build', newest ? productName(newest.productId) + (newest.version ? ' ' + newest.version : '') : 'Nothing yet',
+      newest && newest.updatedAt ? 'Updated ' + dayDate(newest.updatedAt) : 'Needs an active key'],
+    ['#orders', 'Order history', count(data.orders.length, 'order', 'orders'),
+      lastOrder && lastOrder.createdAt ? 'Last on ' + dayDate(lastOrder.createdAt) : 'Nothing bought here yet']
+  ];
+
+  $('overviewBody').innerHTML = `
+    <div class="ov-tiles">
+      ${tiles.map(([href, label, value, sub]) => `
+        <a href="${href}" class="ov-tile glass-card">
+          <span>${esc(label)}</span>
+          <strong>${esc(value)}</strong>
+          <small>${esc(sub)}</small>
+        </a>`).join('')}
+    </div>
+    <div class="ov-access">
+      <h2>Your access</h2>
+      <ul class="ov-list glass-card">${products.map(accessRow).join('')}</ul>
+    </div>
+    <div class="ov-links">
+      <a href="#setup" class="ov-link glass-card"><strong>Setup guide</strong><span>The steps for your product, in order.</span></a>
+      <a href="status.html" class="ov-link glass-card"><strong>Status page</strong><span>Check it before every session.</span></a>
+      <a href="forum-section.html?s=support" class="ov-link glass-card"><strong>Support</strong><span>Ask in the forum’s Support section.</span></a>
+    </div>`;
 }
 
 // ---- Your keys ----
@@ -242,6 +370,7 @@ async function resetHwid(k) {
   keyNotes.set(k.key, result.note);
   busyKey = null;
   renderKeys();
+  renderOverview();
 }
 
 $('keyList').addEventListener('click', (e) => {
@@ -526,6 +655,8 @@ watchSession((session) => {
     return;
   }
   $('dashName').textContent = session.name;
+  $('dashEmail').textContent = session.email || '';
+  $('dashAvatar').textContent = session.name.slice(0, 2).toUpperCase();
   if (loadedFor === session.uid) return;   // the same account again (a refreshed session): keep the page as it is
   forgetAccount();
   loadedFor = session.uid;

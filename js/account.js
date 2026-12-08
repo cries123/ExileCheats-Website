@@ -93,6 +93,10 @@ function selectTab(which) {
   $('tabCreate').setAttribute('aria-selected', String(which === 'create'));
   $('signInForm').hidden = which !== 'in';
   $('createForm').hidden = which !== 'create';
+  $('authTitle').textContent = which === 'create' ? 'Create your account' : 'Sign in';
+  $('authLead').textContent = which === 'create'
+    ? 'One account for the whole site: buying, your keys, downloads, HWID resets and the forum.'
+    : 'Use the email and password of your Exile Cheats account.';
 }
 
 const withNext = (address) => address + (next ? '&next=' + encodeURIComponent(next) : '');

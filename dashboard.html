@@ -11,7 +11,7 @@
   <meta property="og:image" content="assets/preview.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/account.css">
   <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -23,7 +23,7 @@
   <header class="header scrolled" id="header">
     <div class="container">
       <a href="index.html" class="logo">
-        <img src="assets/logo-emblem.png" alt="" width="36" height="36">
+        <img src="assets/logo-emblem.webp" alt="" width="40" height="40">
         EXILE<span>CHEATS</span>
       </a>
 
@@ -34,14 +34,18 @@
           <li><a href="products.html">Buy now</a></li>
           <li><a href="status.html">Status</a></li>
           <li><a href="faq.html">FAQ</a></li>
-          <li class="nav-only-mobile"><a href="dashboard.html" aria-current="page">Dashboard</a></li>
+          <li class="nav-only-mobile" data-auth="out"><a href="account.html">Sign in</a></li>
+          <li class="nav-only-mobile" data-auth="out"><a href="account.html?mode=create">Create account</a></li>
+          <li class="nav-only-mobile" data-auth="in" hidden><a href="dashboard.html" aria-current="page">Dashboard</a></li>
         </ul>
       </nav>
 
       <div class="nav-cta">
-        <a href="dashboard.html" class="btn btn-ghost btn-sm" aria-current="page">
+        <a href="account.html" class="btn btn-ghost btn-sm" data-auth="out">Sign in</a>
+        <a href="account.html?mode=create" class="btn btn-primary btn-sm" data-auth="out">Create account</a>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" aria-current="page" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          Dashboard
+          <span data-user-name>Dashboard</span>
         </a>
         <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
@@ -52,7 +56,7 @@
 
   <main class="dash-container">
     <div class="container">
-      <div class="preview-banner dash-wrap" id="previewBanner" hidden>Preview mode. The keys, orders and download here are sample data kept in this tab only. Nothing is sent anywhere, and no file is downloaded.</div>
+      <div class="preview-banner" id="previewBanner" hidden>Preview mode. The keys, orders and download here are sample data kept in this tab only. Nothing is sent anywhere, and no file is downloaded.</div>
 
       <!-- Shown until we know who is signed in, and when the dashboard can't be opened yet -->
       <div class="account-panel glass-card" id="gate">
@@ -64,7 +68,8 @@
         <section id="gateSignedOut" hidden>
           <h1>Dashboard</h1>
           <p>Your keys, downloads, setup guide and orders are here once you’re signed in.</p>
-          <a href="account.html?next=dashboard.html" class="btn btn-primary">Sign in or create an account</a>
+          <a href="account.html?next=dashboard.html" class="btn btn-primary">Sign in</a>
+          <a href="account.html?mode=create&amp;next=dashboard.html" class="btn btn-ghost">Create an account</a>
         </section>
 
         <section id="gateNoName" hidden>
@@ -82,88 +87,126 @@
         </section>
       </div>
 
-      <div class="dash-wrap" id="dash" hidden>
+      <div class="panel" id="dash" hidden>
 
-        <header class="dash-top">
-          <div>
-            <h1>Dashboard</h1>
-            <p>Signed in as <strong class="acct-strong" id="dashName"></strong></p>
+        <aside class="panel-side">
+          <div class="panel-user">
+            <span class="panel-avatar" id="dashAvatar" aria-hidden="true"></span>
+            <div class="panel-user-text">
+              <strong id="dashName"></strong>
+              <span id="dashEmail"></span>
+            </div>
           </div>
-          <div class="dash-top-actions">
-            <a href="account.html" class="btn btn-ghost btn-sm">Account</a>
-            <button type="button" class="btn btn-ghost btn-sm" data-sign-out>Sign out</button>
-          </div>
-        </header>
 
-        <div class="dash-loading" id="dashLoading" role="status">
-          <p>Loading your account…</p>
-          <div class="dash-skeleton" aria-hidden="true"></div>
-          <div class="dash-skeleton" aria-hidden="true"></div>
-        </div>
-
-        <div class="forum-empty dash-failed" id="dashFailed" role="alert" hidden>
-          <strong id="dashFailedTitle"></strong>
-          <span id="dashFailedText"></span>
-          <button type="button" class="btn btn-ghost btn-sm" id="dashRetry">Try again</button>
-        </div>
-
-        <div class="dash-body" id="dashBody" hidden>
-
-          <nav class="dash-jump" aria-label="On this page">
-            <a href="#keys">Your keys</a>
-            <a href="#downloads">Downloads</a>
-            <a href="#setup">Setup guide</a>
-            <a href="#orders">Order history</a>
+          <nav class="panel-nav" aria-label="Dashboard">
+            <a href="#overview" data-tab="overview">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+              Overview
+            </a>
+            <a href="#keys" data-tab="keys">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/></svg>
+              Licenses
+              <span class="panel-count" id="navKeys" hidden></span>
+            </a>
+            <a href="#downloads" data-tab="downloads">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              Downloads
+            </a>
+            <a href="#setup" data-tab="setup">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              Setup guide
+            </a>
+            <a href="#orders" data-tab="orders">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+              Order history
+              <span class="panel-count" id="navOrders" hidden></span>
+            </a>
           </nav>
 
-          <div class="dash-status glass-card" id="dashStatus" hidden></div>
+          <div class="panel-foot">
+            <a href="account.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Account settings
+            </a>
+            <button type="button" data-sign-out>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+              Sign out
+            </button>
+          </div>
+        </aside>
 
-          <section class="dash-section" id="keys" aria-labelledby="keysTitle">
-            <div class="dash-section-head">
-              <h2 id="keysTitle">Your keys</h2>
-              <p>Every license key on this account. Paste a key into the loader the first time it asks.</p>
-            </div>
-            <div class="key-list" id="keyList"></div>
+        <div class="panel-main">
 
-            <form class="dash-panel glass-card" id="linkForm" novalidate>
-              <h3>Link a key</h3>
-              <p>Bought a key from a reseller? Add it here to get the download and HWID resets.</p>
-              <div class="inline-form">
-                <label class="sr-only" for="linkKey">License key</label>
-                <input type="text" id="linkKey" placeholder="Paste your license key" spellcheck="false" autocomplete="off" autocapitalize="off">
-                <button type="submit" class="btn btn-primary btn-sm" id="linkBtn">Link key</button>
+          <div class="dash-loading" id="dashLoading" role="status">
+            <p>Loading your account…</p>
+            <div class="dash-skeleton" aria-hidden="true"></div>
+            <div class="dash-skeleton" aria-hidden="true"></div>
+          </div>
+
+          <div class="forum-empty dash-failed" id="dashFailed" role="alert" hidden>
+            <strong id="dashFailedTitle"></strong>
+            <span id="dashFailedText"></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="dashRetry">Try again</button>
+          </div>
+
+          <div class="dash-body" id="dashBody" hidden>
+
+            <section class="dash-section" id="overview" aria-labelledby="overviewTitle">
+              <div class="dash-section-head">
+                <h1 id="overviewTitle">Dashboard</h1>
+                <p id="overviewLead"></p>
               </div>
-              <span class="form-note" id="linkNote" role="status" hidden></span>
-              <span class="form-error" id="linkError" role="alert" hidden></span>
-            </form>
-          </section>
+              <div class="dash-status glass-card" id="dashStatus" hidden></div>
+              <div id="overviewBody"></div>
+            </section>
 
-          <section class="dash-section" id="downloads" aria-labelledby="downloadsTitle">
-            <div class="dash-section-head">
-              <h2 id="downloadsTitle">Downloads</h2>
-              <p>The latest build of each product you have a key for.</p>
-            </div>
-            <div id="downloadList"></div>
-          </section>
+            <section class="dash-section" id="keys" aria-labelledby="keysTitle" hidden>
+              <div class="dash-section-head">
+                <h2 id="keysTitle">Licenses</h2>
+                <p>Every license key on this account. Paste a key into the loader the first time it asks.</p>
+              </div>
+              <div class="key-list" id="keyList"></div>
 
-          <section class="dash-section" id="setup" aria-labelledby="setupTitle">
-            <div class="dash-section-head">
-              <h2 id="setupTitle">Setup guide</h2>
-              <p>Follow the steps in order the first time you set up.</p>
-            </div>
-            <div class="guide-list" id="guideList"></div>
-          </section>
+              <form class="dash-panel glass-card" id="linkForm" novalidate>
+                <h3>Link a key</h3>
+                <p>Bought a key from a reseller? Add it here to get the download and HWID resets.</p>
+                <div class="inline-form">
+                  <label class="sr-only" for="linkKey">License key</label>
+                  <input type="text" id="linkKey" placeholder="Paste your license key" spellcheck="false" autocomplete="off" autocapitalize="off">
+                  <button type="submit" class="btn btn-primary btn-sm" id="linkBtn">Link key</button>
+                </div>
+                <span class="form-note" id="linkNote" role="status" hidden></span>
+                <span class="form-error" id="linkError" role="alert" hidden></span>
+              </form>
+            </section>
 
-          <section class="dash-section" id="orders" aria-labelledby="ordersTitle">
-            <div class="dash-section-head">
-              <h2 id="ordersTitle">Order history</h2>
-              <p>What you bought on this site, newest first.</p>
-            </div>
-            <div id="orderList"></div>
-          </section>
+            <section class="dash-section" id="downloads" aria-labelledby="downloadsTitle" hidden>
+              <div class="dash-section-head">
+                <h2 id="downloadsTitle">Downloads</h2>
+                <p>The latest build of each product you have a key for.</p>
+              </div>
+              <div id="downloadList"></div>
+            </section>
 
-          <p class="dash-help">Stuck? Post in the forum’s <a href="forum-section.html?s=support" class="text-link">Support section</a> or email <a href="mailto:support@exilecheats.net" class="text-link">support@exilecheats.net</a>. Never post your license key on the forum.</p>
+            <section class="dash-section" id="setup" aria-labelledby="setupTitle" hidden>
+              <div class="dash-section-head">
+                <h2 id="setupTitle">Setup guide</h2>
+                <p>Follow the steps in order the first time you set up.</p>
+              </div>
+              <div class="guide-list" id="guideList"></div>
+            </section>
 
+            <section class="dash-section" id="orders" aria-labelledby="ordersTitle" hidden>
+              <div class="dash-section-head">
+                <h2 id="ordersTitle">Order history</h2>
+                <p>What you bought on this site, newest first.</p>
+              </div>
+              <div id="orderList"></div>
+            </section>
+
+            <p class="dash-help">Stuck? Post in the forum’s <a href="forum-section.html?s=support" class="text-link">Support section</a> or email <a href="mailto:support@exilecheats.net" class="text-link">support@exilecheats.net</a>. Never post your license key on the forum.</p>
+
+          </div>
         </div>
       </div>
     </div>
@@ -175,7 +218,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="logo">
-            <img src="assets/logo-emblem.png" alt="" width="30" height="30">
+            <img src="assets/logo-emblem.webp" alt="" width="34" height="34">
             EXILE<span>CHEATS</span>
           </a>
           <p>Private game software with live status, a member forum and downloads from your dashboard.</p>

@@ -33,7 +33,7 @@ try {
   $card = New-Object System.Drawing.Bitmap 1200, 630
   $g = [System.Drawing.Graphics]::FromImage($card)
   $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-  $g.Clear([System.Drawing.Color]::FromArgb(6, 6, 11))
+  $g.Clear([System.Drawing.Color]::FromArgb(11, 11, 13))
   $g.DrawImage($shot, 0, 0, $shot.Width, $shot.Height)
   $g.Dispose()
 

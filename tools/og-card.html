@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
   Source of assets/og-card.jpg, the 1200x630 picture shown when a link to the
-  site is shared. Rebuild it with:  powershell -File tools/og-card.ps1
+  site is shared. Rebuild it with:  powershell -ExecutionPolicy Bypass -File tools/og-card.ps1
+  Uses the site's look (css/styles.css :root) and the crest in assets/logo-full.webp.
 -->
 <html lang="en">
 <head>
@@ -9,78 +10,47 @@
   <title>Exile Cheats link preview card</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=block">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=block">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 1200px; height: 630px; overflow: hidden; background: #06060b; }
+    html, body { width: 1200px; height: 630px; overflow: hidden; background: #0b0b0d; }
     body {
       position: relative;
-      font-family: 'JetBrains Mono', Consolas, monospace;
-      color: #f0f0f5;
+      font-family: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+      color: #f4f4f5;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Faint grid, fading out towards the left where the text sits */
-    .grid {
+    /* One soft red light behind the crest, nothing else */
+    .light {
       position: absolute; inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-      background-size: 42px 42px;
-      background-position: -1px -1px;
-      -webkit-mask-image: radial-gradient(ellipse 620px 520px at 930px 315px, #000 0%, transparent 100%);
-              mask-image: radial-gradient(ellipse 620px 520px at 930px 315px, #000 0%, transparent 100%);
+      background: radial-gradient(ellipse 520px 440px at 880px 300px, rgba(240, 68, 56, 0.20), transparent 72%);
     }
-    .glow {
-      position: absolute; inset: 0;
-      background:
-        radial-gradient(circle 420px at 930px 315px, rgba(239, 68, 68, 0.26), transparent 70%),
-        radial-gradient(circle 900px at 1200px 700px, rgba(239, 68, 68, 0.08), transparent 70%);
-    }
-    .ring {
-      position: absolute; left: 930px; top: 315px;
-      border-radius: 50%;
-      border: 1px solid rgba(239, 68, 68, 0.22);
+    .crest {
+      position: absolute; left: 880px; top: 315px;
+      width: 590px; height: 590px;
       transform: translate(-50%, -50%);
     }
-    .ring.r1 { width: 330px; height: 330px; border-color: rgba(239, 68, 68, 0.34); }
-    .ring.r2 { width: 470px; height: 470px; border-color: rgba(239, 68, 68, 0.16); }
-    .ring.r3 { width: 630px; height: 630px; border-color: rgba(239, 68, 68, 0.08); }
 
-    .emblem {
-      position: absolute; left: 930px; top: 315px;
-      width: 216px; height: 216px;
-      transform: translate(-50%, -50%);
-      filter: drop-shadow(0 0 34px rgba(239, 68, 68, 0.55));
-    }
-
-    .edge { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #EF4444; }
-
-    .copy { position: absolute; left: 84px; top: 0; bottom: 0; width: 640px; padding-bottom: 44px; display: flex; flex-direction: column; justify-content: center; }
-    .name { font-size: 92px; font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; }
-    .name span { display: block; color: #EF4444; }
-    .rule { width: 72px; height: 4px; background: #EF4444; margin: 34px 0 30px; }
-    .line { font-size: 27px; font-weight: 500; line-height: 1.5; color: rgba(240, 240, 245, 0.74); }
+    .copy { position: absolute; left: 84px; top: 0; bottom: 0; width: 520px; padding-bottom: 40px; display: flex; flex-direction: column; justify-content: center; }
+    .name { font-family: 'Chakra Petch', 'Segoe UI', sans-serif; font-size: 108px; font-weight: 700; line-height: 0.98; letter-spacing: 0.01em; }
+    .name span { display: block; color: #f04438; }
+    .line { margin-top: 34px; font-size: 28px; font-weight: 400; line-height: 1.45; color: #abacb4; }
 
     .site {
-      position: absolute; left: 84px; bottom: 50px;
-      font-size: 21px; font-weight: 500; letter-spacing: 0.02em;
-      color: rgba(240, 240, 245, 0.5);
+      position: absolute; left: 84px; bottom: 52px;
+      font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+      font-size: 23px; font-weight: 600; letter-spacing: 0.03em;
+      color: #83848d;
     }
   </style>
 </head>
 <body>
-  <div class="glow"></div>
-  <div class="grid"></div>
-  <div class="ring r3"></div>
-  <div class="ring r2"></div>
-  <div class="ring r1"></div>
-  <img class="emblem" src="../assets/logo-emblem.png" alt="">
-  <div class="edge"></div>
+  <div class="light"></div>
+  <img class="crest" src="../assets/logo-full.webp" alt="">
 
   <div class="copy">
     <div class="name">Exile<span>Cheats</span></div>
-    <div class="rule"></div>
     <div class="line">Private game software.<br>Live status, forum and downloads.</div>
   </div>
   <div class="site">exilecheats.net</div>

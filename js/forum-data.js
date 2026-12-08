@@ -37,6 +37,18 @@ export const chooseName = backend.chooseName;         // (name) for an account w
 export const getIdToken = backend.getIdToken;         // () -> the signed-in user's token for /api/* calls, or null ('preview' in preview mode)
 export const refreshSession = backend.refreshSession; // () re-checks `verified`, then calls every watchSession callback again
 
+/* The top menu on every page shows "Log in / Sign up" or the member's name. Most pages don't load
+   this file, so who is signed in is left in this browser for site.js to read. It only decides
+   which buttons are drawn: the dashboard and the server still check the real session. */
+const MENU_KEY = 'exile:menuUser';
+backend.watchSession((me) => {
+  try {
+    if (me) localStorage.setItem(MENU_KEY, me.name || 'Dashboard');
+    else localStorage.removeItem(MENU_KEY);
+  } catch (e) { /* storage is blocked: the menu keeps showing Log in */ }
+  window.dispatchEvent(new Event('exile:menu'));
+});
+
 /* Account emails. Sent by the site's server (/api/…) when it is set up, by Firebase itself otherwise.
    The links in them open account.html?mode=verifyEmail|resetPassword&oobCode=…, and that page
    passes the two values to applyEmailAction. */

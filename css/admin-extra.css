@@ -289,3 +289,197 @@
   .admin-table .cell-email { max-width: none; }
   .key-copy { max-width: 60vw; }
 }
+
+/* ============================================================
+   New look: sans text, Chakra Petch headings, code face only for
+   things you copy (keys, order ids, codes). The panel was first
+   set in a wide code face, so labels were uppercase and tracked
+   and small text was undersized; both are put right here.
+   ============================================================ */
+
+/* ---- Shell ---- */
+.admin-main { min-width: 0; }
+.admin-login-mark { width: 72px; height: 72px; filter: none; }
+.admin-boot, .admin-loading { font-size: 0.86rem; }
+.admin-loading { background: rgba(11, 11, 13, 0.9); }
+
+.admin-sidebar .sidebar-logo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.admin-sidebar .sidebar-logo .logo { font-size: 1rem; font-weight: 700; letter-spacing: 0.04em; }
+.admin-sidebar .sidebar-logo .admin-tag {
+  margin-left: 0;
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  border-radius: var(--radius-sm);
+}
+.sidebar-nav-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sidebar-nav-item { font-size: 0.88rem; }
+.sidebar-nav-item:hover { background: var(--bg-glass-hover); }
+.sidebar-nav-item.active { background: var(--red-subtle); }
+.sidebar-nav-item .nav-badge { font-size: 0.72rem; }
+.admin-mobile-header .mobile-logo {
+  font-family: var(--font-head);
+  letter-spacing: 0.04em;
+}
+
+.admin-topbar { gap: 12px; flex-wrap: wrap; }
+.admin-topbar h1 { font-size: 1.6rem; }
+.admin-topbar-actions { flex-wrap: wrap; }
+.admin-date { font-size: 0.8rem; }
+
+/* ---- Cards, notes, help text ---- */
+.admin-card > h2, .admin-card-title, .admin-card-head h2, .admin-section-header h2 { font-size: 1.05rem; }
+.admin-help { font-size: 0.84rem; }
+.admin-note { font-size: 0.84rem; background: var(--bg-tertiary); }
+.admin-note--warn { background: rgba(234, 179, 8, 0.07); }
+.admin-note--error { border-color: rgba(240, 68, 56, 0.35); background: var(--red-subtle); }
+.admin-note--ok { background: rgba(52, 194, 107, 0.07); }
+.admin-msg { font-size: 0.82rem; }
+.dirty-flag { font-size: 0.8rem; }
+
+/* ---- Stat cards ---- */
+.stat-card .stat-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+.stat-card .stat-value { font-family: var(--font-head); font-size: 1.9rem; line-height: 1.2; }
+.stat-card .stat-sub, .stat-card .stat-change { font-size: 0.8rem; }
+
+/* ---- Tabs and inputs ---- */
+.admin-tab { font-family: var(--font-head); font-size: 0.86rem; }
+.admin-tab.active { border-color: rgba(240, 68, 56, 0.5); }
+.admin-tab small { font-family: var(--font); font-size: 0.74rem; }
+.admin-input, .admin-select,
+.input-group select, .input-group textarea {
+  background: var(--bg-tertiary);
+  border-color: var(--border-glass-hover);
+}
+.admin-input, .admin-select { font-size: 0.84rem; }
+.admin-input:focus, .admin-select:focus { box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.14); }
+.input-group textarea.is-keys { font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6; }
+.input-group .field-hint { font-size: 0.78rem; }
+.filter-bar label, .filter-count { font-size: 0.8rem; }
+
+/* ---- Tables: dense, one line per row where it fits ---- */
+.admin-table { font-size: 0.84rem; }
+.admin-table th {
+  padding: 10px 14px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  background: var(--bg-tertiary);
+}
+.admin-table td { padding: 10px 14px; border-bottom-color: var(--border-glass); }
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tr:hover td { background: var(--bg-glass-hover); }
+.admin-table .mono {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.admin-table td[data-label="Code"] { font-family: var(--font-mono); font-size: 0.8rem; white-space: nowrap; }
+.admin-table td[data-label="Price"], .admin-table td[data-label="Product"] { white-space: nowrap; }
+.admin-table .cell-sub { font-family: var(--font); font-size: 0.76rem; white-space: normal; }
+.admin-table td.cell-empty, .admin-table td.cell-error { white-space: normal; }
+.key-copy, .key-text { font-family: var(--font-mono); font-size: 0.76rem; }
+.key-copy { background: var(--bg-tertiary); border-color: var(--border-glass-hover); border-radius: var(--radius-sm); max-width: 250px; }
+.result-box .key-text { font-size: 0.92rem; }
+.table-actions button {
+  padding: 5px 10px;
+  border-color: var(--border-glass-hover);
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.table-actions button.danger:hover { border-color: rgba(240, 68, 56, 0.45); background: var(--red-subtle); }
+.delivery-badge { border-radius: var(--radius-sm); font-size: 0.76rem; letter-spacing: 0; white-space: nowrap; }
+.delivery-badge.assigned, .delivery-badge.off { background: var(--bg-tertiary); }
+.table-foot { font-size: 0.8rem; }
+
+/* ---- Editors, files, toggles ---- */
+.step-item { background: var(--bg-secondary); }
+.step-num { font-family: var(--font-head); font-size: 0.88rem; }
+.step-empty { font-size: 0.84rem; }
+.file-info { font-size: 0.84rem; }
+.input-group input.file-input { font-size: 0.82rem; }
+.file-input::file-selector-button { font-family: var(--font-head); font-size: 0.8rem; }
+.upload-progress span { font-size: 0.8rem; }
+.toggle-row .toggle-label { font-size: 0.9rem; }
+.toggle-row .toggle-desc { font-size: 0.8rem; }
+.empty-state p { font-size: 0.86rem; }
+.email-preview { background: var(--bg-secondary); font-size: 0.86rem; }
+.email-preview .email-row { font-size: 0.8rem; }
+.modal-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, 0.7); }
+.admin-toast { font-size: 0.84rem; }
+
+@media (max-width: 768px) {
+  .admin-topbar h1 { font-size: 1.3rem; }
+  .stat-card .stat-label { font-size: 0.78rem; }
+  .stat-card .stat-value { font-size: 1.5rem; }
+  .admin-table tr { background: var(--bg-secondary); }
+  .admin-table td { gap: 12px; padding: 6px 0; font-size: 0.84rem; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+  .admin-table td::before {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: left;
+    font-family: var(--font);
+  }
+  .admin-table .mono, .admin-table td[data-label="Code"], .admin-table td[data-label="Price"], .admin-table td[data-label="Product"] { white-space: normal; }
+  .admin-table .cell-email { white-space: normal; overflow-wrap: anywhere; }
+  .key-copy { max-width: 62vw; }
+  .admin-toast { right: 12px; bottom: 12px; max-width: calc(100vw - 24px); }
+}
+
+/* Field labels: sentence case, readable size */
+.input-group label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+
+/* Orders has eight columns: keep the row on one line at laptop widths */
+.admin-table td[data-label="Date"].mono { font-family: var(--font); font-size: 0.8rem; }
+.admin-table th, .admin-table td { padding-left: 10px; padding-right: 10px; }
+.admin-table th:first-child, .admin-table td:first-child { padding-left: 16px; }
+.admin-table th:last-child, .admin-table td:last-child { padding-right: 16px; }
+.admin-table .cell-email { max-width: 190px; }
+.key-copy { max-width: 205px; }
+.admin-table .mono .cell-sub { max-width: 150px; }
+
+@media (max-width: 768px) {
+  .admin-table th, .admin-table td,
+  .admin-table th:first-child, .admin-table td:first-child,
+  .admin-table th:last-child, .admin-table td:last-child { padding-left: 0; padding-right: 0; }
+  .admin-table td { flex-wrap: wrap; }
+  .admin-table td .cell-sub { flex-basis: 100%; max-width: none; text-align: right; margin-top: 0; }
+  .admin-table .cell-email { max-width: none; }
+}
+.input-group input { background: var(--bg-tertiary); border-color: var(--border-glass-hover); }
+.admin-table td[data-label="Added"].mono, .admin-table td[data-label="Assigned"].mono { font-family: var(--font); font-size: 0.8rem; }
+@media (min-width: 769px) and (max-width: 1500px) {
+  .admin-table th, .admin-table td { padding-left: 8px; padding-right: 8px; }
+  .admin-table .cell-email { max-width: 150px; }
+  .key-copy { max-width: 150px; }
+  .table-actions button { padding: 5px 8px; }
+}
+@media (min-width: 1025px) and (max-width: 1500px) {
+  .admin-main { padding: 28px 22px; }
+}

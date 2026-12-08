@@ -3,6 +3,22 @@
    the top menu and the FAQ accordion.
    ============================================================ */
 (function () {
+  // ---- Menu buttons: "Log in / Sign up", or the member's name once signed in ----
+  // forum-data.js leaves the name in this browser; pages that never load it read it here.
+  var paintMenu = function () {
+    var name = null;
+    try { name = localStorage.getItem('exile:menuUser'); } catch (e) { /* storage is blocked */ }
+    document.querySelectorAll('[data-auth]').forEach(function (el) {
+      el.hidden = (el.getAttribute('data-auth') === 'in') !== !!name;
+    });
+    document.querySelectorAll('[data-user-name]').forEach(function (el) {
+      el.textContent = name || 'Dashboard';
+    });
+  };
+  paintMenu();
+  window.addEventListener('exile:menu', paintMenu);
+  window.addEventListener('storage', paintMenu);
+
   // ---- Header: transparent over the Home hero, solid once scrolled ----
   var header = document.querySelector('.header');
   if (header && header.hasAttribute('data-transparent')) {

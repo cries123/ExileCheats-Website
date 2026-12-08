@@ -19,7 +19,7 @@ function sharedChecks(email) {
   assert.ok(!/<style/i.test(email.html), 'inline CSS only');
   assert.ok(!/<script/i.test(email.html));
   assert.match(email.html, /max-width:560px/);
-  assert.match(email.html, /JetBrains Mono/);
+  assert.match(email.html, /font-family:'Segoe UI', Arial/);   // a system face: web fonts don't load in mail clients
   assert.match(email.html, /src="https:\/\/exilecheats\.net\/assets\/logo-emblem\.png"[^>]*alt="Exile Cheats"/);
   assert.equal((email.html.match(/<img/g) || []).length, 1, 'the logo is the only image');
   assert.match(email.html, /display:none/);   // the hidden preheader
