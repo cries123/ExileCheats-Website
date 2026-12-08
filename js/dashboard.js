@@ -175,6 +175,31 @@ function leadKey(productId) {
     })[0];
 }
 
+/* Changes the Exile team made to a key (staffChanges, newest first), one short line each. The
+   server never sends the reason, only what changed. */
+const STAFF_CHANGE = {
+  'time-added': (c) => `${amountText(c) || 'Time'} added by the Exile team`,
+  'time-removed': (c) => `${amountText(c) || 'Time'} removed by the Exile team`,
+  'hwid-reset': () => 'PC lock reset by the Exile team',
+  banned: () => 'Banned by the Exile team',
+  unbanned: () => 'Unbanned by the Exile team'
+};
+function amountText(c) {
+  const n = Number(c.amount);
+  if (!c.amount || !Number.isFinite(n) || (c.unit !== 'days' && c.unit !== 'hours')) return '';
+  const one = c.unit === 'hours' ? 'hour' : 'day';
+  return n + ' ' + (n === 1 ? one : one + 's');
+}
+function staffChangeLines(k, max) {
+  const list = (Array.isArray(k.staffChanges) ? k.staffChanges : [])
+    .filter(c => c && STAFF_CHANGE[c.kind] && !Number.isNaN(new Date(c.at).getTime()))
+    .slice(0, max);
+  if (!list.length) return '';
+  return `<ul class="key-staff" aria-label="Changes by the Exile team">${list
+    .map(c => `<li>${esc(STAFF_CHANGE[c.kind](c))}<span aria-hidden="true"> · </span>${esc(dayDate(c.at))}</li>`)
+    .join('')}</ul>`;
+}
+
 /* The two ways to reach the team, worded the same everywhere on the dashboard. */
 const HELP_LINKS = 'post in the forum’s <a href="forum-section.html?s=support" class="text-link">Support section</a> or email <a href="mailto:support@exilecheats.net" class="text-link">support@exilecheats.net</a>.';
 const helpNote = (state) => (state.help ? ` If you think that’s a mistake, ${HELP_LINKS}` : '');
@@ -197,6 +222,7 @@ function accessRow(productId) {
           <span class="status-badge ${state.cls}"><span class="dot"></span>${esc(state.label)}</span>
         </div>
         ${detail ? `<p>${esc(detail)}${state.renew ? ' <a href="products.html" class="text-link">Buy more time</a>' : ''}${helpNote(state)}</p>` : ''}
+        ${staffChangeLines(k, 1)}
         ${others > 0 ? `<p class="ov-more">${count(others, 'other key', 'other keys')} for this product under Licenses.</p>` : ''}
       </div>
       <div class="ov-row-actions">
@@ -337,6 +363,7 @@ function keyCard(k, index) {
       </header>
       ${keyBox(k.key)}
       ${state.detail ? `<p class="key-detail">${esc(state.detail)}${state.renew ? ' <a href="products.html" class="text-link">Buy more time</a>' : ''}${helpNote(state)}</p>` : ''}
+      ${staffChangeLines(k, 3)}
       ${hwidRow(k, index)}
       ${note(keyNotes.get(k.key))}
     </article>`;

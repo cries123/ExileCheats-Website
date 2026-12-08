@@ -2,7 +2,7 @@
    Exile Cheats — turning an `account_keys` doc plus what KeyAuth
    says about the key into the contract's Key shape:
      { key, productId, planDays, source, linkedAt, state,
-       expiresAt, hwidBound, nextResetAt }
+       expiresAt, hwidBound, nextResetAt, staffChanges }
    ============================================================ */
 import { toIso, toMillis, RESET_WINDOW_DAYS, DAY_MS } from './config.mjs';
 import { createKeyAuth, keyauthConfigured } from './keyauth.mjs';
@@ -35,8 +35,27 @@ export function toKey(key, data, info, now = Date.now()) {
     state: known ? info.state : 'unknown',
     expiresAt: known ? info.expiresAt || null : null,
     hwidBound: known ? Boolean(info.hwidBound) : false,
-    nextResetAt: nextResetAt(data.lastResetAt, now)
+    nextResetAt: nextResetAt(data.lastResetAt, now),
+    staffChanges: staffChanges(data.staffChanges)
   };
+}
+
+const STAFF_KINDS = new Set(['time-added', 'time-removed', 'hwid-reset', 'banned', 'unbanned']);
+
+/* What the Exile team changed on a key, for the customer: newest first, at
+   most 5, without the internal reason or who did it. */
+export function staffChanges(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter(c => c && STAFF_KINDS.has(c.kind))
+    .map(c => ({
+      at: toIso(c.at),
+      kind: c.kind,
+      amount: Number.isFinite(Number(c.amount)) && c.amount !== null ? Number(c.amount) : null,
+      unit: c.unit === 'days' || c.unit === 'hours' ? c.unit : null
+    }))
+    .sort((a, b) => (Date.parse(b.at || 0) || 0) - (Date.parse(a.at || 0) || 0))
+    .slice(0, 5);
 }
 
 const timeout = (ms) => new Promise(resolve => {

@@ -216,11 +216,37 @@ function firestoreMessage(e, doing) {
 }
 
 // ---- Server calls ----
+/* Preview mode: on localhost with ?preview=1 (the switch the rest of the site uses), server calls are
+   answered by js/api-preview.js from this tab's sample data and nothing is sent. Sign-in and the
+   Firestore pages still use the real project, so only the /api/* tools are pretend. */
+const PREVIEW_FLAG = 'exile:forumPreview';
+const PREVIEW = (() => {
+  try {
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return false;
+    const asked = new URLSearchParams(location.search).get('preview');
+    if (asked === '1') sessionStorage.setItem(PREVIEW_FLAG, '1');
+    if (asked === '0') sessionStorage.removeItem(PREVIEW_FLAG);
+    return sessionStorage.getItem(PREVIEW_FLAG) === '1';
+  } catch (e) {
+    return false;
+  }
+})();
+
+async function previewCall(name, body) {
+  try {
+    const { previewApi } = await import('./api-preview.js');
+    return { ok: true, ...(await previewApi(name, body)) };
+  } catch (e) {
+    return { ok: false, code: (e && e.code) || 'unknown', message: (e && e.message) || 'Something went wrong. Try again.' };
+  }
+}
+
 /* POST /api/<name> as the signed-in admin. Always resolves to { ok, code, message, ... }.
    A reply that isn't the server's JSON means the functions aren't deployed. */
 async function api(name, body = {}) {
   const user = auth.currentUser;
   if (!user) return { ok: false, code: 'unauthenticated', message: 'Your session ended. Sign in again.' };
+  if (PREVIEW) return previewCall(name, body);
   let res;
   try {
     const token = await user.getIdToken();
@@ -1756,6 +1782,345 @@ function onIncidentsClick(e) {
 }
 
 // ============================================================
+// Customers: find a key and change it in KeyAuth (/api/admin-key-*)
+// ============================================================
+const KEY_STATES = {
+  active: { label: 'Active', cls: 'delivered' },
+  unused: { label: 'Not started', cls: 'pending' },
+  expired: { label: 'Expired', cls: 'off' },
+  banned: { label: 'Banned', cls: 'failed' },
+  unknown: { label: 'Status unknown', cls: 'assigned' }
+};
+const STAFF_ACTION_LABELS = {
+  'reset-hwid': 'HWID reset',
+  'add-time': 'Time added',
+  'remove-time': 'Time removed',
+  ban: 'Banned',
+  unban: 'Unbanned'
+};
+const REASON_MIN = 3;
+const REASON_MAX = 300;
+
+const cust = {
+  matches: [],      // [{ customer, key }] from the last search, kept up to date after each change
+  searched: '',     // the query those matches are for
+  open: null,       // { key, action } whose form is showing
+  notes: new Map()  // key -> { text, kind } shown under that card
+};
+
+function unitText(amount, unit) {
+  const n = Number(amount);
+  if (!Number.isFinite(n) || !unit) return '';
+  const one = unit === 'hours' ? 'hour' : 'day';
+  return n + ' ' + (n === 1 ? one : one + 's');
+}
+
+function timeLeftText(iso) {
+  const ms = new Date(iso).getTime() - Date.now();
+  if (!Number.isFinite(ms) || ms <= 0) return '';
+  const days = Math.floor(ms / DAY);
+  const hours = Math.floor((ms % DAY) / 3600000);
+  if (days >= 1) return unitText(days, 'days') + (hours ? ' ' + unitText(hours, 'hours') : '');
+  return hours >= 1 ? unitText(hours, 'hours') : 'Under an hour';
+}
+
+function keyTimeText(k) {
+  if (k.state === 'unused') return 'Not started yet. The time starts the first time the loader is used.';
+  if (k.state === 'unknown') return 'KeyAuth couldn’t be read for this key.';
+  if (!k.expiresAt) return '—';
+  const left = timeLeftText(k.expiresAt);
+  if (k.state === 'expired' || !left) return 'Ended ' + fmtDateTime(k.expiresAt);
+  return `${left} left · ends ${fmtDateTime(k.expiresAt)}`;
+}
+
+/* Which actions make sense for a key right now, and why not when they don't. */
+function actionBlock(k, action) {
+  if (k.state === 'unknown') return 'KeyAuth couldn’t be read for this key.';
+  if (action === 'reset-hwid' && !k.hwidBound) return 'Not locked to a PC, so there is nothing to reset.';
+  if ((action === 'add-time' || action === 'remove-time') && k.state === 'unused') return 'Not started yet, so there is no end date to change.';
+  if (action === 'remove-time' && k.state === 'expired') return 'Already run out.';
+  if (action === 'ban' && k.state === 'unused') return 'Not started yet, so KeyAuth has no user to ban. Delete the key in KeyAuth instead.';
+  return '';
+}
+
+function confirmText(key, action, amount, unit) {
+  const tail = ' This changes the customer’s key in KeyAuth.';
+  if (action === 'reset-hwid') return `Reset the HWID on ${key}? The customer can then start the loader on a new PC, and their own 30-day reset isn’t used up.${tail}`;
+  if (action === 'add-time') return `Add ${unitText(amount, unit)} to ${key}?${tail}`;
+  if (action === 'remove-time') return `Remove ${unitText(amount, unit)} from ${key}?${tail}`;
+  if (action === 'ban') return `Ban ${key}? The loader stops working for this key straight away.${tail}`;
+  return `Unban ${key}? The key works again until its end date.${tail}`;
+}
+
+function actionForm(k, action, i) {
+  const id = (name) => `cust${i}${name}`;
+  const titles = { 'reset-hwid': 'Reset HWID', 'add-time': 'Add time', 'remove-time': 'Remove time', ban: 'Ban key', unban: 'Unban key' };
+  let amount = '';
+  if (action === 'add-time') {
+    amount = `
+      <div class="input-group">
+        <label for="${id('Amount')}">Days to add</label>
+        <input type="number" id="${id('Amount')}" data-field="amount" min="1" max="365" step="1" inputmode="numeric" value="1">
+        <span class="field-hint">1 to 365.</span>
+      </div>`;
+  } else if (action === 'remove-time') {
+    amount = `
+      <div class="input-group">
+        <label for="${id('Amount')}">Amount to remove</label>
+        <div class="cust-amount">
+          <input type="number" id="${id('Amount')}" data-field="amount" min="1" max="365" step="1" inputmode="numeric" value="1">
+          <select data-field="unit" class="admin-select" aria-label="Days or hours">
+            <option value="days">Days</option>
+            <option value="hours">Hours</option>
+          </select>
+        </div>
+        <span class="field-hint">Up to 365 days or 8,760 hours.</span>
+      </div>`;
+  }
+  return `
+    <form class="cust-form" data-cust-form="${esc(action)}" novalidate>
+      <h3>${titles[action]}</h3>
+      <div class="admin-fields">
+        ${amount}
+        <div class="input-group">
+          <label for="${id('Reason')}">Reason</label>
+          <input type="text" id="${id('Reason')}" data-field="reason" maxlength="${REASON_MAX}" autocomplete="off" placeholder="Why, for the staff log">
+          <span class="field-hint">Required. Only staff see it.</span>
+        </div>
+      </div>
+      <div class="admin-actions">
+        <button type="submit" class="btn btn-primary btn-sm">${titles[action]}</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-cust="cancel">Cancel</button>
+      </div>
+    </form>`;
+}
+
+function logTable(log) {
+  if (!log || !log.length) return '<p class="admin-help cust-log-empty">No staff changes yet.</p>';
+  return `
+    <div class="admin-table-wrap">
+      <table class="admin-table cust-log-table">
+        <thead><tr><th>Date</th><th>Action</th><th>Amount</th><th>Reason</th><th>By</th></tr></thead>
+        <tbody>${log.map(e => `
+          <tr>
+            <td data-label="Date" class="cell-num">${esc(fmtDateTime(e.at))}</td>
+            <td data-label="Action">${esc(STAFF_ACTION_LABELS[e.action] || e.action)}</td>
+            <td data-label="Amount" class="cell-num">${esc(unitText(e.amount, e.unit) || '—')}</td>
+            <td data-label="Reason" class="cust-reason">${esc(e.reason || '—')}</td>
+            <td data-label="By">${esc(e.by || '—')}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function custCard(match, i) {
+  const k = match.key;
+  const c = match.customer;
+  const st = KEY_STATES[k.state] || KEY_STATES.unknown;
+  const open = cust.open && cust.open.key === k.key ? cust.open.action : null;
+  const banAction = k.state === 'banned' ? 'unban' : 'ban';
+  const actions = ['reset-hwid', 'add-time', 'remove-time', banAction];
+  const labels = { 'reset-hwid': 'Reset HWID', 'add-time': 'Add time', 'remove-time': 'Remove time', ban: 'Ban', unban: 'Unban' };
+  const blocked = actions.map(a => actionBlock(k, a));
+  const reasons = [...new Set(blocked.filter(Boolean))];
+  const note = cust.notes.get(k.key);
+  const resets = Number(k.resetCount) || 0;
+  const nextReset = k.nextResetAt && new Date(k.nextResetAt).getTime() > Date.now() ? ' · their next one opens ' + fmtDate(k.nextResetAt) : '';
+  const facts = [
+    ['Product', `${productName(k.productId)} · ${k.planDays ? planText(null, k.planDays) : 'length unknown'}`],
+    ['Time', keyTimeText(k)],
+    ['PC lock', k.hwidBound ? 'Locked to a PC' : 'Not locked'],
+    ['Customer resets used', resets + nextReset],
+    ['Order', k.orderId || 'No order on this site'],
+    ['KeyAuth user', k.keyauthUser || '—']
+  ];
+
+  return `
+    <article class="glass-card admin-card cust-card" data-index="${i}">
+      <header class="cust-head">
+        <div class="cust-who">
+          ${c
+            ? `<h2>${esc(c.email || 'No email')}</h2><p>${c.name ? 'Username ' + esc(c.name) : 'No username picked yet'}</p>`
+            : '<h2>Not linked to an account</h2><p>KeyAuth knows this key, but no account on the site has linked it.</p>'}
+        </div>
+        <span class="delivery-badge ${st.cls}">${st.label}</span>
+      </header>
+      <div class="cust-key">
+        <code class="key-text">${esc(k.key)}</code>
+        <button type="button" class="btn btn-ghost btn-sm" data-cust="copy">Copy</button>
+      </div>
+      <dl class="cust-facts">${facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
+      <div class="cust-actions" role="group" aria-label="Change this key">
+        ${actions.map((a, n) => `<button type="button" class="btn btn-sm ${a === open ? 'btn-primary' : 'btn-ghost'}" data-cust="open" data-action="${a}"${blocked[n] ? ' disabled' : ''}${a === open ? ' aria-pressed="true"' : ''}>${labels[a]}</button>`).join('')}
+      </div>
+      ${reasons.length ? `<p class="cust-hint">${reasons.map(esc).join(' ')}</p>` : ''}
+      ${open ? actionForm(k, open, i) : ''}
+      <p class="admin-msg${note && note.kind === 'error' ? ' is-error' : ''}${note && note.kind === 'ok' ? ' is-ok' : ''}" role="status">${note ? esc(note.text) : ''}</p>
+      <section class="cust-log" aria-label="Staff log">
+        <h3>Staff log</h3>
+        ${logTable(k.log)}
+      </section>
+    </article>`;
+}
+
+function renderCustomers() {
+  $('custResults').innerHTML = cust.matches.map(custCard).join('');
+}
+
+/* Until KEYAUTH_SELLER_KEY is set in Netlify the actions answer "not-configured" and the lookup
+   answers keyauthConfigured: false (it still finds keys from the site's own records). Say so at the top. */
+function keyauthAnswer(res) {
+  if (res.code === 'not-configured' || (res.ok && res.keyauthConfigured === false)) $('keyauthNotice').hidden = false;
+  else if (res.ok) $('keyauthNotice').hidden = true;
+}
+
+async function searchKeys() {
+  const msg = $('custMsg');
+  const q = $('custQuery').value.trim();
+  if (q.length < 2) { setMsg(msg, 'Enter an order number, email, key or username.', 'error'); return; }
+  setMsg(msg, 'Searching…');
+  const res = await api('admin-key-lookup', { query: q });
+  keyauthAnswer(res);
+  if (!res.ok) { setMsg(msg, res.message, 'error'); return; }
+  cust.matches = Array.isArray(res.matches) ? res.matches.filter(m => m && m.key && m.key.key) : [];
+  cust.searched = q;
+  cust.open = null;
+  cust.notes.clear();
+  renderCustomers();
+  setMsg(msg, cust.matches.length
+    ? `${cust.matches.length} ${cust.matches.length === 1 ? 'key matches' : 'keys match'} “${q}”.`
+    : `Nothing matches “${q}”. Check the spelling, or try the order number or the key itself.`, cust.matches.length ? '' : 'error');
+}
+
+function readReason(form) {
+  return form.querySelector('[data-field="reason"]').value.trim();
+}
+
+async function runKeyAction(form, match) {
+  const k = match.key;
+  const action = form.dataset.custForm;
+  const body = { key: k.key, action, amount: null, unit: null, reason: readReason(form) };
+  const fail = (text) => { cust.notes.set(k.key, { text, kind: 'error' }); showNote(form, text, 'error'); };
+
+  if (action === 'add-time' || action === 'remove-time') {
+    body.unit = action === 'add-time' ? 'days' : form.querySelector('[data-field="unit"]').value;
+    const max = body.unit === 'hours' ? 8760 : 365;
+    const raw = form.querySelector('[data-field="amount"]').value.trim();
+    const n = Number(raw);
+    if (!/^\d+$/.test(raw) || n < 1 || n > max) { fail(`Enter a whole number of ${body.unit} from 1 to ${max.toLocaleString('en-US')}.`); return; }
+    body.amount = n;
+  }
+  if (body.reason.length < REASON_MIN || body.reason.length > REASON_MAX) {
+    fail(`Give a reason of ${REASON_MIN} to ${REASON_MAX} characters. Customers never see it.`);
+    return;
+  }
+  if (!confirm(confirmText(k.key, action, body.amount, body.unit))) return;
+
+  showNote(form, 'Changing the key in KeyAuth…');
+  const res = await api('admin-key-action', body);
+  keyauthAnswer(res);
+  if (!res.ok || !res.key) {
+    fail(res.message || 'The key wasn’t changed. Try again.');
+    return;
+  }
+  cust.matches.forEach(m => { if (m.key.key === res.key.key) m.key = res.key; });
+  cust.open = null;
+  const done = {
+    'reset-hwid': 'HWID reset. The customer can start the loader on a new PC.',
+    'add-time': `${unitText(body.amount, body.unit)} added.`,
+    'remove-time': `${unitText(body.amount, body.unit)} removed.`,
+    ban: 'Key banned.',
+    unban: 'Key unbanned.'
+  }[action];
+  cust.notes.set(k.key, { text: done, kind: 'ok' });
+  renderCustomers();
+  toast(done);
+}
+
+/* Writes into the card's message line without redrawing the card (so the form keeps what was typed). */
+function showNote(form, text, kind) {
+  const line = form.closest('.cust-card').querySelector('.admin-msg');
+  setMsg(line, text, kind);
+}
+
+function onCustomersClick(e) {
+  const btn = e.target.closest('button[data-cust]');
+  if (!btn || btn.disabled) return;
+  const card = btn.closest('.cust-card');
+  const match = card && cust.matches[Number(card.dataset.index)];
+  if (!match) return;
+  const what = btn.dataset.cust;
+  if (what === 'copy') { copyKey(match.key.key); return; }
+  if (what === 'cancel') { cust.open = null; cust.notes.delete(match.key.key); renderCustomers(); return; }
+  if (what === 'open') {
+    const same = cust.open && cust.open.key === match.key.key && cust.open.action === btn.dataset.action;
+    cust.open = same ? null : { key: match.key.key, action: btn.dataset.action };
+    cust.notes.delete(match.key.key);
+    renderCustomers();
+    if (!same) {
+      const field = $('custResults').querySelector(`.cust-card[data-index="${Number(card.dataset.index)}"] .cust-form input`);
+      if (field) field.focus();
+    }
+  }
+}
+
+function onCustomersSubmit(e) {
+  const form = e.target.closest('form[data-cust-form]');
+  if (!form) return;
+  e.preventDefault();
+  const card = form.closest('.cust-card');
+  const match = card && cust.matches[Number(card.dataset.index)];
+  const btn = form.querySelector('button[type="submit"]');
+  if (match && btn) busy(btn, () => runKeyAction(form, match));
+}
+
+// ---- Add time to every active key (two steps: ask, then confirm) ----
+function readAddAll() {
+  const raw = $('addAllDays').value.trim();
+  const days = Number(raw);
+  const reason = $('addAllReason').value.trim();
+  if (!/^\d+$/.test(raw) || days < 1 || days > 30) return { error: 'Enter a whole number of days from 1 to 30.' };
+  if (reason.length < REASON_MIN || reason.length > REASON_MAX) return { error: `Give a reason of ${REASON_MIN} to ${REASON_MAX} characters. Customers never see it.` };
+  return { days, reason };
+}
+
+function askAddAll() {
+  const msg = $('addAllMsg');
+  const input = readAddAll();
+  if (input.error) { setMsg(msg, input.error, 'error'); return; }
+  setMsg(msg, '');
+  $('addAllConfirmText').textContent = `Add ${unitText(input.days, 'days')} to every key with an active subscription? This changes every customer’s key in KeyAuth and can’t be undone in one step.`;
+  $('addAllGoBtn').textContent = `Yes, add ${unitText(input.days, 'days')}`;
+  $('addAllAsk').hidden = true;
+  $('addAllConfirm').hidden = false;
+  $('addAllGoBtn').focus();
+}
+
+function closeAddAll() {
+  $('addAllConfirm').hidden = true;
+  $('addAllAsk').hidden = false;
+}
+
+async function addTimeToAll() {
+  const msg = $('addAllMsg');
+  const input = readAddAll();
+  if (input.error) { closeAddAll(); setMsg(msg, input.error, 'error'); return; }
+  setMsg(msg, 'Adding the time in KeyAuth…');
+  const res = await api('admin-add-time-all', { days: input.days, reason: input.reason });
+  keyauthAnswer(res);
+  closeAddAll();
+  if (!res.ok) { setMsg(msg, res.message, 'error'); return; }
+  $('addAllReason').value = '';
+  setMsg(msg, `${unitText(input.days, 'days')} added to every active key.`, 'ok');
+  // Keys on screen are now out of date: search again so they show the new end dates.
+  if (cust.searched) {
+    $('custQuery').value = cust.searched;
+    await searchKeys();
+  }
+}
+
+// ============================================================
 // Emails
 // ============================================================
 async function sendTestEmail(template) {
@@ -1915,6 +2280,20 @@ function init() {
   $('saveStatusBtn').addEventListener('click', () => busy($('saveStatusBtn'), saveStatus));
   $('addIncidentBtn').addEventListener('click', () => busy($('addIncidentBtn'), addIncident));
   $('incidentsBody').addEventListener('click', onIncidentsClick);
+
+  // Customers
+  $('custSearchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    busy($('custSearchBtn'), searchKeys);
+  });
+  $('custResults').addEventListener('click', onCustomersClick);
+  $('custResults').addEventListener('submit', onCustomersSubmit);
+  $('addAllForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    askAddAll();
+  });
+  $('addAllGoBtn').addEventListener('click', () => busy($('addAllGoBtn'), addTimeToAll));
+  $('addAllCancelBtn').addEventListener('click', () => { closeAddAll(); $('addAllBtn').focus(); });
 
   // Emails
   $('emailTests').addEventListener('click', (e) => {

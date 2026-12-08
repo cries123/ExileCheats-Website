@@ -4,7 +4,7 @@
 export const DAY = 86400000;
 const secs = (ms) => Math.floor(ms / 1000);
 
-export const KEY_FIELDS = ['expiresAt', 'hwidBound', 'key', 'linkedAt', 'nextResetAt', 'planDays', 'productId', 'source', 'state'];
+export const KEY_FIELDS = ['expiresAt', 'hwidBound', 'key', 'linkedAt', 'nextResetAt', 'planDays', 'productId', 'source', 'staffChanges', 'state'];
 
 export const ACTIVE = 'EXILE-ACTIVE-AAAA-0001';
 export const UNUSED = 'EXILE-UNUSED-BBBB-0002';

@@ -47,6 +47,21 @@
               resetSingular: UPDATE … SET hwid = NULL, failure when no row
               changed), so the caller checks the HWID first.
 
+   4. Staff changes (admin panel only)
+      extend:    ?type=extend&user=<username>&sub=<subscription>&expiry=<DAYS>&activeOnly=<0|1>
+                 docs: https://docs.keyauth.cc/sellerapi/users/extend-users-subscription
+                 user "all" extends every user; expiry is in days.
+      subtract:  ?type=subtract&user=<username>&sub=<subscription>&seconds=<SECONDS>
+                 docs: https://docs.keyauth.cc/sellerapi/users/subtract-time-from-users-subscription
+      banuser:   ?type=banuser&user=<username>&reason=<text>
+                 docs: https://docs.keyauth.cc/sellerapi/users/ban-user
+      unbanuser: ?type=unbanuser&user=<username>
+                 docs: https://docs.keyauth.cc/sellerapi/users/unban-user
+      KeyAuth has no "set this exact end date"; time is only added or taken away.
+      The docs leave the response bodies empty, so only `success` is trusted.
+      The subscription name comes from the user's own userdata; when none is
+      listed (an expired user), KEYAUTH_SUBSCRIPTION or 'default' is used.
+
    Which user a license belongs to: with license-only login KeyAuth
    registers a user whose username AND password are the license key
    (api/1.2/index.php `case 'license'` calls
@@ -116,12 +131,17 @@ async function call(params) {
 
 const messageOf = (data) => text(data.message).toLowerCase();
 
+/* The KeyAuth subscription that keys unlock. Users carry their own name in
+   userdata; this is the fallback and the one "add to everyone" extends. */
+export const defaultSubscription = () => env('KEYAUTH_SUBSCRIPTION') || 'default';
+
 function interpretUser(data) {
   const subscriptions = Array.isArray(data.subscriptions) ? data.subscriptions : [];
   let expiresMs = null;
+  let subscription = '';
   for (const sub of subscriptions) {
     const ms = sub && typeof sub === 'object' ? secondsToMs(sub.expiry) : null;
-    if (ms && (!expiresMs || ms > expiresMs)) expiresMs = ms;
+    if (ms && (!expiresMs || ms > expiresMs)) { expiresMs = ms; subscription = text(sub.subscription); }
   }
   const banned = text(data.banned);
   return {
@@ -129,7 +149,8 @@ function interpretUser(data) {
     username: text(data.username),
     hwidBound: text(data.hwid) !== '' && text(data.hwid).toLowerCase() !== 'null',
     banned: banned !== '' && banned !== '0' && banned.toLowerCase() !== 'false' && banned.toLowerCase() !== 'null',
-    expiresMs
+    expiresMs,
+    subscription
   };
 }
 
@@ -264,7 +285,52 @@ export function createKeyAuth({ now = () => Date.now() } = {}) {
     return true;
   }
 
-  return { fetchLicense, fetchUser, lookupKey, resetHwid };
+  /* (d) Staff changes. Each throws `upstream` when KeyAuth refuses. */
+  async function change(params, refusal) {
+    const data = await call(params);
+    if (params.user) cache.delete('user:' + params.user);
+    if (data.success !== true) {
+      console.error(`[keyauth] ${params.type} ${params.user === 'all' ? 'all' : maskKey(params.user || '')}: refused (${messageOf(data).slice(0, 120)})`);
+      throw upstream(refusal);
+    }
+    return true;
+  }
+
+  async function subscriptionOf(username) {
+    const user = await fetchUser(username);
+    if (!user.found) throw upstream("The license server doesn't have a user for this key any more.");
+    return user.subscription || defaultSubscription();
+  }
+
+  async function addDays(username, days) {
+    const sub = await subscriptionOf(username);
+    return change({ type: 'extend', user: username, sub, expiry: String(days), activeOnly: '0' },
+      "The license server didn't accept the extra time. Try again in a minute.");
+  }
+
+  async function removeSeconds(username, seconds) {
+    const sub = await subscriptionOf(username);
+    return change({ type: 'subtract', user: username, sub, seconds: String(seconds) },
+      "The license server didn't accept the change. Try again in a minute.");
+  }
+
+  /* Adds days to every user whose subscription is still running. */
+  function addDaysToAllActive(days) {
+    return change({ type: 'extend', user: 'all', sub: defaultSubscription(), expiry: String(days), activeOnly: '1' },
+      "The license server didn't accept the extra time. Try again in a minute.");
+  }
+
+  function ban(username, reason) {
+    return change({ type: 'banuser', user: username, reason },
+      "The license server didn't accept the ban. Try again in a minute.");
+  }
+
+  function unban(username) {
+    return change({ type: 'unbanuser', user: username },
+      "The license server didn't accept the unban. Try again in a minute.");
+  }
+
+  return { fetchLicense, fetchUser, lookupKey, resetHwid, addDays, removeSeconds, addDaysToAllActive, ban, unban };
 }
 
 function iso(ms) {

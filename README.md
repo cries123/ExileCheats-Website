@@ -66,7 +66,8 @@ They need these environment variables, set in Netlify and never in the repositor
 | `FIREBASE_SERVICE_ACCOUNT` | the Firebase Admin SDK (service-account JSON, raw or base64). `FIREBASE_SERVICE_ACCOUNT_KEY` also works |
 | `RESEND_API_KEY` | sending email through Resend |
 | `MAIL_FROM` | the From line of those emails |
-| `KEYAUTH_SELLER_KEY` | checking keys and resetting HWIDs in KeyAuth |
+| `KEYAUTH_SELLER_KEY` | checking keys, resetting HWIDs and the staff tools in KeyAuth (needs KeyAuth's Seller plan) |
+| `KEYAUTH_SUBSCRIPTION` | optional: the KeyAuth subscription name that "add time to every active key" extends, if it isn't `default` |
 | `SITE_URL` | the address used in email links |
 
 An endpoint whose variable is missing answers `not-configured`. No payment provider is connected yet, so `/api/checkout` always answers `not-configured` and the Buy now page says checkout is not open.

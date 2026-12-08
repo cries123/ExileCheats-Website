@@ -339,6 +339,43 @@ export function installFetch({ keyauth = {}, resend = {} } = {}) {
         record.hwid = null;
         return reply(200, { success: true, message: 'Successfully reset user!' });
       }
+      // Staff changes. Every call is also kept in calls with its parameters.
+      const params = Object.fromEntries(url.searchParams);
+      delete params.sellerkey;
+      state.keyauth.calls[state.keyauth.calls.length - 1].params = params;
+      if (state.keyauth.refuse && state.keyauth.refuse.includes(type)) return reply(200, { success: false, message: 'Refused' });
+      const nowS = () => Math.floor(Date.now() / 1000);
+      const subOf = (record) => {
+        record.subscriptions = record.subscriptions || [];
+        let sub = record.subscriptions.find(x => x.subscription === params.sub);
+        if (!sub) { sub = { subscription: params.sub, expiry: String(nowS()) }; record.subscriptions.push(sub); }
+        return sub;
+      };
+      if (type === 'extend') {
+        const days = Number(params.expiry);
+        const targets = user === 'all'
+          ? Object.values(state.keyauth.users).filter(r => (r.subscriptions || []).some(x => x.subscription === params.sub && Number(x.expiry) > nowS()))
+          : [state.keyauth.users[user]].filter(Boolean);
+        if (!targets.length && user !== 'all') return reply(200, { success: false, message: 'User not found' });
+        for (const record of targets) {
+          const sub = subOf(record);
+          sub.expiry = String(Math.max(Number(sub.expiry), nowS()) + days * 86400);
+        }
+        return reply(200, { success: true, message: 'Extended' });
+      }
+      if (type === 'subtract') {
+        const record = state.keyauth.users[user];
+        if (!record) return reply(200, { success: false, message: 'User not found' });
+        const sub = subOf(record);
+        sub.expiry = String(Number(sub.expiry) - Number(params.seconds));
+        return reply(200, { success: true, message: 'Subtracted' });
+      }
+      if (type === 'banuser' || type === 'unbanuser') {
+        const record = state.keyauth.users[user];
+        if (!record) return reply(200, { success: false, message: 'User not found' });
+        record.banned = type === 'banuser' ? params.reason : null;
+        return reply(200, { success: true, message: 'Done' });
+      }
       return reply(200, { success: false, message: 'Type not specified' });
     }
 

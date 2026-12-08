@@ -53,6 +53,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
           <span>Overview</span>
         </button>
+        <button type="button" class="sidebar-nav-item" data-page="customers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Customers</span>
+        </button>
         <button type="button" class="sidebar-nav-item" data-page="products">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           <span>Products</span>
@@ -175,6 +179,56 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- ===== Customers: look up a key, change it in KeyAuth ===== -->
+      <div class="admin-page" id="page-customers">
+        <div class="admin-topbar">
+          <h1>Customers</h1>
+        </div>
+
+        <div class="admin-note admin-note--warn" id="keyauthNotice" hidden>KeyAuth isn’t connected yet. These tools start working once the seller key is added in Netlify (KEYAUTH_SELLER_KEY).</div>
+
+        <form class="glass-card admin-card" id="custSearchForm" role="search" novalidate>
+          <h2>Find a key</h2>
+          <p class="admin-help">Search by order number, email, key or forum username. Changes made here go straight to KeyAuth. The customer sees what changed on their dashboard, but never the reason.</p>
+          <div class="admin-actions">
+            <label class="sr-only" for="custQuery">Order number, email, key or username</label>
+            <input type="search" id="custQuery" class="admin-input admin-input--grow" placeholder="Order number, email, key or username" autocomplete="off" spellcheck="false" maxlength="120">
+            <button type="submit" class="btn btn-primary btn-sm" id="custSearchBtn">Search</button>
+          </div>
+          <p class="admin-msg" id="custMsg" role="status"></p>
+        </form>
+
+        <div class="cust-results" id="custResults" aria-live="polite"></div>
+
+        <form class="glass-card admin-card admin-card--narrow" id="addAllForm" novalidate>
+          <h2>Add time to every active key</h2>
+          <p class="admin-help">When a product was Detected or Updating, add the lost time to everyone at once. Keys that haven’t been started yet, have run out or are banned are left alone.</p>
+          <div class="admin-fields">
+            <div class="input-group">
+              <label for="addAllDays">Days to add</label>
+              <input type="number" id="addAllDays" min="1" max="30" step="1" inputmode="numeric" value="1">
+              <span class="field-hint">1 to 30.</span>
+            </div>
+            <div class="input-group">
+              <label for="addAllReason">Reason</label>
+              <input type="text" id="addAllReason" maxlength="300" autocomplete="off" placeholder="Exile RR was Updating for 2 days">
+              <span class="field-hint">Only staff see this.</span>
+            </div>
+          </div>
+          <div class="admin-actions" id="addAllAsk">
+            <button type="submit" class="btn btn-primary btn-sm" id="addAllBtn">Add time to every active key</button>
+          </div>
+          <div class="cust-confirm" id="addAllConfirm" role="group" aria-labelledby="addAllConfirmText" hidden>
+            <p id="addAllConfirmText"></p>
+            <div class="admin-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="addAllGoBtn">Yes, add the time</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="addAllCancelBtn">Cancel</button>
+            </div>
+          </div>
+          <p class="admin-msg" id="addAllMsg" role="status"></p>
+        </form>
       </div>
 
       <!-- ===== Products ===== -->
