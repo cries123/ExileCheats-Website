@@ -29,7 +29,7 @@ import { deliveryEmail } from './emails.mjs';
 import { sendMail } from './mail.mjs';
 
 /* No 0/O, 1/I/L: an order number has to survive being read out or retyped. */
-const ORDER_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+export const ORDER_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export const ORDER_ID = /^EX-[2-9A-HJKMNP-Z]{8}$/;
 /* Any code the admin panel can create (letters, numbers, dashes, underscores),
    but never a Firestore-reserved id like __name__. */

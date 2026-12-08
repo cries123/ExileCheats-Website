@@ -252,10 +252,21 @@ function showPage(wanted, { quiet = false } = {}) {
     else link.removeAttribute('aria-current');
   });
   if (page === 'chats') openChatsPage();
+  if (page === 'customers') openAccountsList();
   if (!quiet) {
     closeMenu();
     window.scrollTo(0, 0);
   }
+}
+
+// "All accounts" on the Customers page (js/staff-accounts.js), loaded the first time it opens.
+let accountsList = null;
+function openAccountsList() {
+  if (!accountsList) {
+    accountsList = import('./staff-accounts.js')
+      .catch((e) => { console.error('[dashboard] the accounts list could not start:', e); accountsList = null; return null; });
+  }
+  accountsList.then(mod => { if (mod) mod.openAccounts(); });
 }
 
 // The Live chats page (js/staff-chats.js), loaded the first time it opens.

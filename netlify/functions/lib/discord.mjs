@@ -25,17 +25,17 @@ export const discordConfigured = () => Boolean(env('DISCORD_BOT_TOKEN') && env('
 
 const failed = () => new ApiError('upstream', "The message was saved, but the team's chat channel couldn't be reached.");
 
-async function request(path, body) {
+async function request(path, body, method = 'POST') {
   let response;
   try {
     response = await fetch(API + path, {
-      method: 'POST',
+      method,
       headers: {
         authorization: `Bot ${env('DISCORD_BOT_TOKEN')}`,
         'content-type': 'application/json',
         'user-agent': 'ExileCheatsSite (https://exilecheats.net, 1.0)'
       },
-      body: JSON.stringify(body),
+      body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
   } catch (e) {
@@ -47,7 +47,14 @@ async function request(path, body) {
     console.error(`[discord] ${path.replace(/\d{6,}/g, '…')} answered ${response.status}: ${text.slice(0, 200)}`);
     throw failed();
   }
+  if (response.status === 204) return {};
   return response.json().catch(() => ({}));
+}
+
+/* Deletes a message the bot posted (a review card). Needs only the token. */
+export async function deleteMessage(channelId, messageId) {
+  if (!env('DISCORD_BOT_TOKEN')) throw failed();
+  return request(`/channels/${channelId}/messages/${messageId}`, undefined, 'DELETE');
 }
 
 /* Discord allows 2000 characters a message. */

@@ -379,6 +379,25 @@ const handlers = {
     return {};
   },
 
+  'staff-accounts'() {
+    need('customers.view');
+    const team = loadTeam();
+    const ago = (days) => iso(Date.now() - days * DAY);
+    const me = previewEmail();
+    const sample = [
+      { uid: 'u_player', email: 'player@example.com', name: 'Player', verified: true, createdAt: ago(2), lastSignInAt: ago(0), keys: 3, orders: 2 },
+      { uid: 'u_raven', email: 'raven@example.com', name: 'Raven', verified: true, createdAt: ago(5), lastSignInAt: ago(1), keys: 1, orders: 1 },
+      { uid: 'u_new', email: 'newbie@example.com', name: '', verified: false, createdAt: ago(0.2), lastSignInAt: ago(0.2), keys: 0, orders: 0 },
+      { uid: 'u_spam', email: 'spam@example.com', name: 'Spammer', verified: true, createdAt: ago(12), lastSignInAt: ago(11), keys: 0, orders: 0, banned: true },
+      { uid: 'u_owner', email: 'staff@example.com', name: 'Owner', verified: true, createdAt: ago(60), lastSignInAt: ago(0), keys: 0, orders: 0, staff: 'owner' },
+      ...team.members.map(m => ({ uid: m.uid, email: m.email, name: m.name, verified: true, createdAt: m.addedAt, lastSignInAt: ago(1), keys: 0, orders: 0, staff: 'staff' }))
+    ];
+    if (me && !sample.some(a => a.email === me)) sample.push({ uid: previewUid(me), email: me, name: '', verified: true, createdAt: ago(0), lastSignInAt: ago(0), keys: 0, orders: 0 });
+    const accounts = sample.map(a => ({ banned: false, disabled: false, staff: null, ...a }))
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return { accounts, total: accounts.length, truncated: false };
+  },
+
   'staff-chats'({ uid }) {
     need('chat.answer');
     const chats = listPreviewChats();

@@ -2,10 +2,10 @@
   "name": "exilecheats-chat-bot",
   "private": true,
   "type": "module",
-  "description": "Relays staff replies from the Discord chat channel to exilecheats.net live chat.",
+  "description": "Exile Cheats Discord bot: live chat relay, reviews, moderation.",
   "scripts": {
     "start": "node index.mjs",
-    "test": "node --test relay.test.mjs"
+    "test": "node --test \"*.test.mjs\""
   },
   "engines": { "node": ">=20" },
   "dependencies": {

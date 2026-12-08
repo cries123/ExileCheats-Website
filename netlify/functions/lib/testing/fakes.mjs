@@ -241,6 +241,16 @@ export class FakeAuth {
     this.linksMade.push({ mode: 'resetPassword', email });
     return 'https://exile-d3f11.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=RESET-CODE-456&apiKey=fake&lang=en';
   }
+  /* Like the real listUsers: pages of at most max, in no particular order. */
+  async listUsers(max = 1000, pageToken) {
+    const all = [...this.users.values()];
+    const start = pageToken ? Number(pageToken) : 0;
+    const page = all.slice(start, start + max).map(u => ({
+      uid: u.uid, email: u.email, emailVerified: u.emailVerified, disabled: false,
+      metadata: { creationTime: u.createdAt || null, lastSignInTime: u.lastSignIn || null }
+    }));
+    return { users: page, pageToken: start + max < all.length ? String(start + max) : undefined };
+  }
   async deleteUser(uid) {
     if (!this.users.has(uid)) throw authError('auth/user-not-found');
     this.users.delete(uid);
@@ -306,6 +316,11 @@ export function installFetch({ keyauth = {}, resend = {}, discord = {} } = {}) {
         const thread = { id: 'thread-' + (d.threads.length + 1), parent: m[1], name: body.name, auth };
         d.threads.push(thread);
         return reply(201, { id: thread.id, name: thread.name });
+      }
+      m = new RegExp('^/api/v10/channels/([^/]+)/messages/([^/]+)$').exec(url.pathname);
+      if (m && init.method === 'DELETE') {
+        (d.deleted || (d.deleted = [])).push({ channel: m[1], id: m[2], auth });
+        return new Response(null, { status: 204 });
       }
       m = new RegExp('^/api/v10/channels/([^/]+)/messages$').exec(url.pathname);
       if (m && init.method === 'POST') {

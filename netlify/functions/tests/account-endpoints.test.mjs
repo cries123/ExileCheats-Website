@@ -214,7 +214,12 @@ function accountSeed() {
     },
     mail_log: { verify_min_gone1: { count: 1 }, link_gone1: { count: 2 }, link_other: { count: 1 } },
     chats: { gone1: { status: 'closed', ticket: 1 }, other: { status: 'open', ticket: 2 } },
-    chat_messages: { m1: { chatId: 'gone1', ticket: 1, from: 'customer', body: 'Help' }, m2: { chatId: 'other', ticket: 2, from: 'customer', body: 'Hi' } }
+    chat_messages: { m1: { chatId: 'gone1', ticket: 1, from: 'customer', body: 'Help' }, m2: { chatId: 'other', ticket: 2, from: 'customer', body: 'Hi' } },
+    bot_settings: { '500000000000000005': { reviewChannelId: '510000000000000005' } },
+    reviews: {
+      'EX-AAAAAAAA': { orderId: 'EX-AAAAAAAA', guildId: '500000000000000005', uid: 'gone1', stars: 4, text: 'Solid product overall.', discordUserId: '600000000000000006', discordName: 'Raven', messageId: '700000000000000007', code: 'REVIEW-ABCDEF', removedAt: null },
+      'EX-BBBBBBBB': { orderId: 'EX-BBBBBBBB', guildId: '500000000000000005', uid: 'other', stars: 5, text: 'Great.......', discordUserId: '600000000000000008', messageId: '700000000000000008', removedAt: null }
+    }
   };
 }
 
@@ -234,6 +239,13 @@ test('delete-account removes the profile, username, keys and personal data, and 
   assert.equal(w.db.read('mail_log', 'link_gone1'), undefined);
   assert.equal(w.db.read('chats', 'gone1'), undefined);
   assert.equal(w.db.read('chat_messages', 'm1'), undefined);
+  const review = w.db.read('reviews', 'EX-AAAAAAAA');
+  assert.equal(review.uid, null);
+  assert.equal(review.text, null);
+  assert.equal(review.discordUserId, null);
+  assert.equal(review.code, 'REVIEW-ABCDEF', 'the order stays reviewed');
+  assert.ok(review.removedAt);
+  assert.equal(w.db.read('reviews', 'EX-BBBBBBBB').text, 'Great.......');
   const order = w.db.read('orders', 'EX-AAAAAAAA');
   assert.equal(order.uid, null);
   assert.equal(order.email, 'deleted');
@@ -285,4 +297,12 @@ test('delete-account needs a fresh sign-in and refuses the admin', async () => {
   assert.equal(refused.status, 403);
   assert.equal(refused.data.code, 'forbidden');
   assert.deepEqual(w.auth.deleted, []);
+});
+
+test('delete-account takes the account\'s review cards down in Discord', async () => {
+  w = world({ seed: accountSeed(), env: { DISCORD_BOT_TOKEN: 'test-bot-token' } });
+  const token = w.auth.addUser({ uid: 'gone1', email: 'gone1@example.test' });
+  assert.equal((await call(deleteAccount, '/api/delete-account', { token })).status, 200);
+  assert.deepEqual(w.net.discord.deleted.map(d => [d.channel, d.id]), [['510000000000000005', '700000000000000007']]);
+  assert.equal(w.net.discord.deleted[0].auth, 'Bot test-bot-token');
 });

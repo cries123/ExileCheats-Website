@@ -150,3 +150,35 @@ test('roles: create, unique names, and no deleting one that is in use', async ()
   assert.equal(after.roles.some(r => r.name === 'Trial support'), false);
   assert.equal(after.members[0].roleName, 'Moderator');
 });
+
+test('staff who look up customers see every account, newest first; others can\'t', async () => {
+  const { default: accounts, config } = await import('../staff-accounts.mjs');
+  assert.equal(config.path, '/api/staff-accounts');
+  const { owner, helper, customer } = setUp();
+  w.auth.users.get('cust-1').createdAt = 'Tue, 08 Dec 2026 10:00:00 GMT';
+  w.auth.users.get('helper-1').createdAt = 'Mon, 07 Dec 2026 10:00:00 GMT';
+  w.auth.users.get(ADMIN).createdAt = 'Sun, 01 Nov 2026 10:00:00 GMT';
+  w.auth.addUser({ uid: 'new-1', email: 'new@example.test', emailVerified: false });
+
+  assert.equal((await post(accounts, '/api/staff-accounts', customer)).status, 403);
+  await hire(owner, { roleId: 'moderator' });
+  assert.equal((await post(accounts, '/api/staff-accounts', helper)).status, 403, 'moderators can\'t look up customers');
+  await hire(owner, { roleId: 'support' });
+
+  const { status, data } = await post(accounts, '/api/staff-accounts', helper);
+  assert.equal(status, 200);
+  assert.equal(data.total, 4);
+  assert.equal(data.truncated, false);
+  assert.deepEqual(data.accounts.slice(0, 3).map(a => a.uid), ['cust-1', 'helper-1', ADMIN]);
+  const buyer = data.accounts[0];
+  assert.equal(buyer.email, 'buyer@example.test');
+  assert.equal(buyer.keys, 1);
+  assert.equal(buyer.verified, true);
+  assert.equal(buyer.staff, null);
+  assert.equal(data.accounts.find(a => a.uid === 'helper-1').name, 'Helper');
+  assert.equal(data.accounts.find(a => a.uid === 'helper-1').staff, 'staff');
+  assert.equal(data.accounts.find(a => a.uid === ADMIN).staff, 'owner');
+  const fresh = data.accounts.find(a => a.uid === 'new-1');
+  assert.equal(fresh.verified, false);
+  assert.equal(fresh.createdAt, null);
+});

@@ -706,3 +706,7 @@ body:has(.admin-sidebar.open) .chat-launcher,
 body:has(.admin-sidebar.open) .chat-panel { display: none; }
 .chats-ticket { font-size: 0.78rem; font-weight: 600; color: var(--text-tertiary); padding: 8px 0 0; border-top: 1px solid var(--border-glass); }
 .chats-ticket:first-child { border-top: 0; padding-top: 0; }
+
+/* ---- All accounts (js/staff-accounts.js) ---- */
+.acct-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.acct-table td.cell-num { white-space: nowrap; }

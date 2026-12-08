@@ -2,7 +2,9 @@
    → {}
    Removes the forum profile and frees the username, unlinks the
    account's keys, takes the account id and email off its orders, then
-   deletes the live chat transcript, then deletes the sign-in itself. Forum posts stay; with the profile gone
+   deletes the live chat transcript, wipes its Discord reviews (a stub
+   stays so the order can't earn a second reward; the cards are deleted
+   from Discord), then deletes the sign-in itself. Forum posts stay; with the profile gone
    the forum shows them as from a deleted member. Safe to run twice.
 
    forum_bans/{uid} is deliberately left alone. A ban is on the account
@@ -12,8 +14,10 @@
    deletion stop half-way and the account survive. */
 import { handler, fail } from './lib/http.mjs';
 import { getAuth, getDb } from './lib/admin.mjs';
-import { ADMIN_UID } from './lib/config.mjs';
+import { ADMIN_UID, env } from './lib/config.mjs';
 import { accountLimitIds } from './lib/ratelimit.mjs';
+import { readSettings, reviewStub } from './lib/bot.mjs';
+import { deleteMessage } from './lib/discord.mjs';
 
 const RECENT_SIGN_IN_MS = 15 * 60 * 1000;
 const BATCH_SIZE = 400;
@@ -40,12 +44,13 @@ export default handler(async ({ user }) => {
   const db = getDb();
   const uid = user.uid;
 
-  const [profile, usernames, keys, orders, chatMessages] = await Promise.all([
+  const [profile, usernames, keys, orders, chatMessages, reviews] = await Promise.all([
     db.collection('forum_users').doc(uid).get(),
     db.collection('forum_usernames').where('uid', '==', uid).get(),
     db.collection('account_keys').where('uid', '==', uid).get(),
     db.collection('orders').where('uid', '==', uid).get(),
-    db.collection('chat_messages').where('chatId', '==', uid).get()
+    db.collection('chat_messages').where('chatId', '==', uid).get(),
+    db.collection('reviews').where('uid', '==', uid).get()
   ]);
 
   const operations = [];
@@ -72,8 +77,25 @@ export default handler(async ({ user }) => {
   for (const doc of chatMessages.docs) operations.push(batch => batch.delete(doc.ref));
   operations.push(batch => batch.delete(db.collection('chats').doc(uid)));
   if (profile.exists) operations.push(batch => batch.delete(profile.ref));
+  // Reviews in Discord: keep only a stub, and take the cards down after.
+  const cards = [];
+  const now = new Date();
+  for (const doc of reviews.docs) {
+    const review = doc.data();
+    if (review.messageId && review.guildId) cards.push({ guildId: review.guildId, messageId: review.messageId });
+    operations.push(batch => batch.set(doc.ref, { ...reviewStub(review, 'account deleted', review.removedAt || now), uid: null }));
+  }
 
   await commitInBatches(db, operations);
+
+  for (const card of env('DISCORD_BOT_TOKEN') ? cards : []) {
+    try {
+      const { reviewChannelId } = await readSettings(db, card.guildId);
+      if (reviewChannelId) await deleteMessage(reviewChannelId, card.messageId);
+    } catch (e) {
+      console.error('[delete-account] a review card could not be removed from Discord:', e && e.message ? e.message : e);
+    }
+  }
 
   try {
     await getAuth().deleteUser(uid);

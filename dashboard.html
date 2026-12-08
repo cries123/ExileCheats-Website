@@ -357,6 +357,30 @@
 
           <div class="cust-results" id="custResults" aria-live="polite"></div>
 
+          <section class="glass-card admin-card" aria-labelledby="acctTitle">
+            <div class="admin-card-head">
+              <h2 id="acctTitle">All accounts</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="acctRefresh">Refresh</button>
+            </div>
+            <p class="admin-help">Everyone who has signed up, newest first. Find keys opens their keys in the search above.</p>
+            <div class="admin-actions">
+              <label class="sr-only" for="acctFilter">Filter by username or email</label>
+              <input type="search" id="acctFilter" class="admin-input admin-input--grow" placeholder="Filter by username or email" autocomplete="off" spellcheck="false" maxlength="120">
+            </div>
+            <p class="admin-msg" id="acctSummary" role="status"></p>
+            <div class="admin-note admin-note--error" id="acctNote" role="alert" hidden></div>
+            <div class="admin-table-wrap">
+              <table class="admin-table acct-table">
+                <thead><tr><th>Account</th><th>Joined</th><th>Last signed in</th><th>Keys</th><th>Orders</th><th></th></tr></thead>
+                <tbody id="acctBody"></tbody>
+              </table>
+            </div>
+            <div class="admin-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="acctMore" hidden>Show more</button>
+            </div>
+            <p class="admin-help" id="acctTruncated" hidden>Only the first 5,000 accounts are listed. Use the search above to find anyone else.</p>
+          </section>
+
           <form class="glass-card admin-card admin-card--narrow" id="addAllForm" data-needs="keys.time-all" novalidate>
             <h2>Add time to every active key</h2>
             <p class="admin-help">When a product was Detected or Updating, add the lost time to everyone at once. Keys that haven’t been started yet, have run out or are banned are left alone.</p>
