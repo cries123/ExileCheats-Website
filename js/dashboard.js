@@ -684,6 +684,8 @@ watchSession((session) => {
     showGate(session.name ? 'gateUnverified' : 'gateNoName');
     return;
   }
+  // A shortcut only: admin.html and every admin API check the account themselves.
+  $('dashAdminLink').hidden = !session.isStaff;
   $('dashName').textContent = session.name;
   $('dashEmail').textContent = session.email || '';
   $('dashAvatar').textContent = session.name.slice(0, 2).toUpperCase();
