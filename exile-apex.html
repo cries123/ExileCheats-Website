@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Exile Apex — Apex Legends Cheat | Exile Cheats</title>
-  <meta name="description" content="Exile Apex — advanced external ESP overlay for Apex Legends. ESP, Aimbot, Radar, Loot ESP, Streamer Mode. Currently updating.">
-  <meta property="og:title" content="Exile Apex — Apex Legends Cheat | Exile Cheats">
-  <meta property="og:description" content="Advanced external overlay for Apex Legends. Kernel-level ESP, aimbot, and loot detection. Currently updating.">
+  <title>Exile Apex for Apex Legends (planned) — Exile Cheats</title>
+  <meta name="description" content="Exile Apex for Apex Legends is planned. It is not released and not on sale. See what is planned.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/thumb-apex.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,153 +30,70 @@
           <li><a href="products.html" aria-current="page">Buy now</a></li>
           <li><a href="status.html">Status</a></li>
           <li><a href="faq.html">FAQ</a></li>
-          <li class="nav-only-mobile"><a href="dashboard.html">Redeem key</a></li>
+          <li class="nav-only-mobile"><a href="dashboard.html">Dashboard</a></li>
         </ul>
       </nav>
 
       <div class="nav-cta">
         <a href="dashboard.html" class="btn btn-ghost btn-sm">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-          Redeem key
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Dashboard
         </a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero -->
-  <section class="product-hero">
-    <img src="assets/thumb-apex.jpg" alt="" width="736" height="736" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;">
-    <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(6,6,11,0.3) 0%, var(--bg-primary) 85%);"></div>
-    <div class="container product-hero-content">
-      <div class="breadcrumb">
-        <a href="index.html">Home</a> <span>/</span> <a href="products.html">Buy now</a> <span>/</span> <span style="color:var(--text-secondary);">Exile Apex</span>
-      </div>
-      <div class="product-hero-game">APEX LEGENDS</div>
-      <h1 class="product-hero-title">EXILE<span style="color:var(--red);">APEX</span></h1>
-      <p class="product-hero-desc">Advanced external overlay for Apex Legends. Built on the same proven kernel-level engine that powers Exile RR — with features designed specifically for Apex's gameplay and anti-cheat.</p>
-      <div class="product-hero-actions">
-        <a href="#pricing" class="btn btn-primary">Planned pricing</a>
-        <span class="stage-badge" style="font-size:0.72rem;padding:6px 14px;">Planned</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features -->
-  <section class="section" id="features">
-    <div class="container">
-      <div class="section-label">Features</div>
-      <h2 class="section-title">Full Feature Breakdown</h2>
-      <div class="features-grid" style="margin-top:40px;">
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
-          <h3>Player ESP</h3>
-          <p>Full player awareness with bounding boxes, skeleton rendering, health bars, and legend identification.</p>
-          <ul class="feature-list"><li>Corner-style bounding boxes</li><li>Full skeleton wireframe</li><li>Health & shield bars</li><li>Distance & weapon labels</li><li>Legend identification</li><li>Knocked/alive indicators</li></ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg></div>
-          <h3>Precision Aimbot</h3>
-          <p>Human-like aiming with Bezier curves, prediction, and configurable smoothing.</p>
-          <ul class="feature-list"><li>Bezier curve humanization</li><li>Velocity-based prediction</li><li>Adjustable FOV & smoothing</li><li>Silent aim</li><li>Team & visibility filters</li><li>No recoil & no spread</li></ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
-          <h3>Loot ESP</h3>
-          <p>Find the best loot instantly with rarity-filtered item detection across the map.</p>
-          <ul class="feature-list"><li>Rarity-based filtering</li><li>Supply bin & care package markers</li><li>Weapon & attachment detection</li><li>Distance labels</li><li>Deathbox loot scanning</li></ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/><path d="M12 2a10 10 0 0 0 0 20"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div>
-          <h3>Live Radar</h3>
-          <p>Top-down minimap centered on you, with configurable range and world markers.</p>
-          <ul class="feature-list"><li>Configurable range</li><li>Auto-rotating orientation</li><li>Loot & vehicle markers</li><li>Ring circle overlay</li></ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg></div>
-          <h3>Stealth & Security</h3>
-          <p>External architecture with kernel driver, encryption, and anti-debug protection.</p>
-          <ul class="feature-list"><li>Kernel memory driver</li><li>DComp overlay (external)</li><li>XOR string encryption</li><li>Anti-debug checks</li><li>Streamer mode</li><li>Stealth window class</li></ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
-          <h3>Customization</h3>
-          <p>Config profiles, color slots, in-game menu, and auto-updating offsets.</p>
-          <ul class="feature-list"><li>Named config profiles</li><li>Color customization slots</li><li>In-game menu</li><li>Auto-updating offsets</li><li>Auto version checker</li></ul>
+  <main data-product="exile-apex">
+    <!-- Hero -->
+    <section class="product-hero">
+      <img class="product-hero-art product-hero-art--strong" src="assets/thumb-apex.jpg" alt="" width="736" height="736">
+      <div class="product-hero-fade"></div>
+      <div class="container product-hero-content">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span>/</span> <a href="products.html">Buy now</a> <span>/</span> <span aria-current="page">Exile Apex</span>
+        </nav>
+        <div class="product-hero-game">Apex Legends</div>
+        <h1 class="product-hero-title">EXILE<span>APEX</span></h1>
+        <p class="product-hero-desc">Exile Apex is not released yet. There is no download and it is not on sale.</p>
+        <div class="product-hero-actions">
+          <span class="stage-badge" data-stage="exile-apex">Planned</span>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Pricing -->
-  <section class="section" id="pricing" style="background:var(--bg-secondary);">
-    <div class="container">
-      <div style="text-align:center;">
-        <div class="section-label" style="justify-content:center;"><span style="display:none;"></span>Pricing</div>
-        <h2 class="section-title">Exile Apex Plans</h2>
-        <p class="section-subtitle" style="margin:0 auto;">Planned pricing. Exile Apex isn't on sale yet.</p>
-      </div>
-
-      <div class="pricing-grid" style="margin-top:48px;">
-        <div class="price-card glass-card">
-          <div class="duration">1 Day Pass</div>
-          <div class="price"><span class="currency">$</span>5.99</div>
-          <div class="period">24-hour access</div>
-          <div class="divider"></div>
-          <ul class="price-features">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Full ESP Suite</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Precision Aimbot</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Live Radar</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Loot ESP</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Auto Updates</li>
-          </ul>
-          <span class="btn btn-ghost" aria-disabled="true" style="cursor:default;opacity:0.6;">Not on sale yet</span>
-        </div>
-
-        <div class="price-card glass-card featured">
-          <div class="price-badge">Most Popular</div>
-          <div class="duration">7 Day Pass</div>
-          <div class="price"><span class="currency">$</span>14.99</div>
-          <div class="period">7-day access — save 64%</div>
-          <div class="divider"></div>
-          <ul class="price-features">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Full ESP Suite</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Precision Aimbot</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Live Radar</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Loot ESP</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Auto Updates</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Priority Support</li>
-          </ul>
-          <span class="btn btn-ghost" aria-disabled="true" style="cursor:default;opacity:0.6;">Not on sale yet</span>
-        </div>
-
-        <div class="price-card glass-card">
-          <div class="duration">30 Day Pass</div>
-          <div class="price"><span class="currency">$</span>29.99</div>
-          <div class="period">30-day access — save 83%</div>
-          <div class="divider"></div>
-          <ul class="price-features">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Full ESP Suite</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Precision Aimbot</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Live Radar</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Loot ESP</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Auto Updates</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Priority Support</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Config Sharing</li>
-          </ul>
-          <span class="btn btn-ghost" aria-disabled="true" style="cursor:default;opacity:0.6;">Not on sale yet</span>
+    <section class="page-body">
+      <div class="container planned-wrap">
+        <div class="planned-card glass-card">
+          <div>
+            <h2>What is planned</h2>
+            <p>This is what we intend to build for Apex Legends. None of it exists as a product you can use yet, and the list can change before release.</p>
+            <ul class="req-list">
+              <li>Player ESP: boxes, skeletons, health and shield bars, legend names, knocked or alive markers</li>
+              <li>Aimbot with adjustable smoothing and FOV</li>
+              <li>Loot ESP with a rarity filter, including supply bins, care packages and deathboxes</li>
+              <li>Radar with the ring</li>
+              <li>Streamer mode</li>
+            </ul>
+          </div>
+          <div>
+            <h2>Price and release date</h2>
+            <p>Neither is set. Prices will be listed on the <a href="products.html">Buy now</a> page when Exile Apex goes on sale, and the release will be announced in the forum's <a href="forum-section.html?s=news">News section</a>.</p>
+          </div>
+          <div>
+            <h2>Available now</h2>
+            <p>Exile RR for ROB RUN is the one product that is released.</p>
+          </div>
+          <div class="planned-actions">
+            <a href="exile-rr.html" class="btn btn-primary btn-sm">See Exile RR</a>
+            <a href="forum-section.html?s=news" class="btn btn-ghost btn-sm">Read the news</a>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <footer class="footer">
     <div class="container">
@@ -188,7 +103,7 @@
             <img src="assets/logo-emblem.png" alt="" width="30" height="30">
             EXILE<span>CHEATS</span>
           </a>
-          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
         </div>
 
         <div class="footer-col">
@@ -207,8 +122,8 @@
             <li><a href="status.html">Status</a></li>
             <li><a href="faq.html">FAQ</a></li>
             <li><a href="forum.html">Forum</a></li>
-            <li><a href="dashboard.html">Redeem key</a></li>
-            <li><a href="dashboard.html">Download loader</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="account.html">Account</a></li>
           </ul>
         </div>
 
@@ -224,19 +139,12 @@
 
       <div class="footer-bottom">
         <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
-        <span>For educational purposes only.</span>
+        <span>Not affiliated with any game publisher.</span>
       </div>
     </div>
   </footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script>
-    gsap.registerPlugin(ScrollTrigger);
-    document.querySelectorAll('.feature-card, .price-card').forEach((el, i) => {
-      gsap.from(el, { scrollTrigger: { trigger: el, start: 'top 85%' }, opacity: 0, y: 40, duration: 0.6, delay: i * 0.08, ease: 'power2.out' });
-    });
-  </script>
+  <script type="module" src="js/product-page.js"></script>
   <script src="js/site.js"></script>
 </body>
 </html>

@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Status — Exile Cheats</title>
-  <meta name="description" content="Current detection status for every Exile Cheats product, plus the update log. Check it before you play.">
-  <meta property="og:title" content="Status — Exile Cheats">
-  <meta property="og:description" content="Current detection status for every Exile Cheats product, plus the update log.">
+  <meta name="description" content="The current detection status of Exile RR, set by the Exile team, plus the update log. Check it before you play.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/preview.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,16 +30,16 @@
           <li><a href="products.html">Buy now</a></li>
           <li><a href="status.html" aria-current="page">Status</a></li>
           <li><a href="faq.html">FAQ</a></li>
-          <li class="nav-only-mobile"><a href="dashboard.html">Redeem key</a></li>
+          <li class="nav-only-mobile"><a href="dashboard.html">Dashboard</a></li>
         </ul>
       </nav>
 
       <div class="nav-cta">
         <a href="dashboard.html" class="btn btn-ghost btn-sm">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-          Redeem key
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Dashboard
         </a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -52,7 +50,7 @@
     <section class="page-head">
       <div class="container">
         <h1>Status</h1>
-        <p>The current state of every product, set by the Exile team. Check it before each session and only play when your product is marked Undetected.</p>
+        <p>The current state of each product, set by the Exile team. Check it before every session and only play while your product is marked Undetected.</p>
         <div class="status-summary" aria-live="polite">
           <span class="status-badge" id="summaryBadge" hidden><span class="dot"></span><span id="summaryText"></span></span>
           <span class="status-updated" id="summaryUpdated">Loading the current status…</span>
@@ -63,7 +61,7 @@
     <section class="page-body">
       <div class="container">
 
-        <!-- One row per product -->
+        <!-- One row per product. Exile RR is filled in from the site/status record the admin panel saves. -->
         <div class="status-table glass-card">
           <div class="status-row status-row--head" aria-hidden="true">
             <span>Product</span>
@@ -89,7 +87,7 @@
               <img src="assets/thumb-fortnite.jpg" alt="" width="1920" height="1080">
               <div><strong>Exile FN</strong><span>Fortnite</span></div>
             </div>
-            <div class="status-cell"><small>Status</small><span class="stage-badge">In development</span></div>
+            <div class="status-cell"><small>Status</small><span class="stage-badge" data-stage="exile-fn">In development</span></div>
             <div class="status-cell is-muted"><small>Game version</small>—</div>
             <div class="status-cell is-muted"><small>Undetected for</small>Not released</div>
             <a href="exile-fn.html" class="btn btn-ghost">Details</a>
@@ -100,7 +98,7 @@
               <img src="assets/thumb-apex.jpg" alt="" width="736" height="736">
               <div><strong>Exile Apex</strong><span>Apex Legends</span></div>
             </div>
-            <div class="status-cell"><small>Status</small><span class="stage-badge">Planned</span></div>
+            <div class="status-cell"><small>Status</small><span class="stage-badge" data-stage="exile-apex">Planned</span></div>
             <div class="status-cell is-muted"><small>Game version</small>—</div>
             <div class="status-cell is-muted"><small>Undetected for</small>Not released</div>
             <a href="exile-apex.html" class="btn btn-ghost">Details</a>
@@ -111,17 +109,18 @@
         <div class="status-legend">
           <div>
             <span class="status-badge undetected"><span class="dot"></span>Undetected</span>
-            <p>Working on the current game version with no known detection. Safe to use.</p>
+            <p>Working on the current game version. No known detection. That is not a guarantee: using it can still get your game account banned.</p>
           </div>
           <div>
             <span class="status-badge updating"><span class="dot"></span>Updating</span>
-            <p>The game patched or a new build is on the way. Wait until it's back to Undetected.</p>
+            <p>The game was patched or a new build is on the way. Don't use it until it is back to Undetected.</p>
           </div>
           <div>
             <span class="status-badge detected"><span class="dot"></span>Detected</span>
-            <p>Do not use. We post what happened and what's next in the update log below.</p>
+            <p>Do not use it. What happened and what comes next is posted in the update log below.</p>
           </div>
         </div>
+        <p class="status-note">What happens to the time on your key while a product is Detected or Updating is in the <a href="refund.html">Refund Policy</a>.</p>
 
         <!-- Update log -->
         <h2 class="status-log-title">Update log</h2>
@@ -142,7 +141,7 @@
             <img src="assets/logo-emblem.png" alt="" width="30" height="30">
             EXILE<span>CHEATS</span>
           </a>
-          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
         </div>
 
         <div class="footer-col">
@@ -161,8 +160,8 @@
             <li><a href="status.html">Status</a></li>
             <li><a href="faq.html">FAQ</a></li>
             <li><a href="forum.html">Forum</a></li>
-            <li><a href="dashboard.html">Redeem key</a></li>
-            <li><a href="dashboard.html">Download loader</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="account.html">Account</a></li>
           </ul>
         </div>
 
@@ -178,17 +177,28 @@
 
       <div class="footer-bottom">
         <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
-        <span>For educational purposes only.</span>
+        <span>Not affiliated with any game publisher.</span>
       </div>
     </div>
   </footer>
 
+  <script type="module" src="js/product-page.js"></script>
   <script type="module">
     import { db, collection, getDocs, query, orderBy } from './js/firebase.js';
-    import { watchStatus, daysUndetected, formatUpdated } from './js/status.js';
+    import { watchStatus, formatUpdated } from './js/status.js';
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    /* "Undetected for" is counted from the date the admin panel saved when the product
+       went back to Undetected. Without that date nothing is shown: a number someone
+       typed in once is not a fact and would never count up. */
+    function daysSinceUndetected(status) {
+      if (status.cheatStatus !== 'undetected' || !status.undetectedSince) return null;
+      const since = new Date(status.undetectedSince).getTime();
+      if (Number.isNaN(since) || since > Date.now()) return null;
+      return Math.floor((Date.now() - since) / 86400000);
+    }
 
     // ---- Exile RR: live from the admin panel ----
     watchStatus((status, meta) => {
@@ -207,12 +217,17 @@
 
       $('rrVersion').textContent = status.gameVersion || '—';
 
-      const days = daysUndetected(status);
+      const days = daysSinceUndetected(status);
       $('rrDays').textContent = days == null ? '—' : days + (days === 1 ? ' day' : ' days');
+      $('rrDays').classList.toggle('is-muted', days == null);
     }, statusUnavailable);
 
     function statusUnavailable() {
       $('summaryBadge').hidden = true;
+      $('rrBadge').hidden = true;
+      $('rrBadgeWait').hidden = false;
+      $('rrVersion').textContent = '—';
+      $('rrDays').textContent = '—';
       $('summaryUpdated').textContent = 'The status couldn’t be loaded. Refresh the page to try again.';
     }
 

@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy — Exile Cheats</title>
-  <meta name="description" content="Privacy Policy for Exile Cheats — how we collect, use, and protect your data.">
-  <meta property="og:title" content="Privacy Policy — Exile Cheats">
-  <meta property="og:description" content="Privacy Policy for Exile Cheats — how we collect, use, and protect your data.">
+  <meta name="description" content="What Exile Cheats collects when you use the site, why, which services handle it, how long it is kept and how to delete your account.">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,90 +30,116 @@
           <li><a href="products.html">Buy now</a></li>
           <li><a href="status.html">Status</a></li>
           <li><a href="faq.html">FAQ</a></li>
-          <li class="nav-only-mobile"><a href="dashboard.html">Redeem key</a></li>
+          <li class="nav-only-mobile"><a href="dashboard.html">Dashboard</a></li>
         </ul>
       </nav>
 
       <div class="nav-cta">
         <a href="dashboard.html" class="btn btn-ghost btn-sm">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-          Redeem key
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Dashboard
         </a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ===== CONTENT ===== -->
-  <section class="section" style="padding-top: 140px;">
-    <div class="container" style="max-width: 800px;">
-      <div class="reveal">
-        <div class="section-label">Legal</div>
-        <h1 class="section-title">Privacy Policy</h1>
-        <p class="section-subtitle" style="margin-bottom: 48px;">Last updated: December 2026</p>
-      </div>
+  <main class="section legal-page">
+    <div class="container">
+      <div class="section-label">Legal</div>
+      <h1 class="section-title">Privacy Policy</h1>
+      <p class="section-subtitle">Last updated: 7 December 2026</p>
 
-      <div class="glass-card legal-content" style="padding: 40px;">
-        <h2>1. Information We Collect</h2>
-        <p>We collect only the minimum information necessary to deliver our services:</p>
+      <div class="glass-card legal-content">
+        <div class="legal-summary">
+          <p>Exile Cheats is operated by an individual. This page says what the site at exilecheats.net collects about you, why, and what you can do about it. Questions go to <a href="mailto:support@exilecheats.net">support@exilecheats.net</a>.</p>
+        </div>
+
+        <h2>1. What we collect and why</h2>
+
+        <h3>Your account</h3>
         <ul>
-          <li><strong>Account Information:</strong> Email address and username provided during purchase.</li>
-          <li><strong>License Data:</strong> License key, hardware ID (HWID), and activation timestamps.</li>
-          <li><strong>Payment Information:</strong> Processed by third-party payment providers. We do not store credit card numbers or bank details.</li>
-          <li><strong>Technical Data:</strong> Operating system version, hardware configuration hash (for HWID binding).</li>
+          <li><strong>Email address and password</strong>, so you can sign in and so we can send you your keys. Sign-in is handled by Google Firebase Authentication. Your password goes to that service and is stored there in protected form; we never see it and cannot read it. Google also records technical details of each sign-in, such as the IP address, to protect accounts.</li>
+          <li><strong>Username</strong>, which you choose. It is shown next to your forum posts.</li>
+          <li><strong>Whether your email is confirmed</strong>, because buying, linking a key, downloading and HWID resets need a confirmed email.</li>
         </ul>
 
-        <h2>2. How We Use Your Information</h2>
+        <h3>The forum</h3>
         <ul>
-          <li>To deliver purchased products and license keys.</li>
-          <li>To verify license validity and manage HWID bindings.</li>
-          <li>To provide customer support and process HWID resets.</li>
-          <li>To send purchase confirmations and product updates.</li>
-          <li>To monitor and improve our services.</li>
+          <li><strong>Your posts</strong>: the threads and replies you write, with the time you wrote or edited them. They are public.</li>
+          <li><strong>Your public profile</strong>: username, join date and post count. Anyone can see it. Your email address is not shown on it.</li>
+          <li><strong>Moderation records</strong>: if staff ban an account from posting, a record of the ban is kept.</li>
         </ul>
 
-        <h2>3. Data Storage &amp; Security</h2>
-        <p>Your data is stored using Firebase/Firestore with authentication-protected access. We implement reasonable security measures including:</p>
+        <h3>Keys and orders</h3>
         <ul>
-          <li>Encrypted data transmission (HTTPS/TLS).</li>
-          <li>Firebase Authentication for admin access.</li>
-          <li>Firestore security rules restricting data access.</li>
+          <li><strong>Keys linked to your account</strong>: the key, which product and length it is for, whether you bought it here or linked it, and when it was linked. This is what lets your dashboard show your keys and downloads.</li>
+          <li><strong>Order records</strong>: order number, your email address, the product and key length, the price, any discount code used, the key that was delivered and the dates. We need these to deliver the key, show your order history and handle refunds.</li>
+          <li><strong>HWID resets</strong>: when you reset a key from your dashboard we pass the request to KeyAuth, the licensing service the loader uses, and note the date so the limit of one reset per key every 30 days can be applied. KeyAuth holds the hardware ID your key is bound to. We do not store your hardware ID on this site.</li>
         </ul>
 
-        <h2>4. Data Sharing</h2>
-        <p>We do not sell, trade, or share your personal information with third parties except:</p>
+        <h3>Email</h3>
         <ul>
-          <li>Payment processors (to complete transactions).</li>
-          <li>KeyAuth (for license key validation and HWID management).</li>
-          <li>As required by law or to protect our rights.</li>
+          <li>We send three kinds of email: the link to confirm your address, the link to reset your password, and the delivery of a key you ordered. They are sent through Resend, an email delivery service, which receives your email address and the content of the message. We keep a short record of when these emails were sent, to stop the forms being abused.</li>
+          <li>We do not send marketing email.</li>
         </ul>
 
-        <h2>5. Cookies &amp; Tracking</h2>
-        <p>We do not use cookies or third-party tracking on our website. Firebase may use local storage for authentication sessions in the admin panel.</p>
-
-        <h2>6. Data Retention</h2>
-        <p>We retain your data for as long as your account is active or as needed to provide services. You may request deletion of your data by contacting support.</p>
-
-        <h2>7. Your Rights</h2>
+        <h3>Visiting the site</h3>
         <ul>
-          <li>Request access to data we hold about you.</li>
-          <li>Request correction of inaccurate data.</li>
-          <li>Request deletion of your data.</li>
-          <li>Withdraw consent for data processing.</li>
+          <li><strong>Hosting</strong>: the site is hosted by Netlify. Like any web host, Netlify's servers log requests, including your IP address, the page asked for and your browser type.</li>
+          <li><strong>Files loaded from other services</strong>: your browser fetches the site's font from Google Fonts (fonts.googleapis.com and fonts.gstatic.com), the Firebase code from Google (www.gstatic.com), and, on the home page, an animation library from cdnjs (cdnjs.cloudflare.com). Those services see your IP address and browser details when it does.</li>
+          <li><strong>Browser storage</strong>: the site uses your browser's storage to keep you signed in and for its own features. It sets no advertising or analytics cookies, and it runs no analytics or tracking scripts.</li>
         </ul>
 
-        <h2>8. Changes to This Policy</h2>
-        <p>We may update this policy from time to time. Continued use of the Service after changes constitutes acceptance.</p>
+        <h3>Payments</h3>
+        <p>The site does not take payments online yet, so it collects no card or bank details. When a payment provider is added, this policy will be updated to name it and to say what it receives.</p>
 
-        <h2>9. Contact</h2>
-        <p>For privacy-related inquiries, reach out via our support channels or status page.</p>
+        <h2>2. Who handles your data</h2>
+        <p>We do not sell your data or share it for advertising. The operator of Exile Cheats can see the data listed above in order to run the site. It is handled by the services the site runs on, each for the purpose given above:</p>
+        <ul>
+          <li><strong>Google Firebase</strong>: sign-in (Authentication), the site's database (Firestore) and the storage that holds product downloads.</li>
+          <li><strong>Netlify</strong>: hosting and the site's server functions.</li>
+          <li><strong>Resend</strong>: sending email.</li>
+          <li><strong>KeyAuth</strong>: checking keys in the loader and holding hardware IDs.</li>
+        </ul>
+        <p>These companies may store and process data in countries other than yours. We may also disclose information when the law requires it.</p>
+
+        <h2>3. How long we keep it</h2>
+        <ul>
+          <li><strong>Account details</strong> (email, username, profile): until you delete your account.</li>
+          <li><strong>Forum posts</strong>: until they are removed. They stay up after an account is deleted, shown as written by a deleted member.</li>
+          <li><strong>Links between keys and your account</strong>: until you delete your account.</li>
+          <li><strong>Order records</strong>: kept as a record of the sale. When you delete your account, your personal details are removed from them.</li>
+          <li><strong>Email sending records</strong>: kept only as long as needed to limit how often the forms can be used.</li>
+          <li><strong>Server logs</strong>: kept by Netlify for a limited time under its own policy.</li>
+        </ul>
+
+        <h2>4. Your choices</h2>
+        <h3>Delete your account yourself</h3>
+        <p>You can delete your account from the <a href="account.html">Account page</a> at any time. You will be asked for your password. Deleting it:</p>
+        <ul>
+          <li><strong>removes</strong> your sign-in (email and password), your username and forum profile, the links between your keys and the account, and your personal details from your order records;</li>
+          <li><strong>leaves</strong> your forum posts, shown as written by a deleted member, and the order records without your personal details.</li>
+        </ul>
+        <p>A key that still has time left keeps working in the loader, but without an account you can no longer download the product or reset the key's HWID from a dashboard. Deleting an account cannot be undone.</p>
+
+        <h3>Ask us</h3>
+        <p>Email <a href="mailto:support@exilecheats.net">support@exilecheats.net</a> from the address on your account to get a copy of what we hold about you, to have something corrected, to have a forum post removed, or to have your account deleted for you.</p>
+
+        <h2>5. Age</h2>
+        <p>The site is for adults. It is not for anyone under 18, and we do not knowingly collect data from anyone under 18. If you believe a minor has made an account, email us and we will delete it.</p>
+
+        <h2>6. Changes to this policy</h2>
+        <p>When this policy changes, the new version is posted here with a new date at the top.</p>
+
+        <h2>7. Contact</h2>
+        <p>Email <a href="mailto:support@exilecheats.net">support@exilecheats.net</a>. For anything that is not private, the forum's <a href="forum-section.html?s=support">Support section</a> also works. Never post your key or other personal details there.</p>
       </div>
     </div>
-  </section>
+  </main>
 
-  <!-- ===== FOOTER ===== -->
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
@@ -124,7 +148,7 @@
             <img src="assets/logo-emblem.png" alt="" width="30" height="30">
             EXILE<span>CHEATS</span>
           </a>
-          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
         </div>
 
         <div class="footer-col">
@@ -143,8 +167,8 @@
             <li><a href="status.html">Status</a></li>
             <li><a href="faq.html">FAQ</a></li>
             <li><a href="forum.html">Forum</a></li>
-            <li><a href="dashboard.html">Redeem key</a></li>
-            <li><a href="dashboard.html">Download loader</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="account.html">Account</a></li>
           </ul>
         </div>
 
@@ -160,22 +184,10 @@
 
       <div class="footer-bottom">
         <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
-        <span>For educational purposes only.</span>
+        <span>Not affiliated with any game publisher.</span>
       </div>
     </div>
   </footer>
-
-  <!-- ===== SCRIPTS ===== -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script>
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.utils.toArray('.reveal').forEach(el => {
-      gsap.from(el, { y: 30, opacity: 0, duration: 0.8, ease: 'power2.out',
-        scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
-      });
-    });
-  </script>
   <script src="js/site.js"></script>
 </body>
 </html>

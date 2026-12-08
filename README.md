@@ -1,39 +1,106 @@
-# Exile Cheats — Website
+# Exile Cheats website
 
-![Preview](assets/preview.jpg)
+The site at https://exilecheats.net: product pages, a Buy now page, a live status page, a forum, customer accounts with a dashboard, and an admin panel.
 
-Premium cheat seller website for Exile Cheats. Dark theme, frosted glass UI, JetBrains Mono font, red (#EF4444) accent.
-
-**[Live Site](https://cries123.github.io/ExileCheats-Website/)**
+Static HTML, CSS and JavaScript with no framework. Accounts and data are in Firebase (Authentication, Firestore, Storage). The server side is a set of Netlify Functions. Netlify builds and publishes the site from the `master` branch.
 
 ## Pages
 
-- **Landing** (`index.html`) — Hero, product showcase, features, pricing, testimonials, FAQ, footer
-- **Dashboard** (`dashboard.html`) — Customer dashboard with KeyAuth license key validation
-- **Status** (`status.html`) — Per-product detection status, service status, uptime history, incidents
-- **Admin** (`admin.html`) — Full admin panel for products, orders, customers, deliverables, status management
+| Page | What it is |
+|---|---|
+| `index.html` | Home: hero with the illustrated menu preview, products, how it works |
+| `products.html` | Buy now: plan picker, discount code, hand-off to checkout |
+| `exile-rr.html` | Exile RR: features, key prices, requirements and setup guide |
+| `exile-fn.html`, `exile-apex.html` | Products that are not released yet: what is planned |
+| `status.html` | Live status of each product and the update log |
+| `faq.html` | Questions and answers |
+| `forum.html`, `forum-section.html`, `forum-thread.html`, `forum-user.html`, `forum-search.html` | The forum |
+| `account.html` | Sign in, sign up, confirm email, reset password, delete account |
+| `dashboard.html` | A customer's keys, downloads, setup guide, HWID reset and order history |
+| `admin.html` | Admin panel: catalog, key stock, orders, discount codes, status, update log |
+| `tos.html`, `privacy.html`, `refund.html` | Policies |
+| `404.html` | Shown for any unknown address |
 
-## Tech
+## Where things live
 
-Static HTML/CSS/JS — no framework, no build step. Deploy to any static hosting.
+```
+css/                 styles.css is shared by every page; the other files belong to one area each
+js/                  browser scripts (ES modules unless noted)
+  catalog.js         products, plans, prices, requirements and setup steps: the one source for all pages
+  product-page.js    draws prices, plans and the setup guide from the catalog on the public pages
+  store.js           the Buy now page
+  status.js          reads the live status record
+  firebase.js        the Firebase app used by the public pages and the admin panel
+  forum-data.js      the account and forum layer; picks the real backend or the preview one
+  api.js             calls to the site's own server (/api/*); api-preview.js answers in preview mode
+  site.js, main.js, menu-demo.js   plain scripts: menu and FAQ accordion, home page animation, menu preview
+assets/              images
+netlify/functions/   the server: one file per /api/<name> endpoint, shared helpers in lib/
+tools/build.mjs      the build
+tools/serve-dist.mjs serves a finished build locally
+firestore.rules      who may read and write what in Firestore
+storage.rules        who may read and write what in Firebase Storage
+netlify.toml         build command, publish folder and response headers
+```
 
-- GSAP ScrollTrigger animations
-- Canvas particle network (hero)
-- KeyAuth API integration (dashboard)
-- localStorage-backed admin panel
+## Prices, plans and setup steps
 
-## Admin Panel
+They are written once, in the `catalog` collection in Firestore, and edited from the admin panel. `js/catalog.js` holds the defaults that show until the saved catalog loads, and if it cannot be reached. No page has a price or a setup step written into its HTML: mark an element with `data-from-price`, `data-stage`, `data-plans`, `data-requirements` or `data-setup` and `js/product-page.js` fills it in (the comment at the top of that file explains each one).
 
-Sign in with the admin account from Firebase Authentication (there is no default login).
+## Firebase
 
-Sections: Overview, Products (CRUD), Orders (deliver/filter), Customers, Deliverables (download config + email templates), Status Management (detection + incidents), Settings.
+- **Authentication**: email and password. The forum account is the site account. Buying, linking a key, downloading and HWID resets need a confirmed email.
+- **Firestore**: catalog, status, update log, forum, key stock, orders, discount codes. The rules are in `firestore.rules`.
+- **Storage**: one zip per product under `downloads/`. Nobody can read it from a browser; the dashboard gets a short-lived link from `/api/download`. The rules are in `storage.rules`.
 
-## Branding
+`firebase.json` points the Firebase CLI at the two rules files. Publishing the rules is a separate step from publishing the site and is done with the Firebase CLI by the owner.
 
-| Token | Value |
-|-------|-------|
-| Accent | `#EF4444` |
-| Background | `#06060b` |
-| Font | JetBrains Mono |
-| Logo | Red shield SVG |
-| Style | Dark, frosted glass panels |
+## Server (Netlify Functions)
+
+Each file in `netlify/functions/` answers `POST /api/<name>` with JSON: `{ ok: true, ... }` or `{ ok: false, code, message }`. The caller is identified by a Firebase ID token. `js/api.js` is the only place the browser calls them from.
+
+They need these environment variables, set in Netlify and never in the repository:
+
+| Variable | Used for |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | the Firebase Admin SDK (service-account JSON, raw or base64) |
+| `RESEND_API_KEY` | sending email through Resend |
+| `MAIL_FROM` | the From line of those emails |
+| `KEYAUTH_SELLER_KEY` | checking keys and resetting HWIDs in KeyAuth |
+| `SITE_URL` | the address used in email links |
+
+An endpoint whose variable is missing answers `not-configured`. No payment provider is connected yet, so `/api/checkout` always answers `not-configured` and the Buy now page says checkout is not open.
+
+## Build
+
+```
+npm run build
+```
+
+writes `dist/`, the only folder Netlify publishes. The build copies the pages, `css/`, `js/` and `assets/`, adds the canonical and link-preview tags to each page from its `<title>` and meta description, points every page at cache-safe copies of the files, writes `sitemap.xml`, and stops with an error if a page or script refers to a file that does not exist.
+
+To look at a finished build the way Netlify serves it (without the functions):
+
+```
+node tools/serve-dist.mjs
+```
+
+`npm test` runs the tests for the functions.
+
+## Local preview
+
+No build is needed to work on the pages. Serve the repository folder and open it on `localhost`:
+
+```
+npx serve .
+```
+
+Add `?preview=1` to an address once, for example `http://localhost:3000/forum.html?preview=1`. From then on, in that tab, accounts, the forum, the dashboard and checkout use sample data kept in the browser, and nothing is sent to Firebase or to the server. `?preview=0` switches it off. Preview mode only works on `localhost`.
+
+In preview mode any email and password sign in; an email starting with `new@` is an account that has not confirmed its address, and one starting with `staff@` is staff. The comments at the top of `js/forum-data-local.js` and `js/api-preview.js` list the sample keys and the discount code to try.
+
+The status badge, the update log and the catalog are read from the live Firestore even in preview mode; they are public and read-only.
+
+## Design
+
+Dark theme, JetBrains Mono, red accent (`#EF4444`) on a near-black background (`#06060b`), frosted-glass cards. Buttons and headings are written in sentence case in the HTML (the stylesheet upper-cases buttons and the small section labels). New pages reuse the classes in `css/styles.css`.

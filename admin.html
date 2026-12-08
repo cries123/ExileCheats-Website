@@ -8,149 +8,170 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin-extra.css">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
 
-  <!-- ===== ADMIN LOGIN ===== -->
-  <div id="adminLogin" style="display:flex;align-items:center;justify-content:center;min-height:100vh;">
-    <div class="auth-panel glass-card" style="margin:0;">
-      <svg viewBox="0 0 80 80" fill="none" style="width:48px;height:48px;margin:0 auto 20px;display:block;filter:drop-shadow(0 0 20px rgba(239,68,68,0.3));">
+  <p class="admin-boot" id="adminBoot">Loading…</p>
+
+  <!-- ===== Sign in ===== -->
+  <div id="adminLogin" class="admin-login" hidden>
+    <form class="auth-panel glass-card admin-login-panel" id="loginForm" novalidate>
+      <svg class="admin-login-mark" viewBox="0 0 80 80" fill="none" aria-hidden="true">
         <path d="M40 4L8 18v18c0 17.4 11.52 33.64 27 37.72C51.48 69.64 72 53.4 72 36V18L40 4z" fill="#EF4444" fill-opacity="0.08" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
         <path d="M40 16L20 24v10c0 11.6 7.68 22.44 18 25.16C48.32 56.44 60 45.6 60 34V24L40 16z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
       </svg>
-      <h2>Admin Panel</h2>
+      <h2>Admin panel</h2>
       <p>Sign in with your admin account.</p>
-      <div class="auth-error" id="loginError"></div>
+      <div class="auth-error" id="loginError" role="alert"></div>
       <div class="input-group">
-        <label>Email</label>
-        <input type="email" id="adminUser" placeholder="Admin email" autocomplete="email">
+        <label for="adminUser">Email</label>
+        <input type="email" id="adminUser" placeholder="Admin email" autocomplete="username">
       </div>
       <div class="input-group">
-        <label>Password</label>
-        <input type="password" id="adminPass" placeholder="Password">
+        <label for="adminPass">Password</label>
+        <input type="password" id="adminPass" placeholder="Password" autocomplete="current-password">
       </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="adminLogin()">Sign In</button>
-    </div>
+      <button type="submit" class="btn btn-primary admin-wide" id="loginBtn">Sign in</button>
+    </form>
   </div>
 
-  <!-- ===== ADMIN PANEL ===== -->
-  <div id="adminPanel" class="admin-layout" style="display:none;">
+  <!-- ===== Panel ===== -->
+  <div id="adminPanel" class="admin-layout" hidden>
 
-    <!-- Sidebar -->
-    <aside class="admin-sidebar">
+    <aside class="admin-sidebar" id="adminSidebar">
       <div class="sidebar-logo">
-        <a href="index.html" class="logo" style="font-size:0.95rem;">
+        <a href="index.html" class="logo">
           <img src="assets/logo-emblem.png" alt="" width="26" height="26">
-          <span>EXILE<span style="color:var(--red);">RR</span></span>
+          <span>EXILE<em>CHEATS</em></span>
           <span class="admin-tag">Admin</span>
         </a>
       </div>
 
-      <nav class="sidebar-nav">
-        <div class="sidebar-nav-label">Main</div>
-        <button class="sidebar-nav-item active" data-page="overview">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <nav class="sidebar-nav" aria-label="Admin sections">
+        <div class="sidebar-nav-label">Shop</div>
+        <button type="button" class="sidebar-nav-item active" data-page="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
           <span>Overview</span>
         </button>
-        <button class="sidebar-nav-item" data-page="products">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <button type="button" class="sidebar-nav-item" data-page="products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           <span>Products</span>
         </button>
-        <button class="sidebar-nav-item" data-page="orders">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <button type="button" class="sidebar-nav-item" data-page="stock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2"/><path d="M16 7l3 3"/><path d="M19 4l2 2"/></svg>
+          <span>Key stock</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-page="orders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           <span>Orders</span>
-          <span class="nav-badge" id="pendingBadge" style="display:none;">0</span>
+          <span class="nav-badge" id="pendingBadge" hidden>0</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-page="codes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span>Discount codes</span>
         </button>
 
-        <div class="sidebar-nav-label">Manage</div>
-        <button class="sidebar-nav-item" data-page="customers">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>Customers</span>
-        </button>
-        <button class="sidebar-nav-item" data-page="deliverables">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>Deliverables</span>
-        </button>
-        <button class="sidebar-nav-item" data-page="status">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <div class="sidebar-nav-label">Site</div>
+        <button type="button" class="sidebar-nav-item" data-page="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           <span>Status</span>
         </button>
-
-        <button class="sidebar-nav-item" data-page="resellers">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>Resellers</span>
+        <button type="button" class="sidebar-nav-item" data-page="emails">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>
+          <span>Emails</span>
         </button>
 
-        <div class="sidebar-nav-label">System</div>
-        <button class="sidebar-nav-item" data-page="settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <div class="sidebar-nav-label">Account</div>
+        <button type="button" class="sidebar-nav-item" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>Settings</span>
         </button>
       </nav>
 
-      <div style="padding:16px 20px;border-top:1px solid var(--border-glass);">
-        <button class="sidebar-nav-item" onclick="adminLogout()" style="padding:8px 0;color:var(--text-tertiary);">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          <span>Sign Out</span>
+      <div class="sidebar-foot">
+        <button type="button" class="sidebar-nav-item" id="logoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign out</span>
         </button>
       </div>
     </aside>
 
-    <!-- Sidebar backdrop (mobile) -->
-    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-    <!-- Main Content -->
     <main class="admin-main">
 
-      <!-- Mobile header -->
-      <div class="admin-mobile-header" id="mobileHeader">
-        <button class="mobile-menu-btn" onclick="toggleSidebar()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <div class="admin-mobile-header">
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open the menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-        <span class="mobile-logo">EXILE<span style="color:var(--red);">CHEATS</span> Admin</span>
+        <span class="mobile-logo">EXILE<em>CHEATS</em> Admin</span>
       </div>
 
-      <!-- ===== OVERVIEW ===== -->
+      <!-- ===== Overview ===== -->
       <div class="admin-page active" id="page-overview">
         <div class="admin-topbar">
           <h1>Overview</h1>
           <div class="admin-topbar-actions">
-            <span style="font-size:0.72rem;color:var(--text-tertiary);" id="overviewDate"></span>
+            <span class="admin-date" id="overviewDate"></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="overviewRefreshBtn">Refresh</button>
           </div>
         </div>
 
         <div class="stats-row">
           <div class="stat-card glass-card">
-            <div class="stat-label">Total Revenue</div>
-            <div class="stat-value" id="statRevenue">$0</div>
-            <div class="stat-change up" id="statRevenueChange"></div>
+            <div class="stat-label">Orders, last 7 days</div>
+            <div class="stat-value" id="statOrders7">—</div>
+            <div class="stat-sub" id="statOrders7Sub"></div>
           </div>
           <div class="stat-card glass-card">
-            <div class="stat-label">Active Keys</div>
-            <div class="stat-value" id="statKeys">0</div>
+            <div class="stat-label">Orders, last 30 days</div>
+            <div class="stat-value" id="statOrders30">—</div>
+            <div class="stat-sub" id="statOrders30Sub"></div>
           </div>
           <div class="stat-card glass-card">
-            <div class="stat-label">Total Orders</div>
-            <div class="stat-value" id="statOrders">0</div>
+            <div class="stat-label">Keys available</div>
+            <div class="stat-value" id="statKeysAvail">—</div>
+            <div class="stat-sub" id="statKeysSub"></div>
           </div>
           <div class="stat-card glass-card">
-            <div class="stat-label">Pending Delivery</div>
-            <div class="stat-value" id="statPending">0</div>
+            <div class="stat-label">Exile RR status</div>
+            <div class="stat-value stat-value--badge" id="statStatus">—</div>
+            <div class="stat-sub" id="statStatusSub"></div>
+          </div>
+        </div>
+
+        <div class="admin-note admin-note--warn" id="lowStockNote" hidden></div>
+
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <h2>Keys in stock</h2>
+            <button type="button" class="btn btn-ghost btn-sm" data-goto="stock">Manage stock</button>
+          </div>
+          <div class="glass-card admin-card--flush">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Product</th><th>Plan</th><th>Available</th><th>Assigned</th></tr>
+                </thead>
+                <tbody id="stockSummaryBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
         <div class="admin-section">
           <div class="admin-section-header">
-            <h2>Recent Orders</h2>
-            <button class="btn btn-ghost btn-sm" onclick="switchPage('orders')">View All</button>
+            <h2>Recent orders</h2>
+            <button type="button" class="btn btn-ghost btn-sm" data-goto="orders">View all</button>
           </div>
-          <div class="glass-card" style="padding:0;overflow:hidden;">
+          <div class="glass-card admin-card--flush">
             <div class="admin-table-wrap">
-              <table class="admin-table" id="recentOrdersTable">
+              <table class="admin-table">
                 <thead>
-                  <tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+                  <tr><th>Order</th><th>Date</th><th>Email</th><th>Product</th><th>Price</th><th>Status</th></tr>
                 </thead>
                 <tbody id="recentOrdersBody"></tbody>
               </table>
@@ -159,206 +180,337 @@
         </div>
       </div>
 
-      <!-- ===== PRODUCTS ===== -->
+      <!-- ===== Products ===== -->
       <div class="admin-page" id="page-products">
         <div class="admin-topbar">
           <h1>Products</h1>
           <div class="admin-topbar-actions">
-            <button class="btn btn-primary btn-sm" onclick="openProductModal()">+ Add Product</button>
+            <span class="dirty-flag" id="productDirty" hidden>Unsaved changes</span>
+            <button type="button" class="btn btn-primary btn-sm" data-action="save-product">Save product</button>
           </div>
         </div>
 
-        <div class="glass-card" style="padding:0;overflow:hidden;">
+        <div class="admin-tabs" id="productTabs" role="tablist" aria-label="Product"></div>
+
+        <div class="admin-note admin-note--error" id="catalogError" hidden></div>
+        <div class="admin-note" id="productNotice" hidden></div>
+        <div class="admin-note admin-note--error" id="productError" role="alert" hidden></div>
+
+        <div class="glass-card admin-card">
+          <h2>Details</h2>
+          <p class="admin-help">What is saved here is what every page of the site shows for this product.</p>
+          <div class="admin-fields">
+            <div class="input-group">
+              <label for="prodName">Product name</label>
+              <input type="text" id="prodName" maxlength="60">
+            </div>
+            <div class="input-group">
+              <label for="prodGame">Game</label>
+              <input type="text" id="prodGame" maxlength="60">
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label" id="prodReleasedLabel">Released</div>
+              <div class="toggle-desc">On: the product can be bought and downloaded. Off: it is shown as not released yet.</div>
+            </div>
+            <button type="button" class="toggle-switch" id="prodReleased" role="switch" aria-checked="false" aria-labelledby="prodReleasedLabel" data-toggle></button>
+          </div>
+          <div class="input-group" id="prodStageGroup">
+            <label for="prodStage">Stage shown while it is not released</label>
+            <input type="text" id="prodStage" maxlength="40" placeholder="In development">
+          </div>
+        </div>
+
+        <div class="glass-card admin-card">
+          <div class="admin-card-head">
+            <h2>Plans</h2>
+            <div class="admin-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="importPricesBtn" hidden>Import current prices</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="addPlanBtn">Add plan</button>
+            </div>
+          </div>
+          <p class="admin-help">One row per key length. Keys in stock are filed under a plan by its length, so a 7 day key belongs to the 7 day plan.</p>
           <div class="admin-table-wrap">
             <table class="admin-table">
               <thead>
-                <tr><th>Name</th><th>Price</th><th>Duration</th><th>Deliverable</th><th>Featured</th><th>Actions</th></tr>
+                <tr><th>Length in days</th><th>Price in USD</th><th>Featured</th><th></th></tr>
               </thead>
-              <tbody id="productsBody"></tbody>
+              <tbody id="plansBody"></tbody>
             </table>
+          </div>
+        </div>
+
+        <div class="glass-card admin-card">
+          <h2>Requirements</h2>
+          <div class="input-group">
+            <label for="prodRequirements">One per line</label>
+            <textarea id="prodRequirements" rows="5"></textarea>
+          </div>
+        </div>
+
+        <div class="glass-card admin-card">
+          <div class="admin-card-head">
+            <h2>Setup steps</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="addStepBtn">Add step</button>
+          </div>
+          <p class="admin-help">Shown in this order on the product page and in the customer's dashboard. These steps belong to this product only, and the pages show whatever is saved here. A step needs a title; the command is optional and is shown in a box the customer can copy.</p>
+          <ol class="step-list" id="stepsList"></ol>
+        </div>
+
+        <div class="glass-card admin-card" id="downloadCard">
+          <h2>Download</h2>
+          <p class="admin-help">One .zip per product, 300 MB at most. It is kept private; customers get it from their dashboard when their account has a key for this product. Uploading saves the file to the product straight away, separately from the Save product button.</p>
+          <div id="downloadCurrent"></div>
+          <div class="admin-fields">
+            <div class="input-group">
+              <label for="dlFile">New file</label>
+              <input type="file" id="dlFile" class="file-input" accept=".zip,application/zip,application/x-zip-compressed">
+            </div>
+            <div class="input-group">
+              <label for="dlVersion">Version</label>
+              <input type="text" id="dlVersion" maxlength="30" placeholder="1.0.0">
+            </div>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="dlSaveBtn">Upload file</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="dlCancelBtn" hidden>Cancel upload</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="dlRemoveBtn" hidden>Remove file</button>
+          </div>
+          <div class="upload-progress" id="dlProgressWrap" hidden>
+            <progress id="dlProgress" max="100" value="0"></progress>
+            <span id="dlProgressText"></span>
+          </div>
+          <p class="admin-msg" id="dlMsg" role="status"></p>
+        </div>
+
+        <div class="admin-actions admin-actions--end">
+          <button type="button" class="btn btn-primary btn-sm" data-action="save-product">Save product</button>
+        </div>
+      </div>
+
+      <!-- ===== Key stock ===== -->
+      <div class="admin-page" id="page-stock">
+        <div class="admin-topbar">
+          <h1>Key stock</h1>
+        </div>
+
+        <div class="glass-card admin-card">
+          <h2>Add keys</h2>
+          <p class="admin-help">Create the keys in KeyAuth with the right length, then paste them here. When an order is fulfilled, one available key for that product and plan is taken from this list and sent to the customer.</p>
+          <div class="admin-fields">
+            <div class="input-group">
+              <label for="stockProduct">Product</label>
+              <select id="stockProduct"></select>
+            </div>
+            <div class="input-group">
+              <label for="stockPlan">Plan</label>
+              <select id="stockPlan"></select>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="stockKeys">Keys, one per line</label>
+            <textarea id="stockKeys" class="is-keys" spellcheck="false" autocomplete="off"></textarea>
+          </div>
+          <div class="admin-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="stockAddBtn">Add keys</button>
+          </div>
+          <p class="admin-msg" id="stockAddMsg" role="status"></p>
+        </div>
+
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <h2>Keys</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="stockExportBtn">Export available keys</button>
+          </div>
+          <div class="filter-bar">
+            <label for="stockFilterProduct">Product</label>
+            <select id="stockFilterProduct" class="admin-select"></select>
+            <label for="stockFilterPlan">Plan</label>
+            <select id="stockFilterPlan" class="admin-select"></select>
+            <label for="stockFilterStatus">Status</label>
+            <select id="stockFilterStatus" class="admin-select">
+              <option value="all">All</option>
+              <option value="available">Available</option>
+              <option value="assigned">Assigned</option>
+            </select>
+            <span class="filter-count" id="stockCount"></span>
+          </div>
+          <div class="glass-card admin-card--flush">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Key</th><th>Product</th><th>Plan</th><th>Status</th><th>Added</th><th>Order</th><th>Assigned</th><th></th></tr>
+                </thead>
+                <tbody id="stockBody"></tbody>
+              </table>
+            </div>
+            <div class="table-foot" id="stockFoot" hidden></div>
           </div>
         </div>
       </div>
 
-      <!-- ===== ORDERS ===== -->
+      <!-- ===== Orders ===== -->
       <div class="admin-page" id="page-orders">
         <div class="admin-topbar">
           <h1>Orders</h1>
           <div class="admin-topbar-actions">
-            <button class="btn btn-ghost btn-sm" onclick="openOrderModal()">+ Manual Order</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ordersRefreshBtn">Refresh</button>
+            <button type="button" class="btn btn-primary btn-sm" id="orderOpenBtn">Create order</button>
           </div>
         </div>
 
-        <div style="display:flex;gap:8px;margin-bottom:16px;">
-          <button class="btn btn-sm" style="background:var(--bg-glass);border:1px solid var(--border-glass);color:var(--text-primary);font-size:0.68rem;" onclick="filterOrders('all')" id="filterAll">All</button>
-          <button class="btn btn-sm" style="background:transparent;border:1px solid var(--border-glass);color:var(--text-secondary);font-size:0.68rem;" onclick="filterOrders('pending')" id="filterPending">Pending</button>
-          <button class="btn btn-sm" style="background:transparent;border:1px solid var(--border-glass);color:var(--text-secondary);font-size:0.68rem;" onclick="filterOrders('delivered')" id="filterDelivered">Delivered</button>
+        <div class="filter-bar">
+          <label for="orderFilterStatus">Status</label>
+          <select id="orderFilterStatus" class="admin-select">
+            <option value="all">All</option>
+            <option value="delivered">Delivered</option>
+            <option value="pending">Pending</option>
+          </select>
+          <label for="orderSearch">Search</label>
+          <input type="search" id="orderSearch" class="admin-input admin-input--grow" placeholder="Email, key or order id" autocomplete="off">
+          <span class="filter-count" id="orderCount"></span>
         </div>
 
-        <div class="glass-card" style="padding:0;overflow:hidden;">
+        <div class="glass-card admin-card--flush">
           <div class="admin-table-wrap">
             <table class="admin-table">
               <thead>
-                <tr><th>Order ID</th><th>Customer</th><th>Email</th><th>Product</th><th>Key</th><th>Delivery</th><th>Date</th><th>Actions</th></tr>
+                <tr><th>Order</th><th>Date</th><th>Email</th><th>Product</th><th>Price</th><th>Code</th><th>Key</th><th>Status</th><th></th></tr>
               </thead>
               <tbody id="ordersBody"></tbody>
             </table>
           </div>
+          <div class="table-foot" id="ordersFoot" hidden>
+            <span id="ordersFootText"></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="ordersMoreBtn">Load older orders</button>
+          </div>
         </div>
       </div>
 
-      <!-- ===== CUSTOMERS ===== -->
-      <div class="admin-page" id="page-customers">
+      <!-- ===== Discount codes ===== -->
+      <div class="admin-page" id="page-codes">
         <div class="admin-topbar">
-          <h1>Customers</h1>
-          <div class="admin-topbar-actions">
-            <button class="btn btn-primary btn-sm" onclick="openCustomerModal()">+ Add Customer</button>
-          </div>
+          <h1>Discount codes</h1>
         </div>
 
-        <div class="glass-card" style="padding:0;overflow:hidden;">
+        <div class="glass-card admin-card">
+          <h2 id="codeFormTitle">New code</h2>
+          <p class="admin-help">A reseller is just a discount code used at the normal checkout. Give each one their own code and put their name in the label, so the uses column tells you who sold what.</p>
+          <div class="admin-fields">
+            <div class="input-group">
+              <label for="codeCode">Code</label>
+              <input type="text" id="codeCode" maxlength="24" placeholder="SUMMER10" autocomplete="off" spellcheck="false">
+              <span class="field-hint">3 to 24 characters: letters, numbers, dash or underscore.</span>
+            </div>
+            <div class="input-group">
+              <label for="codePercent">Percent off</label>
+              <input type="number" id="codePercent" min="1" max="90" step="1" placeholder="10">
+              <span class="field-hint">1 to 90.</span>
+            </div>
+            <div class="input-group">
+              <label for="codeLabel">Label</label>
+              <input type="text" id="codeLabel" maxlength="80" placeholder="Who it belongs to">
+            </div>
+            <div class="input-group">
+              <label for="codeMaxUses">Maximum uses</label>
+              <input type="number" id="codeMaxUses" min="0" step="1" value="0">
+              <span class="field-hint">0 means unlimited.</span>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label" id="codeActiveLabel">Active</div>
+              <div class="toggle-desc">Off: the code is kept but can't be used.</div>
+            </div>
+            <button type="button" class="toggle-switch on" id="codeActive" role="switch" aria-checked="true" aria-labelledby="codeActiveLabel" data-toggle></button>
+          </div>
+          <div class="admin-actions admin-actions--top">
+            <button type="button" class="btn btn-primary btn-sm" id="codeSaveBtn">Create code</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="codeCancelBtn" hidden>Cancel</button>
+          </div>
+          <p class="admin-msg" id="codeMsg" role="status"></p>
+        </div>
+
+        <div class="glass-card admin-card--flush">
           <div class="admin-table-wrap">
             <table class="admin-table">
               <thead>
-                <tr><th>Username</th><th>Email</th><th>Orders</th><th>Active Key</th><th>Joined</th><th>Actions</th></tr>
+                <tr><th>Code</th><th>Percent off</th><th>Label</th><th>Uses</th><th>Active</th><th>Created</th><th></th></tr>
               </thead>
-              <tbody id="customersBody"></tbody>
+              <tbody id="codesBody"></tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- ===== DELIVERABLES ===== -->
-      <div class="admin-page" id="page-deliverables">
-        <div class="admin-topbar">
-          <h1>Deliverables</h1>
-        </div>
-
-        <div class="stats-row" style="grid-template-columns:1fr 1fr;">
-          <div class="glass-card" style="padding:28px;">
-            <h3 style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:16px;">Download Package</h3>
-            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:16px;line-height:1.6;">
-              Configure the files that are delivered to customers after purchase. This download link is shown in their dashboard.
-            </p>
-            <div class="input-group">
-              <label>Download URL</label>
-              <input type="text" id="deliverableUrl" placeholder="https://cdn.example.com/ExileRR-v1.0.zip">
-            </div>
-            <div class="input-group">
-              <label>Package Version</label>
-              <input type="text" id="deliverableVersion" placeholder="1.0" value="1.0">
-            </div>
-            <div class="input-group">
-              <label>Included Files</label>
-              <textarea id="deliverableFiles" placeholder="ExileRR.exe&#10;WebView2Loader.dll&#10;read.sys&#10;README.txt">ExileRR.exe
-WebView2Loader.dll
-read.sys
-README.txt</textarea>
-            </div>
-            <button class="btn btn-primary btn-sm" onclick="saveDeliverables()">Save Configuration</button>
-          </div>
-
-          <div class="glass-card" style="padding:28px;">
-            <h3 style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:16px;">Email Template</h3>
-            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:16px;line-height:1.6;">
-              This email is sent to customers after purchase with their license key and download link.
-            </p>
-            <div class="input-group">
-              <label>Subject Line</label>
-              <input type="text" id="emailSubject" value="Your Exile RR License Key">
-            </div>
-            <div class="input-group">
-              <label>Email Body (use {key}, {product}, {email}, {download_url})</label>
-              <textarea id="emailBody" style="min-height:140px;">Welcome to Exile Cheats!
-
-Your license key for {product}:
-{key}
-
-Download: {download_url}
-
-Setup guide:
-1. Disable HVCI/VBS
-2. Map driver: kdmapper.exe --indPages read.sys
-3. Launch ExileRR.exe as Administrator
-4. Enter your key on first run
-5. Start ROB RUN — press INSERT for menu
-
-Dashboard: https://exilecheats.net/dashboard.html
-
-— Exile Cheats Team</textarea>
-            </div>
-            <button class="btn btn-ghost btn-sm" onclick="previewEmail()">Preview Email</button>
-          </div>
-        </div>
-
-        <div class="admin-section" id="emailPreviewSection" style="display:none;">
-          <div class="admin-section-header">
-            <h2>Email Preview</h2>
-            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('emailPreviewSection').style.display='none'">Close</button>
-          </div>
-          <div class="glass-card email-preview" id="emailPreviewContent"></div>
-        </div>
-      </div>
-
-      <!-- ===== STATUS ===== -->
+      <!-- ===== Status ===== -->
       <div class="admin-page" id="page-status">
         <div class="admin-topbar">
-          <h1>Status Management</h1>
+          <h1>Status</h1>
         </div>
 
-        <div class="stats-row" style="grid-template-columns:1fr 1fr;">
-          <div class="glass-card" style="padding:28px;">
-            <h3 style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:16px;">Detection Status</h3>
+        <div class="admin-note" id="statusNotice" hidden></div>
+
+        <div class="admin-grid-2">
+          <div class="glass-card admin-card">
+            <h2>Exile RR detection status</h2>
+            <p class="admin-help">Shown on the home page, the product page and the status page as soon as you save.</p>
             <div class="input-group">
-              <label>Current Status</label>
+              <label for="cheatStatusSelect">Current status</label>
               <select id="cheatStatusSelect">
+                <option value="">Choose a status</option>
                 <option value="undetected">Undetected</option>
                 <option value="updating">Updating</option>
                 <option value="detected">Detected</option>
               </select>
             </div>
             <div class="input-group">
-              <label>Game Version Supported</label>
-              <input type="text" id="gameVersion" value="v2.4.1">
+              <label for="gameVersion">Game version supported</label>
+              <input type="text" id="gameVersion" maxlength="40">
             </div>
             <div class="input-group">
-              <label>Days Undetected</label>
-              <input type="number" id="daysUd" value="47">
+              <label for="daysUd">Days undetected</label>
+              <input type="number" id="daysUd" min="0" step="1">
+              <span class="field-hint">Counts up on its own from the day you save. Only used while the status is Undetected.</span>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="saveStatus()">Update Status</button>
+            <button type="button" class="btn btn-primary btn-sm" id="saveStatusBtn">Save status</button>
+            <p class="admin-msg" id="statusMsg" role="status"></p>
           </div>
 
-          <div class="glass-card" style="padding:28px;">
-            <h3 style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:16px;">Add Incident</h3>
+          <div class="glass-card admin-card">
+            <h2>Post an update</h2>
+            <p class="admin-help">Appears in the update log on the status page, newest first.</p>
             <div class="input-group">
-              <label>Title</label>
-              <input type="text" id="incidentTitle" placeholder="e.g. Game patch offset update">
+              <label for="incidentTitle">Title</label>
+              <input type="text" id="incidentTitle" maxlength="120" placeholder="Game patch: offsets updated">
             </div>
             <div class="input-group">
-              <label>Description</label>
-              <textarea id="incidentDesc" placeholder="What happened and how it was resolved..."></textarea>
+              <label for="incidentDesc">Description</label>
+              <textarea id="incidentDesc" maxlength="2000" placeholder="What happened and what customers should do."></textarea>
             </div>
             <div class="input-group">
-              <label>Severity</label>
+              <label for="incidentSeverity">Severity</label>
               <select id="incidentSeverity">
-                <option value="resolved">Resolved (green)</option>
-                <option value="partial">Partial Outage (yellow)</option>
-                <option value="major">Major Outage (red)</option>
+                <option value="resolved">Resolved</option>
+                <option value="partial">Partial outage</option>
+                <option value="major">Major outage</option>
               </select>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="addIncident()">Post Incident</button>
+            <button type="button" class="btn btn-primary btn-sm" id="addIncidentBtn">Post update</button>
+            <p class="admin-msg" id="incidentMsg" role="status"></p>
           </div>
         </div>
 
         <div class="admin-section">
           <div class="admin-section-header">
-            <h2>Incident History</h2>
+            <h2>Update log</h2>
           </div>
-          <div class="glass-card" style="padding:0;overflow:hidden;">
+          <div class="glass-card admin-card--flush">
             <div class="admin-table-wrap">
               <table class="admin-table">
                 <thead>
-                  <tr><th>Date</th><th>Title</th><th>Severity</th><th>Actions</th></tr>
+                  <tr><th>Date</th><th>Update</th><th>Severity</th><th></th></tr>
                 </thead>
                 <tbody id="incidentsBody"></tbody>
               </table>
@@ -367,249 +519,116 @@ Dashboard: https://exilecheats.net/dashboard.html
         </div>
       </div>
 
-      <!-- ===== RESELLERS ===== -->
-      <div class="admin-page" id="page-resellers">
+      <!-- ===== Emails ===== -->
+      <div class="admin-page" id="page-emails">
         <div class="admin-topbar">
-          <h1>Resellers</h1>
-          <button class="btn btn-primary btn-sm" onclick="showAddResellerModal()">+ Add Reseller</button>
+          <h1>Emails</h1>
         </div>
 
-        <div class="stats-row" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px;">
-          <div class="stat-card glass-card">
-            <div class="stat-value" id="totalResellers">0</div>
-            <div class="stat-label">Total Resellers</div>
+        <div class="glass-card admin-card admin-card--narrow">
+          <h2>Send me a test</h2>
+          <p class="admin-help">Emails are sent through Resend from the server, so their wording lives in the server code, not here. Each button sends that email, filled with sample data, to <strong id="emailsTo">your admin address</strong>.</p>
+          <div class="admin-actions" id="emailTests">
+            <button type="button" class="btn btn-ghost btn-sm" data-template="verify">Confirmation</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-template="reset">Password reset</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-template="delivery">Key delivery</button>
           </div>
-          <div class="stat-card glass-card">
-            <div class="stat-value" id="totalResellerBalance">$0</div>
-            <div class="stat-label">Total Balance</div>
-          </div>
-          <div class="stat-card glass-card">
-            <div class="stat-value" id="totalResellerKeys">0</div>
-            <div class="stat-label">Keys Generated</div>
-          </div>
-        </div>
-
-        <div class="glass-card" style="padding:0;overflow:hidden;">
-          <table class="admin-table">
-            <thead><tr>
-              <th>Key</th>
-              <th>Tier</th>
-              <th>Balance</th>
-              <th>Keys Sold</th>
-              <th>Actions</th>
-            </tr></thead>
-            <tbody id="resellersTableBody">
-              <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-tertiary);">No resellers yet</td></tr>
-            </tbody>
-          </table>
+          <p class="admin-msg" id="emailMsg" role="status"></p>
         </div>
       </div>
 
-      <!-- Add Reseller Modal -->
-      <div class="modal-overlay" id="resellerModal">
-        <div class="modal glass-card" style="max-width:440px;">
-          <h3 style="font-size:0.88rem;font-weight:600;margin-bottom:20px;">Add / Edit Reseller</h3>
-          <input type="hidden" id="resellerEditId">
-          <div class="input-group">
-            <label>License Key</label>
-            <input type="text" id="resellerKey" placeholder="License key of the reseller">
-          </div>
-          <div class="input-group">
-            <label>Tier</label>
-            <select id="resellerTierSelect" style="width:100%;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-mono);font-size:0.82rem;">
-              <option value="bronze">Bronze (10% discount)</option>
-              <option value="silver">Silver (20% discount)</option>
-              <option value="gold">Gold (30% discount)</option>
-            </select>
-          </div>
-          <div class="input-group">
-            <label>Starting Balance ($)</label>
-            <input type="number" id="resellerBalanceInput" value="0" min="0" step="0.01">
-          </div>
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
-            <button class="btn btn-ghost btn-sm" onclick="closeModal('resellerModal')">Cancel</button>
-            <button class="btn btn-primary btn-sm" onclick="saveReseller()">Save Reseller</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Add Funds Modal -->
-      <div class="modal-overlay" id="fundsModal">
-        <div class="modal glass-card" style="max-width:380px;">
-          <h3 style="font-size:0.88rem;font-weight:600;margin-bottom:20px;">Add Funds</h3>
-          <input type="hidden" id="fundsResellerId">
-          <div class="input-group">
-            <label>Amount ($)</label>
-            <input type="number" id="fundsAmount" value="10" min="0.01" step="0.01">
-          </div>
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
-            <button class="btn btn-ghost btn-sm" onclick="closeModal('fundsModal')">Cancel</button>
-            <button class="btn btn-primary btn-sm" onclick="addFunds()">Add Funds</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ===== SETTINGS ===== -->
+      <!-- ===== Settings ===== -->
       <div class="admin-page" id="page-settings">
         <div class="admin-topbar">
           <h1>Settings</h1>
         </div>
 
-        <div class="glass-card" style="padding:28px;max-width:600px;">
-          <h3 style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:20px;">General</h3>
-
+        <form class="glass-card admin-card admin-card--narrow" id="passwordForm" novalidate>
+          <h2>Admin password</h2>
           <div class="input-group">
-            <label>Admin Email</label>
-            <input type="email" id="settingsUser" disabled style="opacity:0.6;">
-          </div>
-          <div class="input-group">
-            <label>New Password</label>
-            <input type="password" id="settingsPass" placeholder="Enter new password (min 6 chars)">
-          </div>
-
-          <div style="border-top:1px solid var(--border-glass);margin:20px 0;"></div>
-
-          <h3 style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:20px;">Notifications</h3>
-
-          <div class="toggle-row">
-            <div>
-              <div class="toggle-label">Email on new order</div>
-              <div class="toggle-desc">Send notification when a new order is placed</div>
-            </div>
-            <button class="toggle-switch on" id="toggleEmailOrder" onclick="this.classList.toggle('on')"></button>
-          </div>
-
-          <div class="toggle-row">
-            <div>
-              <div class="toggle-label">Auto-deliver on purchase</div>
-              <div class="toggle-desc">Automatically send deliverables when payment confirms</div>
-            </div>
-            <button class="toggle-switch on" id="toggleAutoDeliver" onclick="this.classList.toggle('on')"></button>
-          </div>
-
-          <div class="toggle-row">
-            <div>
-              <div class="toggle-label">HWID reset notifications</div>
-              <div class="toggle-desc">Get notified when a customer requests HWID reset</div>
-            </div>
-            <button class="toggle-switch on" id="toggleHwidNotify" onclick="this.classList.toggle('on')"></button>
-          </div>
-
-          <div style="border-top:1px solid var(--border-glass);margin:20px 0;"></div>
-
-          <h3 style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-tertiary);margin-bottom:20px;">KeyAuth</h3>
-
-          <div class="input-group">
-            <label>App Name</label>
-            <input type="text" id="settingsAppName" value="ExileCheats's Application" disabled style="opacity:0.5;">
+            <label for="settingsUser">Admin email</label>
+            <input type="email" id="settingsUser" autocomplete="username" disabled>
           </div>
           <div class="input-group">
-            <label>Owner ID</label>
-            <input type="text" id="settingsOwnerId" value="M15nrKAArk" disabled style="opacity:0.5;">
+            <label for="settingsCurrentPass">Current password</label>
+            <input type="password" id="settingsCurrentPass" autocomplete="current-password">
           </div>
           <div class="input-group">
-            <label>Seller Key (for key generation)</label>
-            <input type="text" id="settingsSellerKey" placeholder="Enter your KeyAuth seller key">
+            <label for="settingsPass">New password</label>
+            <input type="password" id="settingsPass" autocomplete="new-password" minlength="8">
+            <span class="field-hint">At least 8 characters.</span>
           </div>
+          <button type="submit" class="btn btn-primary btn-sm" id="settingsPassBtn">Change password</button>
+          <p class="admin-msg" id="settingsMsg" role="status"></p>
+        </form>
 
-          <button class="btn btn-primary btn-sm" style="margin-top:16px;" onclick="saveSettings()">Save Settings</button>
+        <div class="glass-card admin-card admin-card--narrow">
+          <h2>KeyAuth</h2>
+          <p class="admin-help">The KeyAuth seller key is no longer kept in this panel. It lives in the server's environment (KEYAUTH_SELLER_KEY in Netlify), where the browser can't read it.</p>
         </div>
       </div>
 
     </main>
   </div>
 
-  <!-- ===== PRODUCT MODAL ===== -->
-  <div class="modal-overlay" id="productModal">
-    <div class="modal">
-      <h2 id="productModalTitle">Add Product</h2>
-      <input type="hidden" id="productEditId">
-      <div class="input-group">
-        <label>Product Name</label>
-        <input type="text" id="prodName" placeholder="e.g. 7 Day Pass">
-      </div>
-      <div class="input-group">
-        <label>Price (USD)</label>
-        <input type="number" id="prodPrice" placeholder="14.99" step="0.01">
-      </div>
-      <div class="input-group">
-        <label>Duration (days)</label>
-        <input type="number" id="prodDuration" placeholder="7">
-      </div>
-      <div class="input-group">
-        <label>Description</label>
-        <textarea id="prodDesc" placeholder="Full access for 7 days..."></textarea>
-      </div>
-      <div class="input-group">
-        <label>Features (one per line)</label>
-        <textarea id="prodFeatures" placeholder="Full ESP Suite&#10;Precision Aimbot&#10;Live Radar&#10;Loot ESP"></textarea>
-      </div>
-      <div class="toggle-row">
-        <div>
-          <div class="toggle-label">Featured product</div>
-          <div class="toggle-desc">Highlighted on the pricing page</div>
-        </div>
-        <button class="toggle-switch" id="prodFeatured" onclick="this.classList.toggle('on')"></button>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-ghost btn-sm" onclick="closeModal('productModal')">Cancel</button>
-        <button class="btn btn-primary btn-sm" onclick="saveProduct()">Save Product</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== ORDER MODAL ===== -->
+  <!-- ===== Create order ===== -->
   <div class="modal-overlay" id="orderModal">
-    <div class="modal">
-      <h2>Create Manual Order</h2>
-      <div class="input-group">
-        <label>Customer Email</label>
-        <input type="email" id="orderEmail" placeholder="customer@email.com">
-      </div>
-      <div class="input-group">
-        <label>Customer Username</label>
-        <input type="text" id="orderUsername" placeholder="Username">
-      </div>
-      <div class="input-group">
-        <label>Product</label>
-        <select id="orderProduct"></select>
-      </div>
-      <div class="input-group">
-        <label>License Key (leave blank to auto-generate)</label>
-        <input type="text" id="orderKey" placeholder="Auto-generated">
-      </div>
-      <div class="toggle-row">
-        <div>
-          <div class="toggle-label">Send delivery email</div>
-          <div class="toggle-desc">Email the key and download link to customer</div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+      <h2 id="orderModalTitle">Create order</h2>
+
+      <form id="orderForm" novalidate>
+        <p class="admin-help">Use this when a customer has paid you directly. The customer needs an account on the site with this email. One key is taken from stock, linked to their account and emailed to them.</p>
+        <div class="auth-error" id="orderError" role="alert"></div>
+        <div class="input-group">
+          <label for="orderEmail">Customer email</label>
+          <input type="email" id="orderEmail" autocomplete="off" placeholder="customer@example.com">
         </div>
-        <button class="toggle-switch on" id="orderSendEmail" onclick="this.classList.toggle('on')"></button>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-ghost btn-sm" onclick="closeModal('orderModal')">Cancel</button>
-        <button class="btn btn-primary btn-sm" onclick="createOrder()">Create Order</button>
+        <div class="input-group">
+          <label for="orderProduct">Product</label>
+          <select id="orderProduct"></select>
+        </div>
+        <div class="input-group">
+          <label for="orderPlan">Plan</label>
+          <select id="orderPlan"></select>
+        </div>
+        <div class="input-group">
+          <label for="orderCode">Discount code (optional)</label>
+          <input type="text" id="orderCode" maxlength="24" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="input-group">
+          <label for="orderPrice">Price actually paid in USD (optional)</label>
+          <input type="number" id="orderPrice" min="0" step="0.01">
+          <span class="field-hint">Leave empty to record the plan price, less the discount code.</span>
+        </div>
+        <div class="input-group">
+          <label for="orderNote">Note (optional)</label>
+          <input type="text" id="orderNote" maxlength="200" placeholder="Paid by bank transfer">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="orderModal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="orderSubmitBtn">Create order</button>
+        </div>
+      </form>
+
+      <div class="result-box" id="orderResult" hidden>
+        <div class="admin-note admin-note--ok" id="orderResultText"></div>
+        <div>
+          <div class="admin-help">Key, click to copy</div>
+          <button type="button" class="key-copy" id="orderResultKey"></button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="orderAnotherBtn">Create another</button>
+          <button type="button" class="btn btn-primary btn-sm" data-close-modal="orderModal">Done</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ===== CUSTOMER MODAL ===== -->
-  <div class="modal-overlay" id="customerModal">
-    <div class="modal">
-      <h2>Add Customer</h2>
-      <div class="input-group">
-        <label>Username</label>
-        <input type="text" id="custUsername" placeholder="Username">
-      </div>
-      <div class="input-group">
-        <label>Email</label>
-        <input type="email" id="custEmail" placeholder="customer@email.com">
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-ghost btn-sm" onclick="closeModal('customerModal')">Cancel</button>
-        <button class="btn btn-primary btn-sm" onclick="addCustomer()">Add Customer</button>
-      </div>
-    </div>
+  <div class="admin-loading" id="adminLoading" hidden>
+    <div class="spinner"></div>
+    <div>Loading…</div>
   </div>
+  <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
 
   <script type="module" src="js/admin.js"></script>
 </body>

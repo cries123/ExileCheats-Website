@@ -1,27 +1,37 @@
 /* ============================================================
-   Exile Cheats — forum backend: preview mode.
+   Exile Cheats — forum and account backend: preview mode.
    Only ever loaded on localhost with ?preview=1 (see forum-data.js).
    Everything is kept in this browser's localStorage, nothing is
    sent anywhere, and passwords are not stored at all. It follows
-   the same rules as the real forum so the pages behave the same.
-   In preview, an email starting with "staff@" signs in as staff.
+   the same rules as the real site so the pages behave the same.
+   In preview:
+     • an email starting with "staff@" signs in as staff;
+     • an email starting with "new@" is an account whose address
+       is not confirmed yet, until applyEmailAction('verifyEmail', …)
+       is called (any code works); every other account is confirmed;
+     • no email is sent, and any password is accepted.
    The first visit fills it with sample threads; to start again,
-   run localStorage.removeItem('exile:forumPreviewData:v2').
+   run localStorage.removeItem('exile:forumPreviewData:v3').
    ============================================================ */
-import { ForumError, PAGE_SIZE, POST_GAP_SECONDS, checkName, checkThread, checkBody } from './forum-shared.js';
+import {
+  ForumError, PAGE_SIZE, POST_GAP_SECONDS, EDIT_GAP_SECONDS, SEARCH_MAX,
+  checkName, checkThread, checkBody, keywordsOf, threadMatches
+} from './forum-shared.js';
 
-const STORE_KEY = 'exile:forumPreviewData:v2';
+const STORE_KEY = 'exile:forumPreviewData:v3';
 const SESSION_KEY = 'exile:forumPreviewUser';
+const MAIL_KEY = 'exile:forumPreviewMail';   // { verify, reset }: who the last pretend emails went to
 
 const newId = () => Math.random().toString(36).slice(2, 12);
 const uidFor = (email) => 'u_' + email.toLowerCase().replace(/[^a-z0-9]/g, '_');
 const staffEmail = (email) => email.toLowerCase().startsWith('staff@');
+const startsUnverified = (email) => email.toLowerCase().startsWith('new@');
 
 // ---- Sample content for a first look ----
 function seed() {
   const now = Date.now();
   const MIN = 60000, DAY = 86400000;
-  const data = { users: {}, threads: {}, posts: {}, bans: {} };
+  const data = { users: {}, threads: {}, posts: {}, bans: {}, verified: {} };
 
   const user = (email, name, daysAgo) => {
     const uid = uidFor(email);
@@ -38,7 +48,7 @@ function seed() {
     const at = now - minsAgo * MIN;
     const u = data.users[uid];
     data.threads[id] = {
-      id, section, title, body, authorId: uid, authorName: u.name, staff: u.staff,
+      id, section, title, body, keywords: keywordsOf(title), authorId: uid, authorName: u.name, staff: u.staff,
       createdAt: at, editedAt: null, lastPostAt: at, lastPostName: u.name, replyCount: 0,
       pinned: false, locked: false, solved: false, ...flags
     };
@@ -120,7 +130,7 @@ const load = () => {
 function save(data) { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
 
 const date = (ms) => (ms ? new Date(ms) : null);
-const threadOut = (t) => ({ ...t, createdAt: date(t.createdAt), editedAt: date(t.editedAt), lastPostAt: date(t.lastPostAt) });
+const threadOut = (t) => ({ ...t, createdAt: date(t.createdAt), editedAt: date(t.editedAt), solvedAt: date(t.solvedAt), lastPostAt: date(t.lastPostAt) });
 const postOut = (p) => ({ ...p, createdAt: date(p.createdAt), editedAt: date(p.editedAt) });
 const profileOut = (uid, u) => ({ uid, name: u.name, staff: !!u.staff, postCount: u.postCount || 0, createdAt: date(u.createdAt) });
 
@@ -133,8 +143,26 @@ function currentSession() {
   const uid = uidFor(email);
   const data = load();
   const user = data.users[uid];
-  return { uid, email, name: user ? user.name : null, isStaff: staffEmail(email), banned: !!data.bans[uid] };
+  const isStaff = staffEmail(email);
+  return {
+    uid,
+    email,
+    name: user ? user.name : null,
+    isStaff,
+    banned: !!data.bans[uid],
+    verified: isStaff || !startsUnverified(email) || !!(data.verified && data.verified[uid])
+  };
 }
+
+// Who the last pretend "confirm your email" and "reset your password" messages went to.
+const mailNotes = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(MAIL_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+};
+const noteMail = (kind, email) => sessionStorage.setItem(MAIL_KEY, JSON.stringify({ ...mailNotes(), [kind]: email }));
 
 const emit = () => listeners.forEach(cb => cb(currentSession()));
 
@@ -149,6 +177,9 @@ function requireSession() {
   if (!me) throw new ForumError('forum/signed-out', 'Sign in to do that.');
   if (!me.name) throw new ForumError('forum/no-name', 'Choose a username first.');
   if (me.banned) throw new ForumError('forum/banned', 'Your account is banned from posting.');
+  if (!me.verified) {
+    throw new ForumError('forum/unverified', `Confirm your email before posting. We sent a link to ${me.email}.`);
+  }
   return me;
 }
 
@@ -163,6 +194,15 @@ function checkPace(me, data) {
   const wait = Math.ceil(((data.users[me.uid].lastPostAt || 0) + POST_GAP_SECONDS * 1000 - Date.now()) / 1000);
   if (wait > 0) {
     throw new ForumError('forum/too-fast', `You’re posting too fast. Try again in ${wait} second${wait === 1 ? '' : 's'}.`);
+  }
+}
+
+// The same wait the real rules ask for between two edits (or two flips of "solved") of one post.
+function checkChangePace(me, lastChange) {
+  if (me.isStaff) return;
+  const wait = Math.ceil(((lastChange || 0) + EDIT_GAP_SECONDS * 1000 - Date.now()) / 1000);
+  if (wait > 0) {
+    throw new ForumError('forum/too-fast', `You just changed this. Try again in ${wait} second${wait === 1 ? '' : 's'}.`);
   }
 }
 
@@ -193,6 +233,7 @@ export async function signUp(email, password, name) {
   if (load().users[uid]) throw new ForumError('auth/email-already-in-use', 'There is already an account with that email. Sign in instead.');
   takeName(uid, name, staffEmail(clean));
   sessionStorage.setItem(SESSION_KEY, clean);
+  if (startsUnverified(clean)) noteMail('verify', clean);   // the "confirm your email" message
   emit();
 }
 
@@ -215,8 +256,60 @@ export async function chooseName(name) {
   emit();
 }
 
+export async function getIdToken() {
+  return currentSession() ? 'preview' : null;
+}
+
+export async function refreshSession() {
+  emit();
+}
+
+export async function sendVerification() {
+  const me = currentSession();
+  if (!me) throw new ForumError('forum/signed-out', 'Sign in to do that.');
+  if (me.verified) throw new ForumError('forum/already-verified', 'This email address is already confirmed.');
+  noteMail('verify', me.email);
+}
+
 export async function sendPasswordReset(email) {
-  checkEmail(email);
+  noteMail('reset', checkEmail(email));
+}
+
+// Any code works here. The address is the one the last pretend email went to, or the
+// signed-in account's.
+export async function applyEmailAction(mode, oobCode, newPassword) {
+  if (!oobCode) throw new ForumError('auth/invalid-action-code', 'This link is incomplete. Open it again from the email.');
+  const me = currentSession();
+  const notes = mailNotes();
+  if (mode === 'verifyEmail') {
+    const email = notes.verify || (me && me.email) || 'new@example.test';
+    const data = load();
+    data.verified = { ...(data.verified || {}), [uidFor(email)]: true };
+    save(data);
+    emit();
+    return { email };
+  }
+  if (mode === 'resetPassword') {
+    const email = notes.reset || (me && me.email) || 'member@example.test';
+    if (newPassword === undefined) return { email };
+    if (String(newPassword).length < 8) throw new ForumError('auth/weak-password', 'Use a password of at least 8 characters.');
+    return { email };
+  }
+  throw new ForumError('forum/bad-link', 'This link isn’t one this page can use.');
+}
+
+// Removes the member and their profile. Their posts stay, as on the real site.
+export async function deleteAccount(password) {
+  const me = currentSession();
+  if (!me) throw new ForumError('forum/signed-out', 'Sign in to do that.');
+  if (!password) throw new ForumError('auth/missing-password', 'Enter your password to delete your account.');
+  const data = load();
+  delete data.users[me.uid];
+  delete data.bans[me.uid];
+  if (data.verified) delete data.verified[me.uid];
+  save(data);
+  sessionStorage.removeItem(SESSION_KEY);
+  emit();
 }
 
 // ---- Reading ----
@@ -267,6 +360,13 @@ export async function threadsByUser(uid) {
     .sort((a, b) => b.createdAt - a.createdAt).slice(0, 10).map(threadOut);
 }
 
+export async function searchThreads(text) {
+  const words = keywordsOf(text);
+  if (!words.length) return [];
+  return Object.values(load().threads).filter(t => threadMatches(t, words))
+    .sort(byActivity).slice(0, SEARCH_MAX).map(threadOut);
+}
+
 // ---- Writing ----
 export async function createThread(slug, title, body) {
   const me = requireSession();
@@ -277,7 +377,8 @@ export async function createThread(slug, title, body) {
   const id = newId();
   const now = Date.now();
   data.threads[id] = {
-    id, section: slug, title: clean.title, body: clean.body, authorId: me.uid, authorName: me.name, staff: me.isStaff,
+    id, section: slug, title: clean.title, body: clean.body, keywords: keywordsOf(clean.title),
+    authorId: me.uid, authorName: me.name, staff: me.isStaff,
     createdAt: now, editedAt: null, lastPostAt: now, lastPostName: me.name, replyCount: 0,
     pinned: false, locked: false, solved: false
   };
@@ -319,7 +420,8 @@ export async function editThread(slug, threadId, title, body) {
   const thread = data.threads[threadId];
   if (!thread) throw new ForumError('not-found', 'That thread no longer exists.');
   mayChange(me, thread, thread);
-  Object.assign(thread, { title: clean.title, body: clean.body, editedAt: Date.now() });
+  checkChangePace(me, thread.editedAt);
+  Object.assign(thread, { title: clean.title, body: clean.body, keywords: keywordsOf(clean.title), editedAt: Date.now() });
   save(data);
 }
 
@@ -331,6 +433,7 @@ export async function editPost(slug, threadId, postId, body) {
   const thread = data.threads[threadId];
   if (!post || !thread) throw new ForumError('not-found', 'That reply no longer exists.');
   mayChange(me, post, thread);
+  checkChangePace(me, post.editedAt);
   Object.assign(post, { body: clean, editedAt: Date.now() });
   save(data);
 }
@@ -341,7 +444,9 @@ export async function setSolved(slug, threadId, solved) {
   const thread = data.threads[threadId];
   if (!thread) throw new ForumError('not-found', 'That thread no longer exists.');
   mayChange(me, thread, thread);
+  checkChangePace(me, thread.solvedAt);
   thread.solved = !!solved;
+  thread.solvedAt = Date.now();
   save(data);
 }
 

@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Product downloads are private. The admin uploads them from the admin panel; customers
+// never read the bucket directly, they get a short-lived link from the server
+// (/api/download) after it has checked that their account owns a key for the product.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'nG3q2yxpVUZ2JGOMlpQHyIDPA0A2';
+    }
+
+    match /downloads/{productId}/{fileName} {
+      allow read: if isAdmin();
+      // create + update, not "write": on a delete there is no request.resource to measure.
+      allow create, update: if isAdmin() && request.resource.size < 300 * 1024 * 1024;
+      allow delete: if isAdmin();
+    }
+
+    // Everything else is refused.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

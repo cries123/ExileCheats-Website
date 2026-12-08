@@ -1,0 +1,57 @@
+/* ============================================================
+   Exile Cheats — forum additions: search box, the "confirm your
+   email" panel and deleted members. Loaded after styles.css by
+   the forum pages; everything else the forum uses is in the
+   "Forum and accounts" section there.
+   ============================================================ */
+
+/* Search box: in the sidebar, on the forum index and on the search page */
+.forum-search { display: flex; gap: 10px; align-items: stretch; }
+.forum-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-glass-hover);
+  border-radius: var(--radius-md);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  transition: var(--transition);
+}
+.forum-search input::placeholder { color: var(--text-tertiary); }
+.forum-search input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12); }
+.forum-search .btn { flex-shrink: 0; }
+
+/* In a sidebar card the buttons are full width; this one sits next to its field. */
+.side-card .forum-search { gap: 8px; }
+.side-card .forum-search input { padding: 10px 12px; font-size: 0.76rem; }
+.side-card .forum-search .btn { width: auto; padding: 10px 14px; }
+.side-card h2 + .forum-search { margin-top: 10px; }
+
+/* The member's name in the sidebar card links to their profile */
+.side-user strong .user-link { font-weight: inherit; }
+
+/* Shown where the new-thread or reply form would be, until the email is confirmed */
+.verify-panel {
+  padding: 22px 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  background: rgba(234, 179, 8, 0.05);
+  display: grid;
+  gap: 10px;
+}
+.verify-panel strong { font-size: 0.9rem; color: var(--text-primary); }
+.verify-panel p { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; overflow-wrap: anywhere; }
+.verify-panel .form-actions { margin-top: 4px; }
+
+/* A post whose author deleted their account: the name stays, as plain text */
+.post-author--gone, .post-author--gone:hover { color: var(--text-secondary); }
+
+@media (max-width: 768px) {
+  .verify-panel { padding: 18px; }
+  .verify-panel .btn { width: 100%; }
+}
+
+/* The slot for the panel takes no room while it is empty */
+#verifySlot:empty { display: none; }

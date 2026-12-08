@@ -1,6 +1,6 @@
 /* ============================================================
-   Exile Cheats — Landing Page Animations
-   GSAP + ScrollTrigger + Canvas Particles
+   Exile Cheats — Home page only: hero particles, scroll reveals
+   (GSAP + ScrollTrigger) and the back-to-top button.
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -89,7 +89,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initSmoothScroll();
-  if (reduceMotion) return;
+  initBackToTop();
+  // Without motion, or if the animation library didn't load, everything simply stays visible.
+  if (reduceMotion || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
 
   // ---- GSAP animations ----
   gsap.registerPlugin(ScrollTrigger);
@@ -107,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .from('.demo-note', { opacity: 0, duration: 0.4 }, '-=0.2');
 
   // Scroll-triggered reveals
-  document.querySelectorAll('.reveal').forEach((el, i) => {
+  document.querySelectorAll('.reveal').forEach((el) => {
     gsap.from(el, {
       scrollTrigger: {
         trigger: el,
@@ -138,52 +140,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Pricing cards
-  gsap.utils.toArray('.price-card').forEach((card, i) => {
-    gsap.from(card, {
-      scrollTrigger: {
-        trigger: card,
-        start: 'top 85%'
-      },
-      opacity: 0,
-      y: 40,
-      scale: 0.95,
-      duration: 0.6,
-      delay: i * 0.12,
-      ease: 'power2.out'
-    });
-  });
-
-  // Testimonial cards
-  gsap.utils.toArray('.testimonial-card').forEach((card, i) => {
-    gsap.from(card, {
-      scrollTrigger: {
-        trigger: card,
-        start: 'top 85%'
-      },
-      opacity: 0,
-      y: 16,
-      duration: 0.5,
-      delay: i * 0.06,
-      ease: 'power2.out'
-    });
-  });
-
-  // Screenshots parallax slide
-  gsap.utils.toArray('.screenshot-item').forEach((item, i) => {
-    gsap.from(item, {
-      scrollTrigger: {
-        trigger: item,
-        start: 'top 90%'
-      },
-      opacity: 0,
-      x: 60,
-      duration: 0.7,
-      delay: i * 0.15,
-      ease: 'power2.out'
-    });
-  });
-
   // Hero glow drift
   gsap.to('.hero-glow', {
     x: 30,
@@ -202,37 +158,6 @@ document.addEventListener('DOMContentLoaded', () => {
     yoyo: true,
     ease: 'sine.inOut'
   });
-
-  // Stat counter animation
-  document.querySelectorAll('.hero-stat .value').forEach(el => {
-    const text = el.textContent;
-    if (text.includes('%')) {
-      const num = parseFloat(text);
-      gsap.from(el, {
-        textContent: 0,
-        duration: 2,
-        delay: 1.5,
-        snap: { textContent: 0.1 },
-        ease: 'power2.out',
-        onUpdate() {
-          el.textContent = parseFloat(el.textContent).toFixed(1) + '%';
-        }
-      });
-    } else if (text.includes('K')) {
-      gsap.from(el, {
-        textContent: 0,
-        duration: 2,
-        delay: 1.5,
-        ease: 'power2.out',
-        onUpdate() {
-          const v = parseFloat(el.textContent);
-          el.textContent = v >= 1000 ? (v / 1000).toFixed(1) + 'K+' : Math.round(v).toString();
-        },
-        snap: { textContent: 10 }
-      });
-      el.textContent = '1822';
-    }
-  });
 });
 
 // The menu and the FAQ accordion live in js/site.js, shared by every page.
@@ -247,4 +172,13 @@ function initSmoothScroll() {
       }
     });
   });
+}
+
+function initBackToTop() {
+  const button = document.getElementById('backToTop');
+  if (!button) return;
+  window.addEventListener('scroll', () => {
+    button.classList.toggle('visible', window.scrollY > 600);
+  }, { passive: true });
+  button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 }

@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Buy now — Exile Cheats</title>
-  <meta name="description" content="Buy access to Exile Cheats. Pick a product, choose how long you want it, and check out.">
-  <meta property="og:title" content="Buy now — Exile Cheats">
-  <meta property="og:description" content="Buy access to Exile Cheats. Pick a product, choose how long you want it, and check out.">
+  <meta name="description" content="Buy a key for Exile RR. Pick how long you want it for. Your key is emailed to you and shows in your dashboard.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/preview.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,16 +30,16 @@
           <li><a href="products.html" aria-current="page">Buy now</a></li>
           <li><a href="status.html">Status</a></li>
           <li><a href="faq.html">FAQ</a></li>
-          <li class="nav-only-mobile"><a href="dashboard.html">Redeem key</a></li>
+          <li class="nav-only-mobile"><a href="dashboard.html">Dashboard</a></li>
         </ul>
       </nav>
 
       <div class="nav-cta">
         <a href="dashboard.html" class="btn btn-ghost btn-sm">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-          Redeem key
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Dashboard
         </a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -52,7 +50,7 @@
     <section class="page-head">
       <div class="container">
         <h1>Buy now</h1>
-        <p>Pick a product and how long you want access. Your license key is delivered as soon as payment completes.</p>
+        <p>Pick how long you want Exile RR for. You need an account with a confirmed email to buy.</p>
       </div>
     </section>
 
@@ -65,10 +63,10 @@
             <input type="checkbox" id="acceptTerms">
             <span>I have read and accept the <a href="tos.html">Terms of Service</a> and the <a href="refund.html">Refund Policy</a>.</span>
           </label>
-          <span class="buy-aside">Already have a key? <a href="dashboard.html">Redeem it</a></span>
+          <span class="buy-aside">Already have a key? <a href="dashboard.html">Link it in your dashboard</a></span>
         </div>
 
-        <!-- Exile RR — on sale -->
+        <!-- Exile RR: on sale. Plans, prices and the total are filled in by js/store.js from the catalog. -->
         <article class="buy-card glass-card" id="exile-rr">
           <div class="buy-media">
             <img src="assets/thumb-robrun.jpg" alt="ROB RUN" width="616" height="353">
@@ -78,7 +76,7 @@
 
           <div class="buy-body">
             <h2 class="buy-name">EXILE<span>RR</span></h2>
-            <p class="buy-desc">Full external overlay with ESP, aimbot, radar, loot ESP and streamer mode. Kernel driver with automatic offset scanning for ROB RUN.</p>
+            <p class="buy-desc">An overlay for ROB RUN with ESP, aimbot, radar, loot ESP and streamer mode. Every key unlocks the same product; the only difference is how long it lasts.</p>
             <div class="product-tags">
               <span class="product-tag">ESP</span>
               <span class="product-tag">Aimbot</span>
@@ -89,41 +87,52 @@
 
             <form class="buy-form" id="rrForm" novalidate>
               <div class="buy-field">
-                <label for="rrPlan">Access length</label>
-                <select class="buy-select" id="rrPlan" name="plan">
-                  <option value="1">1 day — $5.99</option>
-                  <option value="7" selected>7 days — $14.99</option>
-                  <option value="30">30 days — $29.99</option>
-                </select>
+                <label for="rrPlan">Key length</label>
+                <select class="buy-select" id="rrPlan" name="plan"></select>
               </div>
               <div class="buy-total">
-                <span class="buy-price" id="rrPrice">$14.99</span>
-                <span class="buy-per" id="rrPer">$2.14 per day</span>
+                <span><span class="buy-price" id="rrPrice"></span><s class="buy-was" id="rrWas" hidden></s></span>
+                <span class="buy-per" id="rrPer"></span>
               </div>
-              <button type="submit" class="btn btn-primary btn-lg">Purchase access</button>
+
+              <!-- Shown once the buyer is signed in with a confirmed email -->
+              <div class="buy-code" id="rrCode" hidden>
+                <button type="button" class="link-btn" id="rrCodeToggle" aria-expanded="false" aria-controls="rrCodeBox">Have a code?</button>
+                <div class="buy-code-box" id="rrCodeBox" hidden>
+                  <label class="sr-only" for="rrCodeInput">Discount code</label>
+                  <input type="text" id="rrCodeInput" name="code" placeholder="Discount code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40">
+                  <button type="button" class="btn btn-ghost btn-sm" id="rrCodeApply">Apply</button>
+                  <button type="button" class="link-btn" id="rrCodeRemove" hidden>Remove the code</button>
+                </div>
+                <p class="buy-code-msg" id="rrCodeMsg" role="status" hidden></p>
+              </div>
+
+              <a class="btn btn-primary btn-lg" id="rrAuthLink" href="account.html?next=products.html">Sign in to buy</a>
+              <button type="submit" class="btn btn-primary btn-lg" id="rrBuy" hidden>Buy now</button>
+              <p class="buy-after">Your key is emailed to you and shows in your dashboard under Order history. The time on a key starts the first time you use it in the loader.</p>
               <div class="buy-notice" id="rrNotice" role="status" hidden></div>
-              <a href="exile-rr.html" class="text-link" style="font-size:0.78rem;justify-self:start;">See every feature and the setup steps</a>
+              <a href="exile-rr.html" class="text-link buy-more">See every feature and the setup guide</a>
             </form>
           </div>
         </article>
 
-        <!-- Not on sale yet -->
-        <h2 class="buy-next-title">Coming next</h2>
+        <!-- Not on sale -->
+        <h2 class="buy-next-title">Not released yet</h2>
         <div class="buy-next">
           <a href="exile-fn.html" class="buy-next-card glass-card">
             <div class="thumb"><img src="assets/thumb-fortnite.jpg" alt="" width="1920" height="1080" loading="lazy"></div>
             <div class="body">
-              <span class="stage-badge">In development</span>
+              <span class="stage-badge" data-stage="exile-fn">In development</span>
               <h3>Exile FN</h3>
-              <p>Fortnite. ESP, aimbot and building assist on the same stealth core. Not on sale yet.</p>
+              <p>For Fortnite. Not released and not on sale.</p>
             </div>
           </a>
           <a href="exile-apex.html" class="buy-next-card glass-card">
             <div class="thumb"><img src="assets/thumb-apex.jpg" alt="" width="736" height="736" loading="lazy"></div>
             <div class="body">
-              <span class="stage-badge">Planned</span>
+              <span class="stage-badge" data-stage="exile-apex">Planned</span>
               <h3>Exile Apex</h3>
-              <p>Apex Legends. Kernel-level ESP, aimbot and loot detection, on our roadmap. Not on sale yet.</p>
+              <p>For Apex Legends. Not released and not on sale.</p>
             </div>
           </a>
         </div>
@@ -140,7 +149,7 @@
             <img src="assets/logo-emblem.png" alt="" width="30" height="30">
             EXILE<span>CHEATS</span>
           </a>
-          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
         </div>
 
         <div class="footer-col">
@@ -159,8 +168,8 @@
             <li><a href="status.html">Status</a></li>
             <li><a href="faq.html">FAQ</a></li>
             <li><a href="forum.html">Forum</a></li>
-            <li><a href="dashboard.html">Redeem key</a></li>
-            <li><a href="dashboard.html">Download loader</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="account.html">Account</a></li>
           </ul>
         </div>
 
@@ -176,12 +185,13 @@
 
       <div class="footer-bottom">
         <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
-        <span>For educational purposes only.</span>
+        <span>Not affiliated with any game publisher.</span>
       </div>
     </div>
   </footer>
 
   <script type="module" src="js/store.js"></script>
+  <script type="module" src="js/product-page.js"></script>
   <script src="js/site.js"></script>
 </body>
 </html>

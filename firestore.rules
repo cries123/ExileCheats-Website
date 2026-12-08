@@ -3,68 +3,79 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ---------------- Who is asking ----------------
+    // The admin is one Firebase Auth account, known by its UID (not by its email address).
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'criesemail123@gmail.com';
+      return request.auth != null && request.auth.uid == 'nG3q2yxpVUZ2JGOMlpQHyIDPA0A2';
     }
 
-    // Site config — admin writes only. Only site/status and site/stats are public (pages read them).
-    // The rest (settings with the KeyAuth seller key, deliverables with the download link) is admin only.
+    // An email + password account, confirmed or not. Enough to choose a username.
+    function isAccount() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    // May post: an account whose email address is confirmed. The admin always may.
+    function isMember() {
+      return isAccount()
+        && (isAdmin() || request.auth.token.email_verified == true);
+    }
+
+    // ---------------- Site and shop ----------------
+    // Only site/status and site/stats are public (pages read them). Admin writes.
     match /site/{docId} {
       allow read: if docId in ['status', 'stats'] || isAdmin();
       allow write: if isAdmin();
     }
 
-    // Products — public read for pricing pages, admin writes
-    match /products/{productId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // Licenses — anyone may look up one key they already know; only the admin may list or write
-    match /licenses/{key} {
-      allow get: if true;
-      allow list, write: if isAdmin();
-    }
-
-    // Orders — admin read/write only
-    match /orders/{orderId} {
-      allow read, write: if isAdmin();
-    }
-
-    // Customers — admin read/write only
-    match /customers/{customerId} {
-      allow read, write: if isAdmin();
-    }
-
-    // Incidents — public read for status page, admin writes
+    // Incidents: public read for the status page, admin writes.
     match /incidents/{incidentId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
+    // Catalog: products, plans, prices and setup steps. Public read, admin writes.
+    match /catalog/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Unsold license keys, discount codes and orders: the admin panel only.
+    // (Orders are written by the server; customers see theirs through /api/me.)
+    match /key_stock/{stockId} {
+      allow read, write: if isAdmin();
+    }
+    match /discount_codes/{code} {
+      allow read, write: if isAdmin();
+    }
+    match /orders/{orderId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Which account owns which key, and the email rate-limit log: the server only.
+    match /account_keys/{key} {
+      allow read, write: if false;
+    }
+    match /mail_log/{logId} {
+      allow read, write: if false;
+    }
+
+    // Retired collections (products, licenses, customers, resellers, reseller_keys,
+    // hwid_resets, hwid_reset_requests) have no rule any more, so nobody can reach them.
+
     // ---------------- Forum ----------------
-    // Accounts are email + password. Anonymous sessions (used by the dashboard) can't post.
-    function isMember() {
-      return request.auth != null
-        && request.auth.token.firebase.sign_in_provider == 'password';
+    function validSection(section) {
+      return section in ['news', 'rr-general', 'rr-configs', 'presale', 'support'];
     }
 
-    function memberName() {
-      return get(/databases/$(database)/documents/forum_users/$(request.auth.uid)).data.name;
+    function notBanned() {
+      return !exists(/databases/$(database)/documents/forum_bans/$(request.auth.uid));
     }
 
-    // A member can post once they have a username and are not banned.
+    // A confirmed account that is not banned. (Having a username is checked where the
+    // author's name is compared with their profile: stampedBy and replyBehindBump.)
     function canPost() {
-      return isMember()
-        && exists(/databases/$(database)/documents/forum_users/$(request.auth.uid))
-        && !exists(/databases/$(database)/documents/forum_bans/$(request.auth.uid));
-    }
-
-    // Every new thread or reply has to be written together with a bump of the author's own
-    // profile (see forum_users below), and that bump is refused inside 15 seconds of the last
-    // one. This is what limits how fast one account can post.
-    function postCounted() {
-      return getAfter(/databases/$(database)/documents/forum_users/$(request.auth.uid)).data.lastPostAt == request.time;
+      return isMember() && notBanned();
     }
 
     function validTitle(title) {
@@ -75,11 +86,101 @@ service cloud.firestore {
       return body is string && body.size() >= 1 && body.size() <= 8000;
     }
 
+    // The words of the title, kept for search: at most 20 words of 3 to 40 lower-case
+    // letters and digits. Joined with spaces so the whole list is checked in one go.
+    function validKeywords(words) {
+      return words is list
+        && words.size() <= 20
+        && (words.size() == 0
+          || (words.join(' ').size() <= 819
+            && words.join(' ').matches('^[a-z0-9]{3,40}( [a-z0-9]{3,40})*$')
+            && words.join(' ').split(' ') == words));
+    }
+
+    // Names that could pass for the team: contain admin, staff, moderator, support or exile,
+    // also with underscores between the letters or look-alike digits. Same pattern as
+    // RESERVED_NAME_SOURCE in js/forum-shared.js.
+    function reservedName(nameLower) {
+      return nameLower in ['mod']
+        || nameLower.matches('.*([a4]_*d_*m_*[i1l]_*n|[s5]_*[t7]_*[a4]_*f_*f|m_*[o0]_*d_*[e3]_*r_*[a4]_*[t7]_*[o0]_*r|[s5]_*u_*p_*p_*[o0]_*r_*[t7]|[e3]_*x_*[i1l]_*[l1i]_*[e3]).*');
+    }
+
+    // True when the time stored in `field` is more than `seconds` ago (or was never set).
+    function cooledDown(data, field, seconds) {
+      return !(field in data)
+        || data[field] == null
+        || request.time > data[field] + duration.value(seconds, 's');
+    }
+
+    // How fast one account can post.
+    // Every new thread or reply is written in one batch together with a "bump" of the
+    // author's own profile: postCount + 1, lastPostAt = now, and where the new post is
+    // (lastPostPath, plus the same thing in three parts). The pieces check each other:
+    //  - the new thread or reply is refused unless the profile, after the batch, was
+    //    bumped now and points at exactly this document (stampedBy). A profile points at
+    //    one document, so one batch can add one thread or one reply, never several;
+    //  - the bump is refused unless it comes 15 seconds after the last one, the account is
+    //    not banned, and the document it points at is created by this same batch
+    //    (bumpPointsAtNewPost). So the post count can't go up without a post;
+    //  - a reply is refused unless the same batch adds one to the thread's reply count
+    //    (replyCounted), and the thread's reply count can't be touched unless the same
+    //    batch adds a reply to that thread (replyBehindBump).
+    function stampedBy(postPath) {
+      let profile = getAfter(/databases/$(database)/documents/forum_users/$(request.auth.uid)).data;
+      return profile.lastPostAt == request.time
+        && profile.lastPostPath == postPath
+        && request.resource.data.authorName == profile.name;
+    }
+
+    function replyCounted(section, threadId) {
+      let before = get(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data;
+      let after = getAfter(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data;
+      return (isAdmin() || before.locked == false)
+        && after.replyCount == before.replyCount + 1;
+    }
+
+    function replyBehindBump(section, threadId) {
+      let profile = getAfter(/databases/$(database)/documents/forum_users/$(request.auth.uid)).data;
+      return profile.lastPostAt == request.time
+        && profile.lastPostSection == section
+        && profile.lastPostThread == threadId
+        && profile.lastPostId != ''
+        && request.resource.data.lastPostName == profile.name
+        && existsAfter(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)/posts/$(profile.lastPostId));
+    }
+
+    // A thread or reply that this very write creates: its createdAt is this write's time
+    // (nothing but its own create rule can set that) and it is by this account.
+    function createdNowBy(data, uid) {
+      return data.createdAt == request.time && data.authorId == uid;
+    }
+
+    // postId is '' when the bump is for a new thread.
+    function bumpPointsAtNewPost(uid, postPath, section, threadId, postId) {
+      return postPath is string
+        && section is string
+        && threadId is string
+        && postId is string
+        && validSection(section)
+        && threadId.matches('^[A-Za-z0-9]{1,40}$')
+        && postId.matches('^[A-Za-z0-9]{0,40}$')
+        && (
+          (postId == ''
+            && postPath == section + '/' + threadId
+            && createdNowBy(getAfter(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data, uid))
+          || (postId != ''
+            && postPath == section + '/' + threadId + '/' + postId
+            && createdNowBy(getAfter(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)/posts/$(postId)).data, uid))
+        );
+    }
+
     // Forum profile: public username, join date and post count. Created once, together with
-    // the matching forum_usernames doc, so two people can't take the same name.
+    // the matching forum_usernames doc, so two people can't take the same name. A username
+    // can be chosen before the email address is confirmed; posting can't.
     match /forum_users/{uid} {
       allow read: if true;
-      allow create: if isMember()
+
+      allow create: if isAccount()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'nameLower', 'createdAt', 'postCount', 'staff'])
         && request.resource.data.name is string
@@ -88,19 +189,25 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.postCount == 0
         && request.resource.data.staff == isAdmin()
-        && (isAdmin() || !(request.resource.data.nameLower in ['admin', 'administrator', 'staff', 'exile', 'exilecheats', 'moderator', 'mod', 'support']))
+        && (isAdmin() || !reservedName(request.resource.data.nameLower))
         && getAfter(/databases/$(database)/documents/forum_usernames/$(request.resource.data.nameLower)).data.uid == uid;
 
-      // The only change a member can make: count one more post, at most once every 15 seconds.
+      // The only change a member can make is the bump described above.
       allow update: if isAdmin()
         || (isMember()
           && request.auth.uid == uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['postCount', 'lastPostAt'])
+          && notBanned()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['postCount', 'lastPostAt', 'lastPostPath', 'lastPostSection', 'lastPostThread', 'lastPostId'])
           && request.resource.data.postCount == resource.data.postCount + 1
           && request.resource.data.lastPostAt == request.time
-          && (!('lastPostAt' in resource.data)
-            || request.time > resource.data.lastPostAt + duration.value(15, 's')));
+          && cooledDown(resource.data, 'lastPostAt', 15)
+          && bumpPointsAtNewPost(uid,
+            request.resource.data.lastPostPath,
+            request.resource.data.lastPostSection,
+            request.resource.data.lastPostThread,
+            request.resource.data.lastPostId));
 
+      // Deleting an account is done by the server (/api/delete-account).
       allow delete: if isAdmin();
     }
 
@@ -108,7 +215,7 @@ service cloud.firestore {
       allow get: if true;
       allow list: if isAdmin();
       // Create only: an existing name can never be overwritten.
-      allow create: if isMember()
+      allow create: if isAccount()
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && getAfter(/databases/$(database)/documents/forum_users/$(request.auth.uid)).data.nameLower == name;
@@ -126,25 +233,26 @@ service cloud.firestore {
 
       // The opening post lives on the thread itself. Only staff can start threads in News.
       allow create: if canPost()
-        && section in ['news', 'rr-general', 'rr-configs', 'presale', 'support']
+        && validSection(section)
         && (section != 'news' || isAdmin())
-        && request.resource.data.keys().hasOnly(['title', 'body', 'authorId', 'authorName', 'staff', 'createdAt', 'lastPostAt', 'lastPostName', 'replyCount', 'pinned', 'locked', 'solved'])
+        && request.resource.data.keys().hasOnly(['title', 'body', 'keywords', 'authorId', 'authorName', 'staff', 'createdAt', 'lastPostAt', 'lastPostName', 'replyCount', 'pinned', 'locked', 'solved'])
         && validTitle(request.resource.data.title)
         && validBody(request.resource.data.body)
+        && validKeywords(request.resource.data.keywords)
         && request.resource.data.authorId == request.auth.uid
-        && request.resource.data.authorName == memberName()
         && request.resource.data.staff == isAdmin()
         && request.resource.data.createdAt == request.time
         && request.resource.data.lastPostAt == request.time
-        && request.resource.data.lastPostName == memberName()
+        && request.resource.data.lastPostName == request.resource.data.authorName
         && request.resource.data.replyCount == 0
         && request.resource.data.pinned == false
         && request.resource.data.locked == false
         && request.resource.data.solved == false
-        && postCounted();
+        && stampedBy(section + '/' + threadId);
 
       // Staff can change anything. On an open thread a member can do exactly three things:
-      // count their reply, edit their own opening post, or mark their own thread solved.
+      // count their own new reply, edit their own opening post, or mark their own thread
+      // solved. The last two at most once every 10 seconds per thread.
       allow update: if isAdmin()
         || (canPost()
           && resource.data.locked == false
@@ -152,17 +260,20 @@ service cloud.firestore {
             (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyCount', 'lastPostAt', 'lastPostName'])
               && request.resource.data.replyCount == resource.data.replyCount + 1
               && request.resource.data.lastPostAt == request.time
-              && request.resource.data.lastPostName == memberName()
-              && postCounted())
+              && replyBehindBump(section, threadId))
             || (resource.data.authorId == request.auth.uid
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'editedAt'])
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'keywords', 'editedAt'])
               && validTitle(request.resource.data.title)
               && validBody(request.resource.data.body)
-              && request.resource.data.editedAt == request.time)
+              && validKeywords(request.resource.data.keywords)
+              && request.resource.data.editedAt == request.time
+              && cooledDown(resource.data, 'editedAt', 10))
             || (resource.data.authorId == request.auth.uid
               && section in ['presale', 'support']
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['solved'])
-              && request.resource.data.solved is bool)
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['solved', 'solvedAt'])
+              && request.resource.data.solved is bool
+              && request.resource.data.solvedAt == request.time
+              && cooledDown(resource.data, 'solvedAt', 10))
           ));
 
       allow delete: if isAdmin();
@@ -171,36 +282,30 @@ service cloud.firestore {
         allow read: if true;
 
         allow create: if canPost()
-          && (isAdmin() || get(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data.locked == false)
           && request.resource.data.keys().hasOnly(['body', 'authorId', 'authorName', 'staff', 'createdAt'])
           && validBody(request.resource.data.body)
           && request.resource.data.authorId == request.auth.uid
-          && request.resource.data.authorName == memberName()
           && request.resource.data.staff == isAdmin()
           && request.resource.data.createdAt == request.time
-          && postCounted();
+          && stampedBy(section + '/' + threadId + '/' + postId)
+          && replyCounted(section, threadId);
 
-        // Members can reword their own reply while the thread is open.
+        // Members can reword their own reply while the thread is open, at most once every
+        // 10 seconds per reply.
         allow update: if isAdmin()
           || (canPost()
             && resource.data.authorId == request.auth.uid
-            && get(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data.locked == false
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'editedAt'])
             && validBody(request.resource.data.body)
-            && request.resource.data.editedAt == request.time);
+            && request.resource.data.editedAt == request.time
+            && cooledDown(resource.data, 'editedAt', 10)
+            && get(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data.locked == false);
 
         allow delete: if isAdmin();
       }
     }
 
-    // Reseller and HWID-reset records — admin only for now. The dashboard cannot read or
-    // write these: letting a browser edit its own balance or reset count would not be safe.
-    match /resellers/{id} { allow read, write: if isAdmin(); }
-    match /reseller_keys/{id} { allow read, write: if isAdmin(); }
-    match /hwid_resets/{id} { allow read, write: if isAdmin(); }
-    match /hwid_reset_requests/{id} { allow read, write: if isAdmin(); }
-
-    // Default deny
+    // Everything else is refused.
     match /{document=**} {
       allow read, write: if false;
     }

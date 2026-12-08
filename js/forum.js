@@ -1,12 +1,14 @@
 /* ============================================================
    Exile Cheats — forum pages.
    One script for the forum index, a section, a thread, a member
-   profile and the account page; <body data-page="…"> says which.
+   profile and the search page; <body data-page="…"> says which.
+   (Signing in and account settings live on account.html, which
+   has its own script.)
    ============================================================ */
 import {
-  CATEGORIES, SECTIONS, sectionBySlug, LIMITS, isPreview,
-  watchSession, signUp, signIn, signOutUser, chooseName, sendPasswordReset,
-  sectionSummary, forumStats, listThreads, getThread, listPosts, getProfile, threadsByUser,
+  CATEGORIES, SECTIONS, sectionBySlug, LIMITS, SEARCH_MAX, keywordsOf, isPreview,
+  watchSession, signOutUser, refreshSession, sendVerification,
+  sectionSummary, forumStats, listThreads, getThread, listPosts, getProfile, threadsByUser, searchThreads,
   createThread, createReply, editThread, editPost, setSolved,
   setThreadFlags, deleteThread, deletePost, banUser, unbanUser, isBanned
 } from './forum-data.js';
@@ -106,12 +108,8 @@ function formatBody(body) {
   }).join('');
 }
 
-// Where to come back to after signing in: only a page of this site, never an outside address.
+// The account page sends people back to where they were: account.html?next=<this page>.
 const hereAsNext = () => encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search);
-function safeNext() {
-  const next = params.get('next') || '';
-  return /^[a-z0-9-]+\.html(\?[a-z0-9=&_-]*)?$/i.test(next) ? next : 'forum.html';
-}
 const accountLink = () => 'account.html?next=' + hereAsNext();
 
 const ICONS = {
@@ -143,7 +141,60 @@ const FORMAT_HINT = 'Links become clickable. Put settings or logs between two li
 let me = null;
 const sessionViews = [];
 const onSession = (fn) => sessionViews.push(fn);
-const canPost = () => !!(me && me.name && !me.banned);
+const renderSessionViews = () => sessionViews.forEach(fn => fn());
+const canPost = () => !!(me && me.name && !me.banned && me.verified);
+
+/* ---- Email not confirmed yet ----
+   Shown in place of the new-thread and reply forms. The two buttons are handled once, for
+   the whole page, further down. */
+let verifyNote = null;   // { ok, text }: what the last press of one of the buttons led to
+
+function verifyPanel() {
+  const note = verifyNote
+    ? `<span class="${verifyNote.ok ? 'form-note' : 'form-error'}" role="${verifyNote.ok ? 'status' : 'alert'}">${esc(verifyNote.text)}</span>`
+    : '';
+  return `
+    <div class="verify-panel">
+      <strong>Confirm your email to post.</strong>
+      <p>We sent a link to ${esc(me.email)}. Open it, then come back and press “I’ve confirmed it”.</p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-verify="check">I’ve confirmed it</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-verify="send">Send the link again</button>
+        ${note}
+      </div>
+    </div>`;
+}
+
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-verify]');
+  if (!btn || btn.disabled || !me) return;
+  const checking = btn.dataset.verify === 'check';
+  btn.disabled = true;
+  try {
+    if (checking) {
+      await refreshSession();   // `me` is up to date again when this comes back
+      verifyNote = me && me.verified ? null : { ok: false, text: 'Not confirmed yet. Open the link in the email, then press this again.' };
+    } else {
+      await sendVerification();
+      verifyNote = { ok: true, text: 'Sent. Check your inbox and spam folder.' };
+    }
+  } catch (err) {
+    if (err && err.code === 'forum/already-verified') {
+      verifyNote = null;
+      await refreshSession().catch(() => {});
+    } else {
+      verifyNote = { ok: false, text: errorText(err) };
+    }
+  }
+  renderSessionViews();
+});
+
+// ---- Search box (a plain form: it works by going to forum-search.html?q=…) ----
+const searchForm = (id, value = '') => `
+  <form class="forum-search" action="forum-search.html" method="get" role="search">
+    <input type="search" name="q" id="${id}" value="${esc(value)}" maxlength="80" placeholder="Search thread titles" aria-label="Search thread titles" autocomplete="off" required>
+    <button type="submit" class="btn btn-ghost btn-sm">Search</button>
+  </form>`;
 
 if ($('previewBanner')) $('previewBanner').hidden = !isPreview;
 
@@ -151,17 +202,22 @@ if ($('previewBanner')) $('previewBanner').hidden = !isPreview;
 function renderSidebar() {
   const side = $('forumSide');
   if (!side) return;
+  // The forum index and the search page have the search box in the page itself.
+  const sideSearch = page === 'forum-index' || page === 'forum-search' ? '' : `
+    <div class="side-card glass-card">
+      <h2>Search the forum</h2>
+      ${searchForm('sideSearch')}
+    </div>`;
   side.innerHTML = `
-    <div class="side-card glass-card" id="sideAccount"></div>
+    <div class="side-card glass-card" id="sideAccount"></div>${sideSearch}
     <div class="side-card glass-card" id="sideLatest" hidden>
       <h2>Latest activity</h2>
       <ul class="side-list" id="sideLatestList"></ul>
     </div>
     <div class="side-card glass-card">
       <h2>Get Exile</h2>
-      <p>Buy access, or download the loader with the key you already have.</p>
+      <p>Pick a plan on the products page. Your keys and downloads are on your dashboard once you have an account.</p>
       <a href="products.html" class="btn btn-primary">Buy now</a>
-      <a href="dashboard.html" class="btn btn-ghost">Download loader</a>
     </div>
     <div class="side-card glass-card">
       <h2>Exile RR status</h2>
@@ -201,10 +257,12 @@ function renderSidebar() {
       box.innerHTML = `
         <div class="side-user">
           ${avatar(me.name)}
-          <div style="min-width:0;"><strong>${esc(me.name)}</strong><span>${me.isStaff ? 'Staff' : 'Member'}</span></div>
+          <div style="min-width:0;"><strong>${userLink(me.uid, me.name)}</strong><span>${me.isStaff ? 'Staff' : 'Member'}</span></div>
         </div>
         ${me.banned ? '<p class="side-note">This account is banned from posting.</p>' : ''}
-        <a href="${userUrl(me.uid)}" class="btn btn-ghost">Your profile</a>
+        ${!me.banned && !me.verified ? '<p class="side-note">Confirm your email to post.</p>' : ''}
+        <a href="account.html" class="btn btn-ghost">Your account</a>
+        <a href="dashboard.html" class="btn btn-ghost">Dashboard</a>
         <button type="button" class="btn btn-ghost" id="sideSignOut">Sign out</button>`;
       $('sideSignOut').addEventListener('click', () => signOutUser());
     }
@@ -214,7 +272,7 @@ function renderSidebar() {
 // ---- Forum index ----
 function initIndex() {
   const main = $('forumMain');
-  main.innerHTML = CATEGORIES.map(cat => `
+  main.innerHTML = searchForm('forumSearchBox') + CATEGORIES.map(cat => `
     <section class="forum-cat glass-card">
       <div class="forum-cat-head"><h2>${esc(cat.name)}</h2><span>Threads</span><span>Latest</span></div>
       ${cat.sections.map(s => `
@@ -297,6 +355,7 @@ function initSection() {
       <p id="threadCount">Loading threads…</p>
       <span id="newThreadSlot"></span>
     </div>
+    <div id="verifySlot"></div>
     <form class="forum-form glass-card" id="threadForm" hidden novalidate>
       <h2>New thread in ${esc(section.name)}</h2>
       <div class="field">
@@ -326,6 +385,7 @@ function initSection() {
   onSession(() => {
     const slot = $('newThreadSlot');
     form.hidden = true;
+    $('verifySlot').innerHTML = '';
     if (!me) {
       slot.innerHTML = `<a href="${accountLink()}" class="btn btn-ghost btn-sm">Sign in to post</a>`;
     } else if (!me.name) {
@@ -334,6 +394,9 @@ function initSection() {
       slot.innerHTML = `<span class="toolbar-note">Your account is banned from posting.</span>`;
     } else if (section.staffOnly && !me.isStaff) {
       slot.innerHTML = `<span class="toolbar-note">Only staff start threads here. You can reply to them.</span>`;
+    } else if (!me.verified) {
+      slot.innerHTML = '';
+      $('verifySlot').innerHTML = verifyPanel();
     } else {
       slot.innerHTML = `<button type="button" class="btn btn-primary btn-sm" id="newThreadBtn">New thread</button>`;
       $('newThreadBtn').addEventListener('click', () => {
@@ -417,7 +480,8 @@ function initThread() {
   let posts = [];
   let next = null;
   let editing = null;            // 'thread', a reply's id, or null
-  const profiles = new Map();    // uid -> profile, for the join date and post count next to each post
+  const profiles = new Map();    // uid -> profile, for the join date and post count next to each post;
+                                 // null when the member's account no longer exists
 
   const canReply = () => canPost() && (!thread.locked || me.isStaff);
   const canEdit = (p) => canPost() && (me.isStaff || (p.authorId === me.uid && !thread.locked));
@@ -426,20 +490,21 @@ function initThread() {
   async function loadProfiles(items) {
     const wanted = [...new Set(items.map(p => p.authorId))].filter(uid => !profiles.has(uid));
     await Promise.all(wanted.map(async (uid) => {
-      const profile = await getProfile(uid).catch(() => null);
-      if (profile) profiles.set(uid, profile);
+      const profile = await getProfile(uid).catch(() => undefined);
+      if (profile !== undefined) profiles.set(uid, profile);   // undefined: the lookup failed, so we don't know
     }));
   }
 
   function postCard(p, number, isOpening) {
     const profile = profiles.get(p.authorId);
+    const gone = profile === null;   // the account was deleted; the post stays, under the name it was written with
     const key = isOpening ? 'thread' : p.id;
     const tools = [];
     if (canReply()) tools.push(`<button type="button" class="tool-btn" data-act="quote" data-id="${esc(key)}">Quote</button>`);
     if (canEdit(p)) tools.push(`<button type="button" class="tool-btn" data-act="edit" data-id="${esc(key)}">Edit</button>`);
     if (me && me.isStaff) {
       if (!isOpening) tools.push(`<button type="button" class="tool-btn tool-btn--danger" data-act="delete-post" data-id="${esc(p.id)}">Delete reply</button>`);
-      if (p.authorId !== me.uid && !p.staff) tools.push(`<button type="button" class="tool-btn tool-btn--danger" data-act="ban" data-id="${esc(p.authorId)}" data-name="${esc(p.authorName)}">Ban user</button>`);
+      if (p.authorId !== me.uid && !p.staff && !gone) tools.push(`<button type="button" class="tool-btn tool-btn--danger" data-act="ban" data-id="${esc(p.authorId)}" data-name="${esc(p.authorName)}">Ban user</button>`);
     }
 
     const content = editing === key ? `
@@ -460,8 +525,11 @@ function initThread() {
         <aside class="post-user">
           ${avatar(p.authorName, 'avatar--lg')}
           <div class="post-user-text">
-            ${userLink(p.authorId, p.authorName, 'post-author')}
-            <span class="post-role">${p.staff ? staffChip : 'Member'}</span>
+            ${gone
+              ? `<span class="post-author post-author--gone">${esc(p.authorName)}</span>
+            <span class="post-role">Deleted member</span>`
+              : `${userLink(p.authorId, p.authorName, 'post-author')}
+            <span class="post-role">${p.staff ? staffChip : 'Member'}</span>`}
             ${profile ? `<span class="post-user-stat">Joined ${monthYear(profile.createdAt)}</span>
             <span class="post-user-stat">${count(profile.postCount, 'post', 'posts')}</span>` : ''}
           </div>
@@ -532,8 +600,10 @@ function initThread() {
       slot.innerHTML = `<div class="forum-empty"><strong>Choose a username to reply.</strong><a href="${accountLink()}" class="text-link">Choose a username</a></div>`;
     } else if (me.banned) {
       slot.innerHTML = `<div class="forum-empty">Your account is banned from posting.</div>`;
-    } else {
+    } else if (thread.locked) {
       slot.innerHTML = `<div class="forum-empty">This thread is locked. No new replies.</div>`;
+    } else {
+      slot.innerHTML = verifyPanel();   // signed in with a username, but the email isn't confirmed yet
     }
   }
 
@@ -690,7 +760,8 @@ function initProfile() {
   const main = $('forumMain');
   const missing = () => {
     $('pageTitle').textContent = 'Member not found';
-    main.innerHTML = `<div class="forum-empty"><strong>This member doesn’t exist.</strong><a href="forum.html" class="text-link">Back to the forum</a></div>`;
+    $('pageDesc').textContent = '';
+    main.innerHTML = `<div class="forum-empty"><strong>This member no longer exists.</strong>Anything they posted stays on the forum. <a href="forum.html" class="text-link">Back to the forum</a></div>`;
   };
   if (!uid) return missing();
 
@@ -732,6 +803,7 @@ function initProfile() {
   (async () => {
     try {
       profile = await getProfile(uid);
+      if (profile === undefined) throw new Error('The forum can’t be reached right now. Try again in a moment.');
       if (!profile) return missing();
       const threads = await threadsByUser(uid).catch(() => []);
 
@@ -767,92 +839,43 @@ function initProfile() {
   onSession(refreshBan);
 }
 
-// ---- Account: sign in, create account, choose username ----
-function initAccount() {
-  const next = safeNext();
-  let actedHere = false; // only send people onward after something they did on this page
+// ---- Search: threads whose title has the words ----
+function initSearch() {
+  const main = $('forumMain');
+  const text = (params.get('q') || '').trim().slice(0, 80);
+  const shown = `“${esc(text)}”`;
 
-  const show = (id) => ['signedOut', 'needName', 'signedIn'].forEach(s => { $(s).hidden = s !== id; });
+  $('crumbs').innerHTML = `<a href="forum.html">Forum</a><span>/</span><span>Search</span>`;
+  $('pageTitle').textContent = 'Search the forum';
+  $('pageDesc').textContent = 'Search looks at thread titles.';
+  if (text) document.title = `${text} — Search — Exile Cheats Forum`;
 
-  function selectTab(which) {
-    $('tabSignIn').setAttribute('aria-selected', String(which === 'in'));
-    $('tabCreate').setAttribute('aria-selected', String(which === 'create'));
-    $('signInForm').hidden = which !== 'in';
-    $('createForm').hidden = which !== 'create';
+  main.innerHTML = `${searchForm('forumSearchBox', text)}<div id="searchResults"></div>`;
+  const results = $('searchResults');
+
+  if (!text) {
+    results.innerHTML = `<div class="forum-empty"><strong>What are you looking for?</strong>Type a word or two from a thread’s title.</div>`;
+    $('forumSearchBox').focus();
+    return;
   }
-  $('tabSignIn').addEventListener('click', () => selectTab('in'));
-  $('tabCreate').addEventListener('click', () => selectTab('create'));
-  if (params.get('mode') === 'create') selectTab('create');
-
-  async function run(form, errorBox, work) {
-    const submit = form.querySelector('button[type="submit"]');
-    errorBox.hidden = true;
-    submit.disabled = true;
-    try {
-      actedHere = true;
-      await work();
-    } catch (err) {
-      errorBox.textContent = errorText(err);
-      errorBox.hidden = false;
-    }
-    submit.disabled = false;
+  if (!keywordsOf(text).length) {
+    results.innerHTML = `<div class="forum-empty"><strong>${shown} is too short to search for.</strong>Use at least one word of 3 or more letters or numbers.</div>`;
+    return;
   }
 
-  $('signInForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    run(e.target, $('signInError'), () => signIn($('signInEmail').value.trim(), $('signInPassword').value));
-  });
-
-  $('createForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    run(e.target, $('createError'), () => {
-      if ($('createPassword').value.length < 8) throw new Error('Use a password of at least 8 characters.');
-      return signUp($('createEmail').value.trim(), $('createPassword').value, $('createName').value);
-    });
-  });
-
-  $('nameForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    run(e.target, $('nameError'), () => chooseName($('nameInput').value));
-  });
-
-  $('forgotBtn').addEventListener('click', async () => {
-    const note = $('signInNote');
-    const error = $('signInError');
-    const email = $('signInEmail').value.trim();
-    note.hidden = true;
-    error.hidden = true;
-    if (!email) {
-      error.textContent = 'Type your email above first, then press this again.';
-      error.hidden = false;
+  results.innerHTML = `<div class="forum-empty">Searching…</div>`;
+  searchThreads(text).then(threads => {
+    if (!threads.length) {
+      results.innerHTML = `<div class="forum-empty"><strong>No threads match ${shown}.</strong>Search looks at thread titles. Try another word, or <a href="forum.html" class="text-link">browse the sections</a>.</div>`;
       return;
     }
-    try {
-      await sendPasswordReset(email);
-      note.textContent = 'If that email has an account, a reset link is on its way.';
-      note.hidden = false;
-    } catch (err) {
-      error.textContent = errorText(err);
-      error.hidden = false;
-    }
-  });
-
-  document.querySelectorAll('[data-sign-out]').forEach(btn => btn.addEventListener('click', () => {
-    actedHere = false;
-    signOutUser();
-  }));
-
-  onSession(() => {
-    if (!me) return show('signedOut');
-    if (!me.name) return show('needName');
-    if (actedHere) {
-      window.location.href = next;
-      return;
-    }
-    $('signedInName').textContent = me.name;
-    $('continueLink').href = next;
-    $('profileLink').href = userUrl(me.uid);
-    show('signedIn');
+    results.innerHTML = `
+      <div class="forum-toolbar">
+        <p>${count(threads.length, 'thread', 'threads')} matching ${shown}${threads.length >= SEARCH_MAX ? `. Only the ${SEARCH_MAX} with the newest replies are shown` : ''}</p>
+      </div>
+      <div class="thread-list glass-card">${threads.map(t => threadRow(t, { showSection: true })).join('')}</div>`;
+  }).catch(e => {
+    results.innerHTML = `<div class="forum-empty"><strong>The search couldn’t be run.</strong>${esc(errorText(e))}</div>`;
   });
 }
 
@@ -862,9 +885,10 @@ if (page === 'forum-index') initIndex();
 if (page === 'forum-section') initSection();
 if (page === 'forum-thread') initThread();
 if (page === 'forum-user') initProfile();
-if (page === 'account') initAccount();
+if (page === 'forum-search') initSearch();
 
 watchSession((session) => {
   me = session;
-  sessionViews.forEach(fn => fn());
+  if (!me || me.verified) verifyNote = null;
+  renderSessionViews();
 });

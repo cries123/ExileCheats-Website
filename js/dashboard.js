@@ -1,691 +1,533 @@
 /* ============================================================
-   Exile Cheats — Dashboard
-   KeyAuth + Firebase/Firestore
+   Exile Cheats — the customer dashboard (dashboard.html).
+   Needs a signed-in account with a confirmed email. Everything on
+   it comes from the site's server (`/api/me`) and the product
+   catalog: keys, HWID resets, downloads, setup steps and orders.
    ============================================================ */
+import { isPreview, watchSession, signOutUser } from './forum-data.js';
+import { api } from './api.js';
+import { loadCatalog, money, planLabel } from './catalog.js';
+import { watchStatus, formatUpdated } from './status.js';
 
-import {
-  db, auth, collection, doc, getDoc, getDocs, setDoc, addDoc,
-  query, where, orderBy, signInAnonymously, serverTimestamp
-} from './firebase.js';
+const $ = (id) => document.getElementById(id);
 
-const KEYAUTH_API = 'https://keyauth.win/api/1.2/';
-const APP_NAME = "ExileCheats's Application";
-const OWNER_ID = 'M15nrKAArk';
-const APP_VERSION = '1.0';
+// ---- Small helpers ----
+const esc = (s) => s == null ? '' : String(s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const errorText = (e) => (e && e.message) || 'Something went wrong. Try again.';
+const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
-const RESELLER_TIERS = {
-  bronze: { name: 'Bronze', discount: 0.10, color: '#CD7F32' },
-  silver: { name: 'Silver', discount: 0.20, color: '#C0C0C0' },
-  gold:   { name: 'Gold',   discount: 0.30, color: '#FFD700' }
-};
+const dayDate = (iso) => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const fullDate = (iso) => new Date(iso).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
-const PRODUCT_PRICES = {
-  1:  5.99,
-  7:  14.99,
-  30: 29.99
-};
+function timeLeft(iso) {
+  const ms = new Date(iso).getTime() - Date.now();
+  if (!(ms > 0)) return '';
+  const mins = Math.max(1, Math.floor(ms / 60000));
+  if (mins < 60) return count(mins, 'minute', 'minutes');
+  const hours = Math.floor(mins / 60);
+  if (hours < 48) return count(hours, 'hour', 'hours');
+  return count(Math.floor(hours / 24), 'day', 'days');
+}
 
-let sessionId = null;
-let currentKey = null;
-let currentInfo = null;
-let countdownInterval = null;
-let resellerData = null;
+function fileSize(bytes) {
+  let value = Number(bytes);
+  if (!(value > 0)) return '';
+  const units = ['bytes', 'KB', 'MB', 'GB'];
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit += 1; }
+  return (unit === 0 ? String(value) : value.toFixed(value < 10 ? 1 : 0)) + ' ' + units[unit];
+}
 
-// ── Init ──
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    // No clipboard permission (or an older browser): copy through a temporary text box instead.
+    const box = document.createElement('textarea');
+    box.value = text;
+    box.setAttribute('readonly', '');
+    box.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(box);
+    box.select();
+    const done = document.execCommand('copy');
+    box.remove();
+    return done;
+  }
+}
 
-document.addEventListener('DOMContentLoaded', () => {
-  const saved = sessionStorage.getItem('exile_session');
-  if (saved) {
-    try {
-      const data = JSON.parse(saved);
-      sessionId = data.sessionId;
-      currentKey = data.key;
-      currentInfo = data.info;
-      showDashboard(data.info);
-    } catch (e) {
-      sessionStorage.removeItem('exile_session');
-    }
+// A value in a box with its own Copy button: license keys and setup commands.
+const copyButton = (text, what) =>
+  `<button type="button" class="tool-btn" data-copy="${esc(text)}" aria-label="Copy ${esc(what)}">Copy</button>`;
+const keyBox = (key) => `<div class="key-box"><code>${esc(key)}</code>${copyButton(key, 'license key')}</div>`;
+const note = (n) => n ? `<p class="${n.isError ? 'form-error' : 'form-note'}" role="${n.isError ? 'alert' : 'status'}">${esc(n.text)}</p>` : '';
+
+// ---- State ----
+let loadedFor = null;          // uid whose data is on the page
+let catalog = {};
+let data = null;               // { keys, orders, downloads } as /api/me answered
+const keyNotes = new Map();    // license key -> { text, isError } shown on its card
+const downloadNotes = new Map(); // productId -> { text, isError }
+let confirmingKey = null;      // the key whose "Reset HWID?" question is open
+let busyKey = null;            // the key being reset right now
+let busyDownload = null;       // productId whose download is being prepared
+
+const productName = (id) => (catalog[id] ? catalog[id].name : id);
+const ownedProducts = () => [...new Set(data.keys.map(k => k.productId))];
+
+// ---- Which part of the page is showing ----
+function showGate(id) {
+  ['gateLoading', 'gateSignedOut', 'gateNoName', 'gateUnverified'].forEach(g => { $(g).hidden = g !== id; });
+  $('gate').hidden = false;
+  $('dash').hidden = true;
+}
+
+function showStage(stage) {
+  $('gate').hidden = true;
+  $('dash').hidden = false;
+  $('dashLoading').hidden = stage !== 'loading';
+  $('dashFailed').hidden = stage !== 'failed';
+  $('dashBody').hidden = stage !== 'ready';
+}
+
+// ---- Loading the account ----
+async function loadAccount() {
+  const uid = loadedFor;
+  showStage('loading');
+  try {
+    const [products, me] = await Promise.all([loadCatalog(), api('me')]);
+    if (loadedFor !== uid) return;   // signed out, or someone else signed in, while this was loading
+    catalog = products;
+    data = { keys: me.keys, orders: me.orders, downloads: me.downloads };
+    renderAll();
+    showStage('ready');
+  } catch (err) {
+    if (loadedFor !== uid) return;
+    const notOpen = err && err.code === 'not-configured';
+    $('dashFailedTitle').textContent = notOpen ? 'Nothing to show yet.' : 'Your account couldn’t be loaded.';
+    $('dashFailedText').textContent = notOpen
+      ? 'Your keys and orders will show here once the store is switched on.'
+      : errorText(err);
+    $('dashRetry').hidden = notOpen;
+    showStage('failed');
+  }
+}
+
+$('dashRetry').addEventListener('click', loadAccount);
+
+function forgetAccount() {
+  loadedFor = null;
+  data = null;
+  keyNotes.clear();
+  downloadNotes.clear();
+  confirmingKey = null;
+  busyKey = null;
+  busyDownload = null;
+  stopWatchingStatus();
+}
+
+function renderAll() {
+  renderKeys();
+  renderDownloads();
+  renderGuide();
+  renderOrders();
+  renderStatus();
+}
+
+// ---- Your keys ----
+function keyState(k) {
+  if (k.state === 'unused') {
+    return { cls: 'idle', label: 'Not started yet', detail: 'Its time starts the first time you use it in the loader.' };
+  }
+  if (k.state === 'active') {
+    const left = k.expiresAt ? timeLeft(k.expiresAt) : '';
+    const detail = k.expiresAt ? `Expires ${fullDate(k.expiresAt)}${left ? ` (${left} left)` : ''}` : '';
+    return { cls: 'active', label: 'Active', detail };
+  }
+  if (k.state === 'expired') {
+    return { cls: 'expired', label: 'Expired', detail: k.expiresAt ? `Ended ${dayDate(k.expiresAt)}.` : '', renew: true };
+  }
+  if (k.state === 'banned') {
+    return {
+      cls: 'expired', label: 'Banned',
+      detail: 'This key has been banned and can’t be used. If you think that’s a mistake, post in the forum’s Support section or email support@exilecheats.net.'
+    };
+  }
+  return { cls: 'idle', label: 'Status unavailable right now', detail: 'This key’s status couldn’t be read. Reload the page in a few minutes.' };
+}
+
+function hwidRow(k, index) {
+  if (k.state === 'banned') return '';
+  const busy = busyKey === k.key;
+
+  if (confirmingKey === k.key && !busy) {
+    return `
+      <div class="key-confirm" role="group" aria-label="Confirm HWID reset">
+        <p>This unlinks the key from your current PC. You get one reset every 30 days.</p>
+        <div class="key-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-action="reset-go" data-index="${index}">Reset HWID</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-action="reset-cancel" data-index="${index}">Cancel</button>
+        </div>
+      </div>`;
   }
 
-  const input = document.getElementById('licenseKey');
-  if (input) {
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Enter') authenticate();
-    });
+  const waitUntil = k.nextResetAt && new Date(k.nextResetAt).getTime() > Date.now() ? k.nextResetAt : null;
+  let hint;
+  if (waitUntil) hint = `Next reset available ${dayDate(waitUntil)}`;
+  else if (k.state === 'unknown') hint = 'HWID reset is back once this key’s status can be read again.';
+  else if (!k.hwidBound) hint = 'Not linked to a PC yet. It links the first time you start the loader.';
+  else hint = 'Moving to another PC? Reset the HWID, then start the loader there.';
+  const canReset = k.hwidBound && !waitUntil && !busy;
+
+  return `
+    <div class="key-actions">
+      <button type="button" class="btn btn-ghost btn-sm" data-action="reset-ask" data-index="${index}"${canReset ? '' : ' disabled'}>${busy ? 'Resetting…' : 'Reset HWID'}</button>
+      <span class="key-hint">${esc(hint)}</span>
+    </div>`;
+}
+
+function keyCard(k, index) {
+  const state = keyState(k);
+  const meta = [
+    k.planDays ? planLabel(k.planDays) : 'Length unknown',
+    k.source === 'purchase' ? 'Bought here' : 'Linked',
+    k.linkedAt ? 'Added ' + dayDate(k.linkedAt) : ''
+  ].filter(Boolean);
+
+  return `
+    <article class="key-card glass-card">
+      <header class="key-head">
+        <div>
+          <h3>${esc(productName(k.productId))}</h3>
+          <p class="key-meta">${meta.map(esc).join('<span aria-hidden="true"> · </span>')}</p>
+        </div>
+        <span class="status-badge ${state.cls}"><span class="dot"></span>${esc(state.label)}</span>
+      </header>
+      ${keyBox(k.key)}
+      ${state.detail ? `<p class="key-detail">${esc(state.detail)}${state.renew ? ' <a href="products.html" class="text-link">Buy more time</a>' : ''}</p>` : ''}
+      ${hwidRow(k, index)}
+      ${note(keyNotes.get(k.key))}
+    </article>`;
+}
+
+function renderKeys() {
+  $('keyList').innerHTML = data.keys.length
+    ? data.keys.map(keyCard).join('')
+    : `<div class="forum-empty"><strong>No keys yet.</strong>Keys you buy here show up automatically. <a href="products.html" class="text-link">Buy now</a>, or link a key you already have below.</div>`;
+}
+
+// Put a key the server just answered with in place of the copy on the page (or add it on top).
+function storeKey(key) {
+  const at = data.keys.findIndex(k => k.key === key.key);
+  if (at >= 0) data.keys[at] = key;
+  else data.keys.unshift(key);
+}
+
+async function resetHwid(k) {
+  const uid = loadedFor;
+  confirmingKey = null;
+  busyKey = k.key;
+  keyNotes.delete(k.key);
+  renderKeys();
+  let result;
+  try {
+    const answer = await api('hwid-reset', { key: k.key });
+    result = { key: answer.key, note: { text: 'HWID reset. Start the loader on your new PC to link it.', isError: false } };
+  } catch (err) {
+    result = { key: null, note: { text: errorText(err), isError: true } };
+  }
+  if (loadedFor !== uid) return;   // signed out while it was running
+  if (result.key) storeKey(result.key);
+  keyNotes.set(k.key, result.note);
+  busyKey = null;
+  renderKeys();
+}
+
+$('keyList').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const k = data.keys[Number(btn.dataset.index)];
+  if (!k) return;
+  const again = (action) => {
+    const target = $('keyList').querySelector(`[data-action="${action}"][data-index="${btn.dataset.index}"]`);
+    if (target) target.focus();
+  };
+
+  if (btn.dataset.action === 'reset-ask') {
+    confirmingKey = k.key;
+    keyNotes.delete(k.key);
+    renderKeys();
+    again('reset-go');
+  } else if (btn.dataset.action === 'reset-cancel') {
+    confirmingKey = null;
+    renderKeys();
+    again('reset-ask');
+  } else if (btn.dataset.action === 'reset-go') {
+    resetHwid(k);
   }
 });
 
-// ── KeyAuth ──
-
-async function initSession() {
-  const params = new URLSearchParams();
-  params.append('type', 'init');
-  params.append('name', APP_NAME);
-  params.append('ownerid', OWNER_ID);
-  params.append('ver', APP_VERSION);
-
-  const resp = await fetch(KEYAUTH_API, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: params.toString()
-  });
-
-  const data = await resp.json();
-  if (data.success) {
-    sessionId = data.sessionid;
-    return true;
-  }
-  throw new Error(data.message || 'Failed to initialize session');
-}
-
-window.authenticate = async function() {
-  const keyInput = document.getElementById('licenseKey');
-  const btn = document.getElementById('authBtn');
-  const btnText = document.getElementById('authBtnText');
-  const spinner = document.getElementById('authSpinner');
-
-  const key = keyInput.value.trim();
+// ---- Link a key ----
+$('linkForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = $('linkKey');
+  const noteBox = $('linkNote');
+  const errorBox = $('linkError');
+  const key = input.value.trim();
+  noteBox.hidden = true;
+  errorBox.hidden = true;
   if (!key) {
-    showError('Please enter your license key.');
+    errorBox.textContent = 'Paste the license key first.';
+    errorBox.hidden = false;
+    input.focus();
     return;
   }
 
-  btn.disabled = true;
-  btnText.textContent = 'Validating...';
-  spinner.style.display = 'block';
-  document.getElementById('authError').classList.remove('visible');
-
+  const uid = loadedFor;
+  $('linkBtn').disabled = true;
   try {
-    await initSession();
-
-    const params = new URLSearchParams();
-    params.append('type', 'license');
-    params.append('key', key);
-    params.append('hwid', 'WEB-DASHBOARD-EXILE-CHEATS');
-    params.append('sessionid', sessionId);
-    params.append('name', APP_NAME);
-    params.append('ownerid', OWNER_ID);
-
-    const resp = await fetch(KEYAUTH_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: params.toString()
-    });
-
-    const data = await resp.json();
-
-    if (data.success) {
-      currentKey = key;
-      currentInfo = data.info || {};
-
-      sessionStorage.setItem('exile_session', JSON.stringify({
-        sessionId,
-        key,
-        info: currentInfo
-      }));
-
-      // Sign in anonymously to Firebase for Firestore writes
-      try { await signInAnonymously(auth); } catch (e) { /* non-critical */ }
-
-      showDashboard(currentInfo);
-    } else {
-      showError(data.message || 'Invalid license key. Check your key and try again.');
-    }
+    const answer = await api('link-key', { key });
+    if (loadedFor !== uid) return;
+    storeKey(answer.key);
+    input.value = '';
+    noteBox.textContent = `Key added. It’s listed above under ${productName(answer.key.productId)}.`;
+    noteBox.hidden = false;
+    renderAll();
+    refreshAfterLink(uid);
   } catch (err) {
-    showError('Connection error. Please try again. (' + err.message + ')');
+    if (loadedFor !== uid) return;
+    errorBox.textContent = errorText(err);
+    errorBox.hidden = false;
   } finally {
-    btn.disabled = false;
-    btnText.textContent = 'Validate Key';
-    spinner.style.display = 'none';
+    $('linkBtn').disabled = false;
   }
-};
+});
 
-function showError(msg) {
-  const el = document.getElementById('authError');
-  el.textContent = msg;
-  el.classList.add('visible');
-}
-
-// ── Dashboard ──
-
-function showDashboard(info) {
-  document.getElementById('authPanel').style.display = 'none';
-  document.getElementById('dashContent').style.display = 'block';
-
-  renderSubscription(info);
-  renderHwid(info);
-  renderCheatStatus();
-  loadOrders();
-  loadSettings();
-  checkReseller();
-}
-
-// ── Subscription with live countdown ──
-
-function renderSubscription(info) {
-  const subs = info.subscriptions || [];
-  if (subs.length > 0) {
-    const sub = subs[0];
-    const expiry = parseInt(sub.expiry, 10) * 1000;
-    const isActive = expiry > Date.now();
-
-    document.getElementById('subStatus').innerHTML = isActive
-      ? '<span class="status-badge active"><span class="dot"></span>Active</span>'
-      : '<span class="status-badge expired"><span class="dot"></span>Expired</span>';
-
-    document.getElementById('subPlan').textContent = sub.subscription || 'Default';
-    document.getElementById('subExpiry').textContent = new Date(expiry).toLocaleDateString('en-US', {
-      year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-    });
-
-    if (isActive) {
-      document.getElementById('countdownBar').style.display = 'block';
-      startCountdown(expiry, sub);
-    } else {
-      document.getElementById('subTimeLeft').textContent = 'Expired';
-      document.getElementById('subTimeLeft').style.color = 'var(--red)';
-    }
-  } else {
-    document.getElementById('subStatus').innerHTML =
-      '<span class="status-badge active"><span class="dot"></span>Active</span>';
-    document.getElementById('subPlan').textContent = 'Default';
-    document.getElementById('subExpiry').textContent = '—';
-    document.getElementById('subTimeLeft').textContent = '—';
-  }
-}
-
-function startCountdown(expiry, sub) {
-  if (countdownInterval) clearInterval(countdownInterval);
-
-  const totalDuration = parseInt(sub.timeleft, 10) * 1000 || (expiry - Date.now());
-
-  function tick() {
-    const now = Date.now();
-    const remaining = Math.max(0, expiry - now);
-
-    if (remaining <= 0) {
-      clearInterval(countdownInterval);
-      document.getElementById('subTimeLeft').textContent = 'Expired';
-      document.getElementById('subTimeLeft').style.color = 'var(--red)';
-      document.getElementById('countdownFill').style.width = '0%';
-      document.getElementById('countdownPercent').textContent = '0%';
-      return;
-    }
-
-    const days = Math.floor(remaining / 86400000);
-    const hours = Math.floor((remaining % 86400000) / 3600000);
-    const minutes = Math.floor((remaining % 3600000) / 60000);
-    const seconds = Math.floor((remaining % 60000) / 1000);
-
-    let timeStr;
-    if (days > 0) {
-      timeStr = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-    } else if (hours > 0) {
-      timeStr = `${hours}h ${minutes}m ${seconds}s`;
-    } else {
-      timeStr = `${minutes}m ${seconds}s`;
-    }
-
-    document.getElementById('subTimeLeft').textContent = timeStr;
-
-    const pct = Math.min(100, (remaining / totalDuration) * 100);
-    document.getElementById('countdownFill').style.width = pct + '%';
-    document.getElementById('countdownPercent').textContent = Math.round(pct) + '%';
-
-    if (pct < 10) {
-      document.getElementById('countdownFill').style.background = 'var(--red)';
-      document.getElementById('subTimeLeft').style.color = 'var(--red)';
-    } else if (pct < 25) {
-      document.getElementById('countdownFill').style.background = 'var(--yellow)';
-      document.getElementById('subTimeLeft').style.color = 'var(--yellow)';
-    }
-  }
-
-  tick();
-  countdownInterval = setInterval(tick, 1000);
-}
-
-// ── HWID ──
-
-function renderHwid(info) {
-  const resetsUsed = getResetsUsed();
-
-  if (info.hwid) {
-    document.getElementById('hwidValue').textContent = info.hwid;
-    document.getElementById('hwidValue').title = info.hwid;
-    document.getElementById('hwidStatus').textContent = 'Bound';
-  } else {
-    document.getElementById('hwidValue').textContent = 'Not yet bound';
-    document.getElementById('hwidStatus').textContent = 'Unbound — binds on first launch';
-    document.getElementById('hwidStatus').style.color = 'var(--yellow)';
-  }
-
-  updateHwidButton(resetsUsed);
-}
-
-function getResetsUsed() {
-  if (!currentKey) return 0;
-  const stored = localStorage.getItem('exile_hwid_resets_' + hashKey(currentKey));
-  return stored ? parseInt(stored, 10) : 0;
-}
-
-function setResetsUsed(count) {
-  if (!currentKey) return;
-  localStorage.setItem('exile_hwid_resets_' + hashKey(currentKey), count);
-}
-
-function updateHwidButton(resetsUsed) {
-  const btn = document.getElementById('hwidResetBtn');
-  const resetsLeftEl = document.getElementById('hwidResetsLeft');
-
-  if (resetsUsed >= 1) {
-    resetsLeftEl.textContent = '0 remaining';
-    resetsLeftEl.style.color = 'var(--red)';
-    btn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-      Request HWID Reset
-    `;
-    btn.onclick = requestHwidReset;
-  } else {
-    resetsLeftEl.textContent = '1 remaining';
-    resetsLeftEl.style.color = 'var(--green)';
-    btn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-      Reset HWID (Free)
-    `;
-    btn.onclick = resetHwid;
-  }
-}
-
-window.resetHwid = async function() {
-  const btn = document.getElementById('hwidResetBtn');
-  btn.disabled = true;
-  btn.innerHTML = `<div class="spinner" style="width:14px;height:14px;border-width:2px;"></div> Resetting...`;
-
+/* A newly linked key can unlock a download, and only the server knows that. The key itself is
+   already on the page, so if this second look fails nothing is lost: it is right on the next visit. */
+async function refreshAfterLink(uid) {
+  let me;
   try {
-    // Store reset in Firestore
-    try {
-      const keyHash = hashKey(currentKey);
-      await setDoc(doc(db, 'hwid_resets', keyHash), {
-        key: currentKey,
-        count: 1,
-        resetAt: serverTimestamp(),
-        type: 'self'
-      });
-    } catch (e) { /* Firestore write may fail without auth, fall back to localStorage */ }
-
-    setResetsUsed(1);
-
-    btn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
-      HWID Reset — Processing
-    `;
-    btn.style.borderColor = 'rgba(34, 197, 94, 0.3)';
-    btn.style.color = 'var(--green)';
-
-    setTimeout(() => {
-      btn.disabled = false;
-      btn.style.borderColor = '';
-      btn.style.color = '';
-      updateHwidButton(1);
-    }, 3000);
-
+    me = await api('me');
   } catch (e) {
-    btn.disabled = false;
-    btn.innerHTML = `Reset failed — try again`;
-    btn.style.color = 'var(--red)';
-    setTimeout(() => updateHwidButton(getResetsUsed()), 3000);
+    return;
   }
-};
-
-function requestHwidReset() {
-  const btn = document.getElementById('hwidResetBtn');
-  btn.disabled = true;
-
-  // Store request in Firestore
-  try {
-    addDoc(collection(db, 'hwid_reset_requests'), {
-      key: currentKey,
-      requestedAt: serverTimestamp(),
-      status: 'pending'
-    });
-  } catch (e) { /* non-critical */ }
-
-  btn.innerHTML = `
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
-    Request Submitted
-  `;
-  btn.style.borderColor = 'rgba(34, 197, 94, 0.3)';
-  btn.style.color = 'var(--green)';
-
-  setTimeout(() => {
-    btn.disabled = false;
-    btn.style.borderColor = '';
-    btn.style.color = '';
-    updateHwidButton(getResetsUsed());
-  }, 5000);
+  if (loadedFor !== uid) return;
+  data = { keys: me.keys, orders: me.orders, downloads: me.downloads };
+  renderAll();
 }
 
-// ── Cheat Status ──
+// ---- Downloads ----
+function downloadRow(d, index) {
+  const name = productName(d.productId);
+  const facts = [
+    d.version ? 'Version ' + d.version : '',
+    fileSize(d.size),
+    d.updatedAt ? 'Updated ' + dayDate(d.updatedAt) : ''
+  ].filter(Boolean);
+  const busy = busyDownload === d.productId;
 
-function renderCheatStatus() {
-  const now = new Date();
-  document.getElementById('lastUpdated').textContent = now.toLocaleDateString('en-US', {
-    year: 'numeric', month: 'short', day: 'numeric'
-  });
+  return `
+    <li class="dl-row">
+      <div class="dl-info">
+        <h3>${esc(name)}</h3>
+        <p class="dl-file">${esc(d.fileName)}</p>
+        <p class="dl-facts">${facts.map(esc).join('<span aria-hidden="true"> · </span>')}</p>
+      </div>
+      ${d.allowed
+        ? `<button type="button" class="btn btn-primary btn-sm" data-download="${index}"${busy ? ' disabled' : ''}>${busy ? 'Preparing…' : 'Download'}</button>`
+        : `<p class="dl-locked">You need an active key for ${esc(name)}. <a href="products.html" class="text-link">Buy now</a></p>`}
+      ${note(downloadNotes.get(d.productId))}
+    </li>`;
 }
 
-// ── Tabs ──
+function renderDownloads() {
+  $('downloadList').innerHTML = data.downloads.length
+    ? `<ul class="dl-list glass-card">${data.downloads.map(downloadRow).join('')}</ul>`
+    : '<div class="forum-empty">No downloads are available yet.</div>';
+}
 
-window.switchTab = function(tabName) {
-  document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.dash-tab-content').forEach(c => c.classList.remove('active'));
+// The server hands out a short-lived https address; preview mode hands out a link to this page itself.
+const isDownloadAddress = (url) => /^https:\/\//i.test(String(url)) || (isPreview && String(url).charAt(0) === '#');
 
-  document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
-  document.getElementById('tab-' + tabName).classList.add('active');
-};
+$('downloadList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-download]');
+  if (!btn || busyDownload) return;
+  const d = data.downloads[Number(btn.dataset.download)];
+  if (!d) return;
 
-// ── Order History ──
-
-async function loadOrders() {
-  const container = document.getElementById('ordersList');
-  const countEl = document.getElementById('orderCount');
-
+  const uid = loadedFor;
+  busyDownload = d.productId;
+  downloadNotes.delete(d.productId);
+  renderDownloads();
+  let result;
   try {
-    const q2 = query(collection(db, 'orders'), orderBy('date', 'desc'));
-    const snap = await getDocs(q2);
-
-    // Filter orders matching current key
-    const orders = snap.docs
-      .map(d => ({ id: d.id, ...d.data() }))
-      .filter(o => o.key === currentKey);
-
-    countEl.textContent = orders.length + ' order' + (orders.length !== 1 ? 's' : '');
-
-    if (orders.length === 0) {
-      container.innerHTML = `
-        <div style="text-align:center;padding:40px 0;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="40" height="40" style="color:var(--text-tertiary);margin-bottom:12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <p style="font-size:0.82rem;color:var(--text-tertiary);">No orders found for this license key.</p>
-        </div>`;
-      return;
-    }
-
-    container.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        ${orders.map(o => `
-          <div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border:1px solid var(--border-glass);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-              <span style="font-size:0.82rem;font-weight:600;">${esc(o.product || 'Exile RR')}</span>
-              <span style="font-size:0.68rem;color:var(--text-tertiary);">${formatDate(o.date)}</span>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:0.75rem;color:var(--text-tertiary);">
-                ${esc(o.delivery === 'delivered' ? 'Delivered' : o.delivery === 'pending' ? 'Pending' : o.delivery || '—')}
-              </span>
-              <span style="font-size:0.82rem;font-weight:600;color:var(--text-primary);">${o.amount ? '$' + Number(o.amount).toFixed(2) : '—'}</span>
-            </div>
-          </div>
-        `).join('')}
-      </div>`;
-  } catch (e) {
-    container.innerHTML = '<p style="font-size:0.82rem;color:var(--text-tertiary);text-align:center;padding:40px 0;">Unable to load order history.</p>';
+    const answer = await api('download', { productId: d.productId });
+    if (!isDownloadAddress(answer.url)) throw new Error('The download link wasn’t valid. Try again.');
+    result = { url: answer.url, note: { text: `Your download of ${answer.fileName} is starting.`, isError: false } };
+  } catch (err) {
+    result = { url: null, note: { text: errorText(err), isError: true } };
   }
+  if (loadedFor !== uid) return;
+  busyDownload = null;
+  downloadNotes.set(d.productId, result.note);
+  renderDownloads();
+  if (result.url) window.location.href = result.url;
+});
+
+// ---- Setup guide: whatever steps the catalog holds for each product they have a key for ----
+function guideFor(product) {
+  const requirements = product.requirements.length
+    ? `<h4>Before you start</h4>
+       <ul class="guide-reqs">${product.requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`
+    : '';
+  const steps = product.setupSteps.length
+    ? `<h4>Steps</h4>
+       <ol class="guide-steps">${product.setupSteps.map(step => `
+         <li>
+           <strong>${esc(step.title)}</strong>
+           ${step.text ? `<p>${esc(step.text)}</p>` : ''}
+           ${step.code ? `<div class="code-block"><pre><code>${esc(step.code)}</code></pre>${copyButton(step.code, 'command')}</div>` : ''}
+         </li>`).join('')}
+       </ol>`
+    : '';
+  return `
+    <article class="guide dash-panel glass-card">
+      <h3>${esc(product.name)}</h3>
+      ${requirements || steps
+        ? requirements + steps
+        : `<p>Setup steps for ${esc(product.name)} haven’t been published yet.</p>`}
+    </article>`;
 }
 
-// ── Settings ──
-
-function loadSettings() {
-  if (!currentKey) return;
-
-  const masked = currentKey.substring(0, 10) + '••••••••••' + currentKey.substring(currentKey.length - 5);
-  document.getElementById('settingsKey').textContent = masked;
-
-  const subs = (currentInfo && currentInfo.subscriptions) || [];
-  document.getElementById('settingsSub').textContent = subs.length > 0 ? (subs[0].subscription || 'Default') : 'Default';
-  document.getElementById('settingsResets').textContent = getResetsUsed() + ' / 1';
+function renderGuide() {
+  const products = ownedProducts().map(id => catalog[id]).filter(Boolean);
+  $('guideList').innerHTML = products.length
+    ? products.map(guideFor).join('')
+    : '<div class="forum-empty">The setup steps for your product show here once you have a key.</div>';
 }
 
-// ── Reseller ──
+// ---- Order history ----
+function orderCard(o) {
+  const delivered = o.status === 'delivered';
+  const facts = [
+    ['Product', productName(o.productId)],
+    ['Length', o.planDays ? planLabel(o.planDays) : ''],
+    ['Paid', typeof o.price === 'number' ? money(o.price) : ''],
+    ['Discount code', o.discountCode || ''],
+    ['Date', o.createdAt ? dayDate(o.createdAt) : '']
+  ].filter(([, value]) => value);
 
-async function checkReseller() {
-  if (!currentKey) return;
-
-  try {
-    const keyHash = hashKey(currentKey);
-    const snap = await getDoc(doc(db, 'resellers', keyHash));
-
-    if (snap.exists()) {
-      resellerData = snap.data();
-      document.getElementById('resellerTab').style.display = '';
-      document.getElementById('settingsType').textContent = 'Reseller (' + (RESELLER_TIERS[resellerData.tier]?.name || 'Bronze') + ')';
-      renderReseller();
-    }
-  } catch (e) { /* not a reseller or Firestore error */ }
+  return `
+    <li class="order-card">
+      <div class="order-head">
+        <h3>Order ${esc(o.id)}</h3>
+        <span class="chip ${delivered ? 'chip--solved' : 'chip--pinned'}">${delivered ? 'Delivered' : 'Pending'}</span>
+      </div>
+      <dl class="order-facts">
+        ${facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}
+      </dl>
+      ${o.key
+        ? keyBox(o.key)
+        : '<p class="order-wait">No key yet. It shows here, and is emailed to you, as soon as the order is delivered.</p>'}
+    </li>`;
 }
 
-function renderReseller() {
-  if (!resellerData) return;
-
-  const tier = RESELLER_TIERS[resellerData.tier] || RESELLER_TIERS.bronze;
-
-  document.getElementById('resellerBalance').textContent = '$' + (resellerData.balance || 0).toFixed(2);
-  document.getElementById('resellerTier').textContent = tier.name;
-  document.getElementById('resellerTier').style.color = tier.color;
-  document.getElementById('resellerDiscount').textContent = Math.round(tier.discount * 100) + '%';
-  document.getElementById('resellerKeyCount').textContent = resellerData.keysSold || 0;
-
-  updateBuyPrice();
-  loadResellerKeys();
+function renderOrders() {
+  $('orderList').innerHTML = data.orders.length
+    ? `<ul class="order-list glass-card">${data.orders.map(orderCard).join('')}</ul>`
+    : '<div class="forum-empty"><strong>No orders yet.</strong>Orders you place on this site are listed here. <a href="products.html" class="text-link">Buy now</a></div>';
 }
 
-window.updateBuyPrice = function() {
-  if (!resellerData) return;
+/* ---- Live status of the products they own ----
+   `site/status` (js/status.js) describes Exile RR, the one product on sale. Other products
+   get a line here once the status page publishes one for them. */
+const STATUS_PRODUCT = 'exile-rr';
+let watchingStatus = false;
+let stopStatus = null;
+let liveStatus = null;         // null until it arrives, then { status, meta } or { failed: true }
 
-  const tier = RESELLER_TIERS[resellerData.tier] || RESELLER_TIERS.bronze;
-  const duration = document.getElementById('buyDuration').value;
-  const qty = Math.max(1, parseInt(document.getElementById('buyQty').value, 10) || 1);
-  const basePrice = PRODUCT_PRICES[duration] || 5.99;
-  const discounted = basePrice * (1 - tier.discount);
-  const total = discounted * qty;
-  const savings = (basePrice * qty) - total;
+function stopWatchingStatus() {
+  if (stopStatus) stopStatus();
+  stopStatus = null;
+  watchingStatus = false;
+  liveStatus = null;
+}
 
-  document.getElementById('buyTotal').textContent = '$' + total.toFixed(2);
-  document.getElementById('buySavings').textContent = 'Save $' + savings.toFixed(2);
-};
-
-window.buyKeys = async function() {
-  if (!resellerData) return;
-
-  const tier = RESELLER_TIERS[resellerData.tier] || RESELLER_TIERS.bronze;
-  const product = document.getElementById('buyProduct').value;
-  const duration = parseInt(document.getElementById('buyDuration').value, 10);
-  const qty = Math.max(1, parseInt(document.getElementById('buyQty').value, 10) || 1);
-  const basePrice = PRODUCT_PRICES[duration] || 5.99;
-  const discounted = basePrice * (1 - tier.discount);
-  const total = discounted * qty;
-
-  if (total > (resellerData.balance || 0)) {
-    showToast('Insufficient balance. Contact admin to add funds.');
+function renderStatus() {
+  const box = $('dashStatus');
+  if (!ownedProducts().includes(STATUS_PRODUCT)) {
+    stopWatchingStatus();
+    box.hidden = true;
+    return;
+  }
+  if (!watchingStatus) {
+    watchingStatus = true;
+    const gotStatus = (answer) => {
+      if (!watchingStatus) return;
+      liveStatus = answer;
+      if (data) renderStatus();
+    };
+    stopStatus = watchStatus(
+      (status, meta) => gotStatus(meta ? { status, meta } : { failed: true }),
+      () => gotStatus({ failed: true })
+    );
+  }
+  if (!liveStatus) {             // nothing to say until the status arrives
+    box.hidden = true;
     return;
   }
 
-  const btn = document.getElementById('buyKeysBtn');
-  btn.disabled = true;
-  btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;"></div> Processing...';
-
-  try {
-    const keyHash = hashKey(currentKey);
-    const keys = [];
-
-    for (let i = 0; i < qty; i++) {
-      const genKey = generateKey();
-      keys.push(genKey);
-
-      await addDoc(collection(db, 'reseller_keys'), {
-        resellerId: keyHash,
-        key: genKey,
-        product: product,
-        duration: duration + 'd',
-        createdAt: serverTimestamp(),
-        status: 'active',
-        customerHwid: null,
-        hwidResetCount: 0
-      });
-    }
-
-    // Update reseller balance and key count
-    resellerData.balance = (resellerData.balance || 0) - total;
-    resellerData.keysSold = (resellerData.keysSold || 0) + qty;
-
-    await setDoc(doc(db, 'resellers', keyHash), resellerData, { merge: true });
-
-    renderReseller();
-    showToast(qty + ' key' + (qty > 1 ? 's' : '') + ' purchased successfully!');
-
-  } catch (e) {
-    showToast('Error purchasing keys. Try again.');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-      Purchase Keys
-    `;
+  const name = productName(STATUS_PRODUCT);
+  if (liveStatus.failed) {
+    box.innerHTML = `<p>The live status of ${esc(name)} can’t be loaded right now. <a href="status.html" class="text-link">Check the status page</a> before you play.</p>`;
+    box.classList.remove('is-warning');
+    box.hidden = false;
+    return;
   }
-};
 
-async function loadResellerKeys() {
-  const container = document.getElementById('resellerKeysList');
-  const countEl = document.getElementById('myKeysCount');
+  const { status, meta } = liveStatus;
+  const updated = formatUpdated(status);
+  let advice = 'Check it before every session.';
+  if (status.cheatStatus === 'detected') advice = 'Don’t play until this shows Undetected again.';
+  if (status.cheatStatus === 'updating') advice = 'Wait for Undetected before you play.';
+  box.innerHTML = `
+    <a href="status.html" class="status-badge ${esc(meta.cls)}"><span class="dot"></span>${esc(meta.label)}</a>
+    <p><strong>${esc(name)} status.</strong> ${esc(advice)}${updated ? ` <span class="dash-status-time">Updated ${esc(updated)}.</span>` : ''}</p>`;
+  box.classList.toggle('is-warning', status.cheatStatus !== 'undetected');
+  box.hidden = false;
+}
 
-  try {
-    const keyHash = hashKey(currentKey);
-    const q2 = query(
-      collection(db, 'reseller_keys'),
-      where('resellerId', '==', keyHash),
-      orderBy('createdAt', 'desc')
-    );
-    const snap = await getDocs(q2);
+// ---- Copy buttons (keys and setup commands), anywhere on the page ----
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-copy]');
+  if (!btn) return;
+  const done = await copyText(btn.dataset.copy);
+  btn.textContent = done ? 'Copied' : 'Copy failed';
+  setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+});
 
-    const keys = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    countEl.textContent = keys.length + ' key' + (keys.length !== 1 ? 's' : '');
+document.querySelectorAll('[data-sign-out]').forEach(btn => btn.addEventListener('click', () => signOutUser()));
 
-    if (keys.length === 0) {
-      container.innerHTML = '<p style="font-size:0.82rem;color:var(--text-tertiary);text-align:center;padding:40px 0;">No keys purchased yet. Buy keys above to get started.</p>';
-      return;
-    }
+// ---- Start ----
+$('previewBanner').hidden = !isPreview;
 
-    container.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        ${keys.map(k => `
-          <div style="padding:14px 16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border:1px solid var(--border-glass);">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-              <div style="flex:1;min-width:200px;">
-                <code style="font-size:0.75rem;color:var(--red);user-select:all;">${esc(k.key)}</code>
-                <div style="display:flex;gap:8px;margin-top:6px;">
-                  <span style="font-size:0.65rem;padding:2px 8px;background:rgba(255,255,255,0.04);border-radius:4px;color:var(--text-tertiary);">${esc(k.product)}</span>
-                  <span style="font-size:0.65rem;padding:2px 8px;background:rgba(255,255,255,0.04);border-radius:4px;color:var(--text-tertiary);">${esc(k.duration)}</span>
-                  <span style="font-size:0.65rem;padding:2px 8px;border-radius:4px;${k.status === 'active' ? 'background:rgba(34,197,94,0.1);color:var(--green);' : 'background:rgba(239,68,68,0.1);color:var(--red);'}">${k.status || 'active'}</span>
-                </div>
-              </div>
-              <div style="display:flex;gap:8px;">
-                <button class="btn btn-ghost btn-sm" style="font-size:0.68rem;padding:6px 12px;" onclick="copyKey('${esc(k.key)}')">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  Copy
-                </button>
-                <button class="btn btn-ghost btn-sm" style="font-size:0.68rem;padding:6px 12px;" onclick="resetCustomerHwid('${k.id}')">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                  Reset
-                </button>
-              </div>
-            </div>
-          </div>
-        `).join('')}
-      </div>`;
-  } catch (e) {
-    container.innerHTML = '<p style="font-size:0.82rem;color:var(--text-tertiary);text-align:center;padding:40px 0;">Unable to load keys.</p>';
+watchSession((session) => {
+  if (!session) {
+    forgetAccount();
+    showGate('gateSignedOut');
+    return;
   }
-}
-
-window.copyKey = function(key) {
-  navigator.clipboard.writeText(key).then(() => {
-    showToast('Key copied to clipboard');
-  });
-};
-
-window.resetCustomerHwid = async function(keyDocId) {
-  try {
-    await addDoc(collection(db, 'hwid_reset_requests'), {
-      keyDocId: keyDocId,
-      requestedBy: hashKey(currentKey),
-      requestedAt: serverTimestamp(),
-      status: 'pending',
-      type: 'reseller'
-    });
-    showToast('HWID reset request submitted');
-  } catch (e) {
-    showToast('Error submitting reset request');
+  if (!session.name || !session.verified) {
+    forgetAccount();
+    $('gateEmail').textContent = session.email;
+    showGate(session.name ? 'gateUnverified' : 'gateNoName');
+    return;
   }
-};
-
-// ── Logout ──
-
-window.logout = function() {
-  if (countdownInterval) clearInterval(countdownInterval);
-  sessionStorage.removeItem('exile_session');
-  sessionId = null;
-  currentKey = null;
-  currentInfo = null;
-  resellerData = null;
-  document.getElementById('authPanel').style.display = '';
-  document.getElementById('dashContent').style.display = 'none';
-  document.getElementById('licenseKey').value = '';
-  document.getElementById('authError').classList.remove('visible');
-  document.getElementById('resellerTab').style.display = 'none';
-  switchTab('overview');
-};
-
-// ── Helpers ──
-
-function hashKey(key) {
-  let hash = 0;
-  for (let i = 0; i < key.length; i++) {
-    const c = key.charCodeAt(i);
-    hash = ((hash << 5) - hash) + c;
-    hash |= 0;
-  }
-  return 'k' + Math.abs(hash).toString(36);
-}
-
-function generateKey() {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  const seg = () => Array.from({length: 5}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-  return `EXILE-${seg()}-${seg()}-${seg()}-${seg()}`;
-}
-
-function esc(s) {
-  if (s == null) return '';
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-function formatDate(d) {
-  if (!d) return '—';
-  return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-}
-
-function showToast(msg) {
-  let toast = document.getElementById('dashToast');
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'dashToast';
-    toast.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:14px 24px;background:rgba(10,10,10,0.95);border:1px solid var(--border-glass);border-radius:var(--radius-sm);color:var(--text-primary);font-size:0.82rem;font-family:var(--font-mono);z-index:9999;opacity:0;transform:translateY(10px);transition:all 0.3s ease;backdrop-filter:blur(20px);';
-    document.body.appendChild(toast);
-  }
-  toast.textContent = msg;
-  toast.style.opacity = '1';
-  toast.style.transform = 'translateY(0)';
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(10px)';
-  }, 3000);
-}
+  $('dashName').textContent = session.name;
+  if (loadedFor === session.uid) return;   // the same account again (a refreshed session): keep the page as it is
+  forgetAccount();
+  loadedFor = session.uid;
+  loadAccount();
+});

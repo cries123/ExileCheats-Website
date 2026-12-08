@@ -13,15 +13,15 @@ export const STATUS_META = {
 
 const DAY = 86400000;
 
-/* Days undetected counts up on its own from the date the admin panel stored.
-   Older saves only have the number that was typed in, so fall back to that. */
+/* Days undetected is counted from the date the admin panel stored.
+   Without a saved date there is nothing to count from, so nothing is shown. */
 export function daysUndetected(status) {
   if (!status || status.cheatStatus !== 'undetected') return null;
   if (status.undetectedSince) {
     const since = new Date(status.undetectedSince).getTime();
     if (!Number.isNaN(since)) return Math.max(0, Math.floor((Date.now() - since) / DAY));
   }
-  return typeof status.daysUndetected === 'number' ? status.daysUndetected : null;
+  return null;
 }
 
 export function formatUpdated(status) {
