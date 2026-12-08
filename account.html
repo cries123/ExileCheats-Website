@@ -31,14 +31,12 @@
           <li><a href="status.html">Status</a></li>
           <li><a href="faq.html">FAQ</a></li>
           <li class="nav-only-mobile" data-auth="out"><a href="account.html" aria-current="page">Sign in</a></li>
-          <li class="nav-only-mobile" data-auth="out"><a href="account.html?mode=create">Create account</a></li>
           <li class="nav-only-mobile" data-auth="in" hidden><a href="dashboard.html">Dashboard</a></li>
         </ul>
       </nav>
 
       <div class="nav-cta">
-        <a href="account.html" class="btn btn-ghost btn-sm" data-auth="out" aria-current="page">Sign in</a>
-        <a href="account.html?mode=create" class="btn btn-primary btn-sm" data-auth="out">Create account</a>
+        <a href="account.html" class="btn btn-primary btn-sm" data-auth="out" aria-current="page">Sign in</a>
         <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span data-user-name>Dashboard</span>
@@ -109,14 +107,14 @@
                 <small>We send a link to confirm it, and your keys are emailed to this address. It is never shown on the forum.</small>
               </div>
               <div class="field">
-                <label for="createPassword">Password</label>
-                <input type="password" id="createPassword" autocomplete="new-password" minlength="8" required>
-                <small>At least 8 characters. Don’t reuse the password from your email or game accounts.</small>
-              </div>
-              <div class="field">
                 <label for="createName">Username</label>
                 <input type="text" id="createName" autocomplete="username" maxlength="20" required>
                 <small>Shown next to your forum posts. 3 to 20 letters, numbers or underscores. It can’t be changed later.</small>
+              </div>
+              <div class="field">
+                <label for="createPassword">Password</label>
+                <input type="password" id="createPassword" autocomplete="new-password" minlength="8" required>
+                <small>At least 8 characters. Don’t reuse the password from your email or game accounts.</small>
               </div>
               <button type="submit" class="btn btn-primary">Create account</button>
               <span class="form-error" id="createError" role="alert" hidden></span>

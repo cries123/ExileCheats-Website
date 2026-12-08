@@ -1,0 +1,55 @@
+/* ============================================================
+   Exile Cheats — what staff can be allowed to do.
+   The same list is in netlify/functions/lib/permissions.mjs (the
+   server's copy, which is the one that counts) and in the Firestore
+   and Storage rules. Keep all of them in step.
+
+   The owner (the one admin account) can do everything, and alone can
+   add staff, change roles and permissions, send test emails and use
+   the panel's settings.
+   ============================================================ */
+export const PERMISSION_GROUPS = Object.freeze([
+  {
+    id: 'support', label: 'Customer support', permissions: [
+      { id: 'customers.view', label: 'Look up customers and keys', help: 'Search by order, email, key or username and see the key’s details and staff log.' },
+      { id: 'keys.reset', label: 'Reset HWIDs', help: 'Unlock a key from its PC. Doesn’t use up the customer’s own reset.' },
+      { id: 'keys.time', label: 'Add or remove time', help: 'Change how long one key has left.' },
+      { id: 'keys.ban', label: 'Ban and unban keys', help: 'Stop or restart a key in KeyAuth.' },
+      { id: 'keys.time-all', label: 'Add time to every active key', help: 'The downtime make-good for everyone at once.' },
+      { id: 'chat.answer', label: 'Answer live chat', help: 'Reply to customers’ live chats (from the staff chat channel) and read past chats.' }
+    ]
+  },
+  {
+    id: 'forum', label: 'Forum moderation', permissions: [
+      { id: 'forum.moderate', label: 'Moderate the forum', help: 'Pin, lock, edit and delete threads and posts, post in News, and show the Staff badge.' },
+      { id: 'forum.ban', label: 'Ban forum users', help: 'Stop a member posting, or let them post again.' }
+    ]
+  },
+  {
+    id: 'store', label: 'Store', permissions: [
+      { id: 'orders.view', label: 'See orders', help: 'The order list and the overview’s sales figures.' },
+      { id: 'orders.manage', label: 'Create orders and resend keys', help: 'Make an order by hand and resend a delivery email.' },
+      { id: 'stock.manage', label: 'Manage key stock', help: 'Add keys to stock and remove unsold ones.' },
+      { id: 'codes.manage', label: 'Manage discount codes', help: 'Create, change and turn off codes.' }
+    ]
+  },
+  {
+    id: 'products', label: 'Products and status', permissions: [
+      { id: 'products.manage', label: 'Edit products and downloads', help: 'Details, plans and prices, requirements, setup steps and the download file.' },
+      { id: 'status.manage', label: 'Run the status page', help: 'Change a product’s status and post updates.' }
+    ]
+  }
+]);
+
+export const PERMISSIONS = Object.freeze(PERMISSION_GROUPS.flatMap(g => g.permissions.map(p => p.id)));
+
+/* The roles a new site starts with. The owner can change or delete them. */
+export const DEFAULT_ROLES = Object.freeze([
+  { id: 'support', name: 'Support', permissions: ['customers.view', 'keys.reset', 'keys.time', 'chat.answer', 'forum.moderate'] },
+  { id: 'moderator', name: 'Moderator', permissions: ['forum.moderate', 'forum.ban'] },
+  { id: 'manager', name: 'Manager', permissions: [...PERMISSIONS] }
+]);
+
+/* What a session may do: the owner everything, staff their list. */
+export const can = (session, permission) =>
+  Boolean(session && (session.owner || (Array.isArray(session.permissions) && session.permissions.includes(permission))));

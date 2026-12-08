@@ -1,4 +1,4 @@
-/* POST /api/admin-key-action — admin only,
+/* POST /api/admin-key-action — staff with keys.reset / keys.time / keys.ban,
    body { key, action, amount?, unit?, reason }.
    → { key: StaffKey }
    action: 'reset-hwid' | 'add-time' | 'remove-time' | 'ban' | 'unban'
@@ -14,6 +14,10 @@ import { createKeyAuth, keyauthConfigured, keyauthNotConfigured } from './lib/ke
 import { staffKey, recordChange } from './lib/staff.mjs';
 
 const ACTIONS = new Set(['reset-hwid', 'add-time', 'remove-time', 'ban', 'unban']);
+/* The staff permission each action needs (the owner has them all). */
+const NEEDS = Object.freeze({
+  'reset-hwid': 'keys.reset', 'add-time': 'keys.time', 'remove-time': 'keys.time', ban: 'keys.ban', unban: 'keys.ban'
+});
 
 function wholeNumber(value, min, max, what) {
   const n = Number(value);
@@ -81,6 +85,6 @@ export default handler(async ({ body, user }) => {
   const doc = await db.collection('account_keys').doc(key).get();
   const fresh = await createKeyAuth().lookupKey(key).catch(() => null);
   return { key: await staffKey(db, key, doc.exists ? doc.data() : {}, fresh) };
-}, { auth: 'admin' });
+}, { auth: 'staff', permission: (body) => NEEDS[body && body.action] });
 
 export const config = { path: '/api/admin-key-action' };

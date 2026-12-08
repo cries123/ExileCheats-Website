@@ -9,6 +9,21 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == 'nG3q2yxpVUZ2JGOMlpQHyIDPA0A2';
     }
 
+    // Staff. The server writes each member's permissions into staff_members/{uid}
+    // (role + "always allow" − "never allow", see netlify/functions/lib/permissions.mjs);
+    // the rules only read that list. The owner can do everything.
+    function can(permission) {
+      return isAdmin()
+        || (request.auth != null
+          && exists(/databases/$(database)/documents/staff_members/$(request.auth.uid))
+          && permission in get(/databases/$(database)/documents/staff_members/$(request.auth.uid)).data.permissions);
+    }
+
+    // Forum staff: the Staff badge, and pinning, locking, editing and deleting.
+    function isForumStaff() {
+      return can('forum.moderate');
+    }
+
     // An email + password account, confirmed or not. Enough to choose a username.
     function isAccount() {
       return request.auth != null
@@ -22,34 +37,57 @@ service cloud.firestore {
     }
 
     // ---------------- Site and shop ----------------
-    // Only site/status and site/stats are public (pages read them). Admin writes.
+    // Only site/status and site/stats are public (pages read them). The owner writes;
+    // staff who run the status page write site/status.
     match /site/{docId} {
       allow read: if docId in ['status', 'stats'] || isAdmin();
-      allow write: if isAdmin();
+      allow write: if isAdmin() || (docId == 'status' && can('status.manage'));
     }
 
-    // Incidents: public read for the status page, admin writes.
+    // Incidents: public read for the status page; written by whoever runs it.
     match /incidents/{incidentId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if can('status.manage');
     }
 
-    // Catalog: products, plans, prices and setup steps. Public read, admin writes.
+    // Catalog: products, plans, prices and setup steps. Public read; written by
+    // whoever may edit products.
     match /catalog/{productId} {
       allow read: if true;
+      allow write: if can('products.manage');
+    }
+
+    // Unsold license keys, discount codes and orders: staff with the permission.
+    // (Orders are written by the server; customers see theirs through /api/me.)
+    match /key_stock/{stockId} {
+      allow read: if can('stock.manage') || can('orders.view');
+      allow write: if can('stock.manage');
+    }
+    match /discount_codes/{code} {
+      allow read, write: if can('codes.manage');
+    }
+    match /orders/{orderId} {
+      allow read: if can('orders.view');
       allow write: if isAdmin();
     }
 
-    // Unsold license keys, discount codes and orders: the admin panel only.
-    // (Orders are written by the server; customers see theirs through /api/me.)
-    match /key_stock/{stockId} {
-      allow read, write: if isAdmin();
+    // Live chat: written by the server only (/api/chat-*). A customer reads their own chat
+    // as it happens; staff who answer live chat read all of them.
+    match /chats/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || can('chat.answer');
+      allow list: if can('chat.answer');
+      allow write: if false;
     }
-    match /discount_codes/{code} {
-      allow read, write: if isAdmin();
+    match /chat_messages/{messageId} {
+      allow read: if (request.auth != null && resource.data.chatId == request.auth.uid) || can('chat.answer');
+      allow write: if false;
     }
-    match /orders/{orderId} {
-      allow read, write: if isAdmin();
+
+    // The staff team: written by the server only (/api/staff-*). A member can read
+    // their own record, which is how the site knows what to show them.
+    match /staff_members/{uid} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow list, write: if false;
     }
 
     // Which account owns which key, and the email rate-limit log: the server only.
@@ -135,7 +173,7 @@ service cloud.firestore {
     function replyCounted(section, threadId) {
       let before = get(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data;
       let after = getAfter(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data;
-      return (isAdmin() || before.locked == false)
+      return (isForumStaff() || before.locked == false)
         && after.replyCount == before.replyCount + 1;
     }
 
@@ -188,7 +226,7 @@ service cloud.firestore {
         && request.resource.data.nameLower == request.resource.data.name.lower()
         && request.resource.data.createdAt == request.time
         && request.resource.data.postCount == 0
-        && request.resource.data.staff == isAdmin()
+        && request.resource.data.staff == isForumStaff()
         && (isAdmin() || !reservedName(request.resource.data.nameLower))
         && getAfter(/databases/$(database)/documents/forum_usernames/$(request.resource.data.nameLower)).data.uid == uid;
 
@@ -224,8 +262,8 @@ service cloud.firestore {
 
     // Staff ban and unban. A member can see their own ban, so the site can tell them.
     match /forum_bans/{uid} {
-      allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
-      allow list, write: if isAdmin();
+      allow get: if can('forum.ban') || (request.auth != null && request.auth.uid == uid);
+      allow list, write: if can('forum.ban');
     }
 
     match /forum_sections/{section}/threads/{threadId} {
@@ -234,13 +272,13 @@ service cloud.firestore {
       // The opening post lives on the thread itself. Only staff can start threads in News.
       allow create: if canPost()
         && validSection(section)
-        && (section != 'news' || isAdmin())
+        && (section != 'news' || isForumStaff())
         && request.resource.data.keys().hasOnly(['title', 'body', 'keywords', 'authorId', 'authorName', 'staff', 'createdAt', 'lastPostAt', 'lastPostName', 'replyCount', 'pinned', 'locked', 'solved'])
         && validTitle(request.resource.data.title)
         && validBody(request.resource.data.body)
         && validKeywords(request.resource.data.keywords)
         && request.resource.data.authorId == request.auth.uid
-        && request.resource.data.staff == isAdmin()
+        && request.resource.data.staff == isForumStaff()
         && request.resource.data.createdAt == request.time
         && request.resource.data.lastPostAt == request.time
         && request.resource.data.lastPostName == request.resource.data.authorName
@@ -250,10 +288,10 @@ service cloud.firestore {
         && request.resource.data.solved == false
         && stampedBy(section + '/' + threadId);
 
-      // Staff can change anything. On an open thread a member can do exactly three things:
+      // Forum staff can change anything. On an open thread a member can do exactly three things:
       // count their own new reply, edit their own opening post, or mark their own thread
       // solved. The last two at most once every 10 seconds per thread.
-      allow update: if isAdmin()
+      allow update: if isForumStaff()
         || (canPost()
           && resource.data.locked == false
           && (
@@ -276,7 +314,7 @@ service cloud.firestore {
               && cooledDown(resource.data, 'solvedAt', 10))
           ));
 
-      allow delete: if isAdmin();
+      allow delete: if isForumStaff();
 
       match /posts/{postId} {
         allow read: if true;
@@ -285,14 +323,14 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['body', 'authorId', 'authorName', 'staff', 'createdAt'])
           && validBody(request.resource.data.body)
           && request.resource.data.authorId == request.auth.uid
-          && request.resource.data.staff == isAdmin()
+          && request.resource.data.staff == isForumStaff()
           && request.resource.data.createdAt == request.time
           && stampedBy(section + '/' + threadId + '/' + postId)
           && replyCounted(section, threadId);
 
         // Members can reword their own reply while the thread is open, at most once every
         // 10 seconds per reply.
-        allow update: if isAdmin()
+        allow update: if isForumStaff()
           || (canPost()
             && resource.data.authorId == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'editedAt'])
@@ -301,7 +339,7 @@ service cloud.firestore {
             && cooledDown(resource.data, 'editedAt', 10)
             && get(/databases/$(database)/documents/forum_sections/$(section)/threads/$(threadId)).data.locked == false);
 
-        allow delete: if isAdmin();
+        allow delete: if isForumStaff();
       }
     }
 

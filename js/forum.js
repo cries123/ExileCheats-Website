@@ -147,6 +147,8 @@ const FORMAT_HINT = 'Links become clickable. Put settings or logs between two li
 
 // The session the page is currently showing; pages re-render what depends on it.
 let me = null;
+// May ban forum users: the owner, or staff given "Ban forum users".
+const mayBan = () => !!(me && Array.isArray(me.permissions) && me.permissions.includes('forum.ban'));
 const sessionViews = [];
 const onSession = (fn) => sessionViews.push(fn);
 const renderSessionViews = () => sessionViews.forEach(fn => fn());
@@ -828,7 +830,7 @@ function initProfile() {
   function renderTools() {
     const tools = $('profileTools');
     if (!tools || !profile) return;
-    const show = !!(me && me.isStaff && me.uid !== uid && !profile.staff);
+    const show = !!(mayBan() && me.uid !== uid && !profile.staff);
     tools.hidden = !show;
     if (!show) return;
     tools.innerHTML = `<span>Staff tools</span>
@@ -853,7 +855,7 @@ function initProfile() {
   }
 
   async function refreshBan() {
-    banned = !!(profile && me && me.isStaff) && await isBanned(uid);
+    banned = !!(profile && mayBan()) && await isBanned(uid);
     renderTools();
   }
 

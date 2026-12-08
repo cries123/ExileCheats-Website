@@ -293,6 +293,40 @@ function step(number, html) {
 }
 
 /* Sample data for previews and for the admin's "send me a test" button. */
+/* ---- A staff reply in live chat, for a customer who has left the site ---- */
+export function chatReplyEmail({ staffName, body }) {
+  const name = String(staffName || 'The Exile team');
+  const reply = String(body || '');
+  const link = `${siteUrl()}/?chat=1`;
+  const subject = `${name} replied to your chat`;
+  const html = layout({
+    title: subject,
+    preheader: reply.slice(0, 120),
+    heading: 'New reply in your chat',
+    body: [
+      paragraph(`${esc(name)} from the Exile Cheats team replied:`),
+      `<div style="margin:0 0 20px 0;padding:14px 16px;border-left:3px solid ${C.border};font-family:${FONT};font-size:15px;line-height:1.6;color:${C.text};white-space:pre-wrap;">${esc(reply)}</div>`,
+      button('Open the chat', link),
+      paragraph('Reply in the chat on the site. Replies to this email aren’t read.')
+    ].join('\n')
+  });
+  const text = [
+    'New reply in your chat',
+    '',
+    `${name} from the Exile Cheats team replied:`,
+    '',
+    reply,
+    '',
+    'Open the chat:',
+    link,
+    '',
+    'Reply in the chat on the site. Replies to this email aren’t read.',
+    '',
+    textFooter()
+  ].join('\n');
+  return { subject, html, text };
+}
+
 export function sampleEmail(template) {
   const site = siteUrl();
   if (template === 'verify') {

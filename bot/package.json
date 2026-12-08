@@ -1,0 +1,14 @@
+{
+  "name": "exilecheats-chat-bot",
+  "private": true,
+  "type": "module",
+  "description": "Relays staff replies from the Discord chat channel to exilecheats.net live chat.",
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test relay.test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "discord.js": "^14.16.0"
+  }
+}

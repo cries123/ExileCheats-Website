@@ -1,8 +1,12 @@
 /* ============================================================
    Exile Cheats — behaviour shared by every public page:
-   the top menu and the FAQ accordion.
+   the top menu, the FAQ accordion and the live chat button.
    ============================================================ */
 (function () {
+  // Where this script was loaded from (a /v/<hash>/ copy after the build): chat.js and
+  // chat.css are fetched from the same place, so they match this version of the site.
+  var scriptUrl = document.currentScript && document.currentScript.src;
+
   // ---- Menu buttons: "Log in / Sign up", or the member's name once signed in ----
   // forum-data.js leaves the name in this browser; pages that never load it read it here.
   var paintMenu = function () {
@@ -80,4 +84,30 @@
       }
     });
   });
+
+  // ---- Live chat: a button on every page; the box (js/chat.js) loads on the first press,
+  // or at once from a ?chat=1 link. A page can opt out with <body data-no-chat>. ----
+  if (scriptUrl && !document.body.hasAttribute('data-no-chat')) {
+    var chatCss = document.createElement('link');
+    chatCss.rel = 'stylesheet';
+    chatCss.href = new URL('../css/chat.css', scriptUrl).href;
+    document.head.appendChild(chatCss);
+
+    var launcher = document.createElement('button');
+    launcher.type = 'button';
+    launcher.className = 'chat-launcher';
+    launcher.setAttribute('aria-expanded', 'false');
+    launcher.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span>';
+    document.body.appendChild(launcher);
+
+    var loadChat = function () {
+      launcher.removeEventListener('click', loadChat);
+      var script = document.createElement('script');
+      script.type = 'module';
+      script.src = new URL('chat.js', scriptUrl).href;
+      document.body.appendChild(script);
+    };
+    launcher.addEventListener('click', loadChat);
+    if (/[?&]chat=1(&|$)/.test(location.search)) loadChat();
+  }
 })();

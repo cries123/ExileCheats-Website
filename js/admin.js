@@ -1,8 +1,11 @@
 /* ============================================================
-   Exile Cheats — admin panel.
+   Exile Cheats — staff tools, inside the dashboard.
 
-   Signs in with Firebase Auth (default app) and edits the
-   documents the rest of the site reads:
+   dashboard.js loads this file for staff only and calls
+   startStaffTools() with what the signed-in account may do. Each
+   page shows only with its permission (js/staff-permissions.js);
+   the Firestore and Storage rules and the server check the same.
+   It edits the documents the rest of the site reads:
      catalog/{productId}   products, plans, setup steps, download
      key_stock/{autoId}    license keys waiting to be sold
      discount_codes/{CODE} discount codes
@@ -12,13 +15,11 @@
    ============================================================ */
 
 import {
-  db, auth, app, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-  query, orderBy, limit, serverTimestamp,
-  signInWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword
-} from './firebase.js';
-import { writeBatch, runTransaction, startAfter } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js';
-import { EmailAuthProvider, reauthenticateWithCredential } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
-import { getStorage, ref as storageRef, uploadBytesResumable, deleteObject } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-storage.js';
+  db, app, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
+  query, orderBy, limit, serverTimestamp, writeBatch, runTransaction, startAfter,
+  getStorage, ref as storageRef, uploadBytesResumable, deleteObject
+} from './admin-db.js';
+import { api as callApi } from './api.js';
 import { DEFAULT_CATALOG, money, planLabel } from './catalog.js';
 
 // ---- Constants ----
@@ -65,6 +66,8 @@ const editor = { id: null, draft: null, dirty: false };
 let codeEditing = null;      // code being edited, or null when creating
 let uploadTask = null;
 let panelStarted = false;
+let staffEmail = '';
+let staffCan = () => false;  // (permission) -> boolean, set by startStaffTools
 let storage = null;
 
 // ---- Small helpers ----
@@ -216,123 +219,30 @@ function firestoreMessage(e, doing) {
 }
 
 // ---- Server calls ----
-/* Preview mode: on localhost with ?preview=1 (the switch the rest of the site uses), server calls are
-   answered by js/api-preview.js from this tab's sample data and nothing is sent. Sign-in and the
-   Firestore pages still use the real project, so only the /api/* tools are pretend. */
-const PREVIEW_FLAG = 'exile:forumPreview';
-const PREVIEW = (() => {
+/* POST /api/<name> as the signed-in account, through js/api.js (which answers from
+   js/api-preview.js in preview mode). Always resolves to { ok, code, message, ... }. */
+async function api(name, body = {}) {
   try {
-    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return false;
-    const asked = new URLSearchParams(location.search).get('preview');
-    if (asked === '1') sessionStorage.setItem(PREVIEW_FLAG, '1');
-    if (asked === '0') sessionStorage.removeItem(PREVIEW_FLAG);
-    return sessionStorage.getItem(PREVIEW_FLAG) === '1';
-  } catch (e) {
-    return false;
-  }
-})();
-
-async function previewCall(name, body) {
-  try {
-    const { previewApi } = await import('./api-preview.js');
-    return { ok: true, ...(await previewApi(name, body)) };
+    return { ok: true, ...(await callApi(name, body)) };
   } catch (e) {
     return { ok: false, code: (e && e.code) || 'unknown', message: (e && e.message) || 'Something went wrong. Try again.' };
   }
 }
 
-/* POST /api/<name> as the signed-in admin. Always resolves to { ok, code, message, ... }.
-   A reply that isn't the server's JSON means the functions aren't deployed. */
-async function api(name, body = {}) {
-  const user = auth.currentUser;
-  if (!user) return { ok: false, code: 'unauthenticated', message: 'Your session ended. Sign in again.' };
-  if (PREVIEW) return previewCall(name, body);
-  let res;
-  try {
-    const token = await user.getIdToken();
-    res = await fetch('/api/' + name, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify(body)
-    });
-  } catch (e) {
-    return { ok: false, code: 'network', message: "The server couldn't be reached. Check your connection and try again." };
-  }
-  let data = null;
-  try { data = await res.json(); } catch (e) { data = null; }
-  if (!data || typeof data !== 'object' || typeof data.ok !== 'boolean') {
-    return { ok: false, code: 'not-deployed', message: "The server side isn't switched on yet." };
-  }
-  if (!data.ok && !data.message) data.message = 'The server refused the request' + (data.code ? ' (' + data.code + ')' : '') + '.';
-  return data;
-}
-
-// ============================================================
-// Sign-in
-// ============================================================
-// The database rules and the server recognise the admin by UID. This comparison only decides
-// whether to show the panel: forum members have accounts in the same Firebase project, so
-// being signed in is not enough.
-const ADMIN_UID = 'nG3q2yxpVUZ2JGOMlpQHyIDPA0A2';
-const isAdminUser = (user) => !!user && !user.isAnonymous && user.uid === ADMIN_UID;
-
-async function adminLogin() {
-  const email = $('adminUser').value.trim();
-  const pass = $('adminPass').value;
-  const err = $('loginError');
-  err.classList.remove('visible');
-
-  let msg = '';
-  try {
-    const cred = await signInWithEmailAndPassword(auth, email, pass);
-    if (!isAdminUser(cred.user)) {
-      await signOut(auth);
-      msg = 'This account does not have admin access.';
-    }
-  } catch (e) {
-    msg = "That email and password don't match.";
-    if (e.code === 'auth/invalid-email' || e.code === 'auth/missing-email') msg = 'Enter a valid email address.';
-    else if (e.code === 'auth/missing-password') msg = 'Enter your password.';
-    else if (e.code === 'auth/too-many-requests') msg = 'Too many attempts. Wait a few minutes, then try again.';
-    else if (e.code === 'auth/network-request-failed') msg = "The sign-in service couldn't be reached. Check your connection.";
-  }
-  if (msg) {
-    err.textContent = msg;
-    err.classList.add('visible');
-  }
-}
-
-function adminLogout() {
-  if ((editor.dirty || uploadTask) && !confirm('You have unsaved product changes or an upload in progress. Sign out anyway?')) return;
-  editor.dirty = false;
-  if (uploadTask) uploadTask.cancel();
-  signOut(auth).then(() => location.reload());
-}
-
-async function showPanel() {
-  $('adminBoot').hidden = true;
-  $('adminLogin').hidden = true;
-  $('adminPanel').hidden = false;
-  if (panelStarted) return;
-  panelStarted = true;
-  $('settingsUser').value = auth.currentUser.email || '';
-  $('emailsTo').textContent = auth.currentUser.email || 'your admin address';
-  await loadAll();
-}
-
-function showLogin() {
-  $('adminBoot').hidden = true;
-  $('adminPanel').hidden = true;
-  $('adminLogin').hidden = false;
-}
-
 // ============================================================
 // Loading
 // ============================================================
-async function loadAll() {
-  setLoading(true);
+async function loadAll(quiet = false) {
+  // The first load runs behind the dashboard without covering it; Refresh shows the overlay.
+  if (quiet !== true) setLoading(true);
   try {
-    await Promise.all([loadCatalogDocs(), loadStock(), loadOrders(true), loadCodes(), loadStatus(), loadIncidents()]);
+    const loads = [loadCatalogDocs()];
+    if (staffCan('stock.manage')) loads.push(loadStock());
+    if (staffCan('orders.view')) loads.push(loadOrders(true));
+    if (staffCan('codes.manage')) loads.push(loadCodes());
+    if (staffCan('status.manage') || staffCan('orders.view')) loads.push(loadStatus());
+    if (staffCan('status.manage')) loads.push(loadIncidents());
+    await Promise.all(loads);
     await findLegacyPlans();
     if (!editor.dirty) {
       const ids = Object.keys(state.catalog);
@@ -340,7 +250,7 @@ async function loadAll() {
     }
     renderAll();
   } finally {
-    setLoading(false);
+    if (quiet !== true) setLoading(false);
   }
 }
 
@@ -443,7 +353,7 @@ async function loadIncidents() {
    The current rules deny that read, in which case the built-in defaults simply stay. */
 async function findLegacyPlans() {
   state.legacyPlans = null;
-  if (state.catalogSaved['exile-rr'] || state.errors.catalog) return;
+  if (!staffCan('products.manage') || state.catalogSaved['exile-rr'] || state.errors.catalog) return;
   try {
     const snap = await getDocs(collection(db, LEGACY_PRICES_COLLECTION));
     const byDays = new Map();
@@ -464,25 +374,6 @@ async function findLegacyPlans() {
 // ============================================================
 // Navigation
 // ============================================================
-function switchPage(page) {
-  const target = document.querySelector(`.admin-page[id="page-${CSS.escape(page)}"]`);
-  if (!target) return;
-  document.querySelectorAll('.admin-page').forEach(p => p.classList.toggle('active', p === target));
-  document.querySelectorAll('.sidebar-nav-item[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-  closeSidebar();
-  window.scrollTo(0, 0);
-}
-
-function toggleSidebar() {
-  const open = $('adminSidebar').classList.toggle('open');
-  $('sidebarBackdrop').classList.toggle('visible', open);
-}
-
-function closeSidebar() {
-  $('adminSidebar').classList.remove('open');
-  $('sidebarBackdrop').classList.remove('visible');
-}
-
 function openModal(id) { document.getElementById(id).classList.add('visible'); }
 function closeModal(id) { document.getElementById(id).classList.remove('visible'); }
 
@@ -1207,7 +1098,7 @@ function renderSelects() {
 }
 
 function fillPlanSelect(select, productId, withStock) {
-  const counts = withStock ? stockCounts() : null;
+  const counts = withStock && staffCan('stock.manage') ? stockCounts() : null;
   const options = plansOf(productId).map(p => {
     let label = `${planLabel(p.days)}, ${money(p.price)}`;
     if (counts) {
@@ -1920,7 +1811,8 @@ function custCard(match, i) {
   const st = KEY_STATES[k.state] || KEY_STATES.unknown;
   const open = cust.open && cust.open.key === k.key ? cust.open.action : null;
   const banAction = k.state === 'banned' ? 'unban' : 'ban';
-  const actions = ['reset-hwid', 'add-time', 'remove-time', banAction];
+  const needs = { 'reset-hwid': 'keys.reset', 'add-time': 'keys.time', 'remove-time': 'keys.time', ban: 'keys.ban', unban: 'keys.ban' };
+  const actions = ['reset-hwid', 'add-time', 'remove-time', banAction].filter(a => staffCan(needs[a]));
   const labels = { 'reset-hwid': 'Reset HWID', 'add-time': 'Add time', 'remove-time': 'Remove time', ban: 'Ban', unban: 'Unban' };
   const blocked = actions.map(a => actionBlock(k, a));
   const reasons = [...new Set(blocked.filter(Boolean))];
@@ -1951,7 +1843,7 @@ function custCard(match, i) {
         <button type="button" class="btn btn-ghost btn-sm" data-cust="copy">Copy</button>
       </div>
       <dl class="cust-facts">${facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
-      <div class="cust-actions" role="group" aria-label="Change this key">
+      <div class="cust-actions" role="group" aria-label="Change this key"${actions.length ? '' : ' hidden'}>
         ${actions.map((a, n) => `<button type="button" class="btn btn-sm ${a === open ? 'btn-primary' : 'btn-ghost'}" data-cust="open" data-action="${a}"${blocked[n] ? ' disabled' : ''}${a === open ? ' aria-pressed="true"' : ''}>${labels[a]}</button>`).join('')}
       </div>
       ${reasons.length ? `<p class="cust-hint">${reasons.map(esc).join(' ')}</p>` : ''}
@@ -2131,69 +2023,31 @@ async function sendTestEmail(template) {
   buttons.forEach(b => { b.disabled = true; });
   const res = await api('admin-test-email', { template });
   buttons.forEach(b => { b.disabled = false; });
-  if (res.ok) setMsg(msg, `The ${TEMPLATE_NAMES[template]} email was sent to ${auth.currentUser ? auth.currentUser.email : 'your admin address'}. Check the inbox and the spam folder.`, 'ok');
+  if (res.ok) setMsg(msg, `The ${TEMPLATE_NAMES[template]} email was sent to ${staffEmail || 'your email address'}. Check the inbox and the spam folder.`, 'ok');
   else setMsg(msg, res.message, 'error');
-}
-
-// ============================================================
-// Settings
-// ============================================================
-async function changePassword() {
-  const msg = $('settingsMsg');
-  const user = auth.currentUser;
-  const current = $('settingsCurrentPass').value;
-  const next = $('settingsPass').value;
-  setMsg(msg, '');
-  if (!user) { setMsg(msg, 'Your session ended. Sign in again.', 'error'); return; }
-  if (!current) { setMsg(msg, 'Enter your current password.', 'error'); return; }
-  if (next.length < 8) { setMsg(msg, 'The new password needs at least 8 characters.', 'error'); return; }
-  if (next === current) { setMsg(msg, 'The new password is the same as the current one.', 'error'); return; }
-
-  try {
-    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, current));
-    await updatePassword(user, next);
-  } catch (e) {
-    let text = 'The password was not changed' + (e && e.code ? ' (' + e.code + ')' : '') + '. Try again.';
-    if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') text = 'The current password is wrong. The password was not changed.';
-    else if (e.code === 'auth/requires-recent-login') text = 'For safety, sign out, sign back in, then change the password straight away.';
-    else if (e.code === 'auth/weak-password') text = 'That password is too weak. Use at least 8 characters.';
-    else if (e.code === 'auth/too-many-requests') text = 'Too many attempts. Wait a few minutes, then try again.';
-    else if (e.code === 'auth/network-request-failed') text = "The sign-in service couldn't be reached. Check your connection.";
-    setMsg(msg, text, 'error');
-    return;
-  }
-  $('settingsCurrentPass').value = '';
-  $('settingsPass').value = '';
-  setMsg(msg, 'Password changed. Use the new one next time you sign in.', 'ok');
 }
 
 // ============================================================
 // Wiring
 // ============================================================
-function init() {
-  onAuthStateChanged(auth, (user) => {
-    // Other pages may leave a non-admin session on this Firebase app; that is not an admin session.
-    if (isAdminUser(user)) showPanel();
-    else showLogin();
-  });
+/* True while a product edit is unsaved or a file is uploading: the dashboard asks before signing out. */
+export function hasUnsavedWork() {
+  return Boolean(editor.dirty || uploadTask);
+}
 
-  // Sign-in and sign-out
-  $('loginForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    busy($('loginBtn'), adminLogin);
-  });
-  $('logoutBtn').addEventListener('click', adminLogout);
+/* Called once by dashboard.js for a staff account.
+   can(permission) says what the account may do; email is where test emails go. */
+export async function startStaffTools({ can, email }) {
+  if (panelStarted) return;
+  panelStarted = true;
+  staffCan = can;
+  staffEmail = email || '';
+  $('emailsTo').textContent = staffEmail || 'your email address';
+  wire();
+  await loadAll(true);
+}
 
-  // Navigation
-  document.querySelectorAll('.sidebar-nav-item[data-page]').forEach(btn => {
-    btn.addEventListener('click', () => switchPage(btn.dataset.page));
-  });
-  document.querySelectorAll('[data-goto]').forEach(btn => {
-    btn.addEventListener('click', () => switchPage(btn.dataset.goto));
-  });
-  $('mobileMenuBtn').addEventListener('click', toggleSidebar);
-  $('sidebarBackdrop').addEventListener('click', closeSidebar);
-
+function wire() {
   // Modals
   document.querySelectorAll('.modal-overlay').forEach(overlay => {
     overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('visible'); });
@@ -2301,12 +2155,6 @@ function init() {
     if (btn && !btn.disabled) sendTestEmail(btn.dataset.template);
   });
 
-  // Settings
-  $('passwordForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    busy($('settingsPassBtn'), changePassword);
-  });
-
   window.addEventListener('beforeunload', (e) => {
     if (editor.dirty || uploadTask) {
       e.preventDefault();
@@ -2314,5 +2162,3 @@ function init() {
     }
   });
 }
-
-init();

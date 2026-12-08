@@ -1,4 +1,4 @@
-/* POST /api/admin-resend-delivery — admin only, body { orderId }.
+/* POST /api/admin-resend-delivery — staff with orders.manage, body { orderId }.
    → {}
    Sends the "your key" email for an existing order again. */
 import { handler, fail, requireString } from './lib/http.mjs';
@@ -34,6 +34,6 @@ export default handler(async ({ body }) => {
     try { await ref.update({ emailError: false }); } catch (e) { console.error('[admin-resend-delivery] could not clear the flag', e); }
   }
   return {};
-}, { auth: 'admin' });
+}, { auth: 'staff', permission: 'orders.manage' });
 
 export const config = { path: '/api/admin-resend-delivery' };

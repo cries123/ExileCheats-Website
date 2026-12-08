@@ -5,7 +5,9 @@
    sent anywhere, and passwords are not stored at all. It follows
    the same rules as the real site so the pages behave the same.
    In preview:
-     • an email starting with "staff@" signs in as staff;
+     • an email starting with "staff@" signs in as the owner (everything);
+     • "support@", "mod@" and "manager@" sign in as staff with the
+       Support, Moderator or Manager role (js/staff-permissions.js);
      • an email starting with "new@" is an account whose address
        is not confirmed yet, until applyEmailAction('verifyEmail', …)
        is called (any code works); every other account is confirmed;
@@ -17,6 +19,18 @@ import {
   ForumError, PAGE_SIZE, POST_GAP_SECONDS, EDIT_GAP_SECONDS, SEARCH_MAX,
   checkName, checkThread, checkBody, keywordsOf, threadMatches
 } from './forum-shared.js';
+import { PERMISSIONS, DEFAULT_ROLES } from './staff-permissions.js';
+import { watchPreviewChat } from './chat-preview-store.js';
+
+// Preview staff: the start of the email picks the role.
+const PREVIEW_ROLE = { 'support@': 'support', 'mod@': 'moderator', 'manager@': 'manager' };
+function previewPermissions(email) {
+  const lower = email.toLowerCase();
+  if (staffEmail(lower)) return [...PERMISSIONS];
+  const start = Object.keys(PREVIEW_ROLE).find(prefix => lower.startsWith(prefix));
+  const role = start && DEFAULT_ROLES.find(r => r.id === PREVIEW_ROLE[start]);
+  return role ? [...role.permissions] : [];
+}
 
 const STORE_KEY = 'exile:forumPreviewData:v3';
 const SESSION_KEY = 'exile:forumPreviewUser';
@@ -143,14 +157,17 @@ function currentSession() {
   const uid = uidFor(email);
   const data = load();
   const user = data.users[uid];
-  const isStaff = staffEmail(email);
+  const owner = staffEmail(email);
+  const permissions = previewPermissions(email);
   return {
     uid,
     email,
     name: user ? user.name : null,
-    isStaff,
+    owner,
+    permissions,
+    isStaff: permissions.includes('forum.moderate'),
     banned: !!data.bans[uid],
-    verified: isStaff || !startsUnverified(email) || !!(data.verified && data.verified[uid])
+    verified: owner || !startsUnverified(email) || !!(data.verified && data.verified[uid])
   };
 }
 
@@ -189,8 +206,15 @@ function requireStaff() {
   return me;
 }
 
+const mayBan = (me) => !!(me && me.permissions.includes('forum.ban'));
+function requireBanner() {
+  const me = currentSession();
+  if (!mayBan(me)) throw new ForumError('permission-denied', 'Only staff can do that.');
+  return me;
+}
+
 function checkPace(me, data) {
-  if (me.isStaff) return;
+  if (me.owner) return;   // as in the rules: only the owner skips the wait between posts
   const wait = Math.ceil(((data.users[me.uid].lastPostAt || 0) + POST_GAP_SECONDS * 1000 - Date.now()) / 1000);
   if (wait > 0) {
     throw new ForumError('forum/too-fast', `You’re posting too fast. Try again in ${wait} second${wait === 1 ? '' : 's'}.`);
@@ -217,8 +241,8 @@ function checkEmail(email) {
   return clean;
 }
 
-function takeName(uid, name, isStaff) {
-  const clean = checkName(name, { isStaff });
+function takeName(uid, name, isStaff, owner = isStaff) {
+  const clean = checkName(name, { isStaff: owner });
   const data = load();
   const taken = Object.entries(data.users).some(([id, u]) => id !== uid && u.name.toLowerCase() === clean.toLowerCase());
   if (taken) throw new ForumError('forum/name-taken', 'That username is taken. Pick another one.');
@@ -252,7 +276,7 @@ export async function signOutUser() {
 export async function chooseName(name) {
   const me = currentSession();
   if (!me) throw new ForumError('forum/signed-out', 'Sign in to do that.');
-  takeName(me.uid, name, me.isStaff);
+  takeName(me.uid, name, me.isStaff, me.owner);
   emit();
 }
 
@@ -480,14 +504,14 @@ export async function deletePost(slug, threadId, postId) {
 }
 
 export async function banUser(uid) {
-  requireStaff();
+  requireBanner();
   const data = load();
   data.bans[uid] = true;
   save(data);
 }
 
 export async function unbanUser(uid) {
-  requireStaff();
+  requireBanner();
   const data = load();
   delete data.bans[uid];
   save(data);
@@ -495,5 +519,12 @@ export async function unbanUser(uid) {
 
 export async function isBanned(uid) {
   const me = currentSession();
-  return !!(me && me.isStaff && load().bans[uid]);
+  return !!(mayBan(me) && load().bans[uid]);
+}
+
+// ---- Live chat (see js/chat-preview-store.js) ----
+export function watchChat(cb) {
+  const me = currentSession();
+  if (!me) { cb(null); return () => {}; }
+  return watchPreviewChat(me.uid, cb);
 }

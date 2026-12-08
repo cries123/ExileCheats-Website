@@ -1,0 +1,152 @@
+import { test, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import list, { config as listConfig } from '../staff-list.mjs';
+import saveMember, { config as saveMemberConfig } from '../staff-save-member.mjs';
+import removeMember, { config as removeMemberConfig } from '../staff-remove-member.mjs';
+import saveRole, { config as saveRoleConfig } from '../staff-save-role.mjs';
+import deleteRole, { config as deleteRoleConfig } from '../staff-delete-role.mjs';
+import lookup from '../admin-key-lookup.mjs';
+import action from '../admin-key-action.mjs';
+import createOrder from '../admin-create-order.mjs';
+import testEmail from '../admin-test-email.mjs';
+import me from '../me.mjs';
+import { effective } from '../lib/permissions.mjs';
+import { world, call, ADMIN } from '../lib/testing/fakes.mjs';
+
+let w;
+afterEach(() => { if (w) w.close(); w = null; });
+
+const KEY = 'EXILE-TEAM-TEST-00001';
+
+function setUp() {
+  const now = Date.now();
+  w = world({
+    seed: {
+      account_keys: { [KEY]: { uid: 'cust-1', productId: 'exile-rr', planDays: 30, source: 'purchase', linkedAt: new Date(now), lastResetAt: null, resetCount: 0 } },
+      forum_users: { 'helper-1': { name: 'Helper', nameLower: 'helper', staff: false } }
+    },
+    keyauth: {
+      licenses: { [KEY]: { status: 'Used', usedby: KEY, usedon: Math.floor(now / 1000) - 60, duration: 30 * 86400 } },
+      users: { [KEY]: { hwid: 'HWID-1', subscriptions: [{ subscription: 'default', expiry: String(Math.floor(now / 1000) + 86400 * 20) }] } }
+    }
+  });
+  return {
+    owner: w.auth.addUser({ uid: ADMIN, email: 'owner@example.test' }),
+    helper: w.auth.addUser({ uid: 'helper-1', email: 'helper@example.test' }),
+    customer: w.auth.addUser({ uid: 'cust-1', email: 'buyer@example.test' })
+  };
+}
+
+const post = (fn, path, token, body = {}) => call(fn, path, { token, body });
+const hire = (owner, body) => post(saveMember, '/api/staff-save-member', owner, { email: 'helper@example.test', roleId: 'support', grant: [], revoke: [], ...body });
+
+test('paths', () => {
+  assert.equal(listConfig.path, '/api/staff-list');
+  assert.equal(saveMemberConfig.path, '/api/staff-save-member');
+  assert.equal(removeMemberConfig.path, '/api/staff-remove-member');
+  assert.equal(saveRoleConfig.path, '/api/staff-save-role');
+  assert.equal(deleteRoleConfig.path, '/api/staff-delete-role');
+});
+
+test('effective permissions: role plus "always allow", minus "never allow"', () => {
+  assert.deepEqual(effective(['keys.reset', 'customers.view'], ['keys.ban'], ['keys.reset']), ['customers.view', 'keys.ban']);
+  assert.deepEqual(effective(['keys.reset'], ['keys.reset'], ['keys.reset']), []);
+  assert.deepEqual(effective(['nonsense', 'keys.time'], ['also-nonsense'], []), ['keys.time']);
+});
+
+test('only the owner manages the team, even staff with every permission', async () => {
+  const { owner, helper } = setUp();
+  assert.equal((await hire(owner, { roleId: 'manager' })).status, 200);
+  for (const [fn, path] of [[list, '/api/staff-list'], [saveMember, '/api/staff-save-member'], [removeMember, '/api/staff-remove-member'], [saveRole, '/api/staff-save-role'], [deleteRole, '/api/staff-delete-role']]) {
+    assert.equal((await post(fn, path, helper, {})).status, 403, path);
+  }
+  assert.equal((await post(testEmail, '/api/admin-test-email', helper, { template: 'verify' })).status, 403);
+});
+
+test('the first list creates the starting roles', async () => {
+  const { owner } = setUp();
+  const { data } = await post(list, '/api/staff-list', owner);
+  assert.deepEqual(data.roles.map(r => r.id).sort(), ['manager', 'moderator', 'support']);
+  assert.deepEqual(data.members, []);
+});
+
+test('adding a staff member needs their existing account, and not the owner\'s', async () => {
+  const { owner } = setUp();
+  const none = await hire(owner, { email: 'nobody@example.test' });
+  assert.equal(none.status, 404);
+  assert.match(none.data.message, /create an account/);
+  const self = await hire(owner, { email: 'owner@example.test' });
+  assert.equal(self.status, 400);
+  const badRole = await hire(owner, { roleId: 'nope' });
+  assert.equal(badRole.status, 400);
+
+  const { status, data } = await hire(owner, { revoke: ['forum.moderate'], grant: ['keys.ban'] });
+  assert.equal(status, 200);
+  assert.equal(data.member.uid, 'helper-1');
+  assert.equal(data.member.name, 'Helper');
+  assert.equal(data.member.roleName, 'Support');
+  assert.deepEqual(data.member.permissions, ['customers.view', 'keys.reset', 'keys.time', 'keys.ban', 'chat.answer']);
+  assert.deepEqual(data.member.revoke, ['forum.moderate']);
+  assert.equal(w.db._read('forum_users/helper-1').staff, false);
+});
+
+test('staff can use exactly what their permissions allow', async () => {
+  const { owner, helper } = setUp();
+  // Not staff yet: refused.
+  assert.equal((await post(lookup, '/api/admin-key-lookup', helper, { query: KEY })).status, 403);
+
+  await hire(owner, { revoke: ['keys.time'] });
+  assert.equal((await post(lookup, '/api/admin-key-lookup', helper, { query: KEY })).status, 200);
+  const reset = await post(action, '/api/admin-key-action', helper, { key: KEY, action: 'reset-hwid', reason: 'New PC' });
+  assert.equal(reset.status, 200);
+  assert.equal(reset.data.key.log[0].by, 'helper@example.test');
+  const time = await post(action, '/api/admin-key-action', helper, { key: KEY, action: 'add-time', amount: 1, unit: 'days', reason: 'Downtime' });
+  assert.equal(time.status, 403);
+  assert.match(time.data.message, /role doesn't allow/);
+  assert.equal((await post(action, '/api/admin-key-action', helper, { key: KEY, action: 'ban', reason: 'Chargeback' })).status, 403);
+  assert.equal((await post(createOrder, '/api/admin-create-order', helper, { email: 'buyer@example.test', productId: 'exile-rr', planId: '7d' })).status, 403);
+
+  const mine = (await post(me, '/api/me', helper)).data.staff;
+  assert.deepEqual(mine, { owner: false, roleName: 'Support', permissions: ['customers.view', 'keys.reset', 'chat.answer', 'forum.moderate'] });
+  assert.equal(w.db._read('forum_users/helper-1').staff, true);
+
+  const ownerMe = (await post(me, '/api/me', owner)).data.staff;
+  assert.equal(ownerMe.owner, true);
+  assert.equal(ownerMe.permissions.length, 14);
+});
+
+test('changing a role changes everyone who has it; removing someone ends their access', async () => {
+  const { owner, helper } = setUp();
+  await hire(owner);
+  const changed = await post(saveRole, '/api/staff-save-role', owner, { id: 'support', name: 'Support', permissions: ['customers.view'] });
+  assert.equal(changed.status, 200);
+  assert.equal(changed.data.role.members, 1);
+  assert.deepEqual(w.db._read('staff_members/helper-1').permissions, ['customers.view']);
+  assert.equal(w.db._read('forum_users/helper-1').staff, false);
+  assert.equal((await post(action, '/api/admin-key-action', helper, { key: KEY, action: 'reset-hwid', reason: 'New PC' })).status, 403);
+
+  assert.equal((await post(removeMember, '/api/staff-remove-member', owner, { uid: 'helper-1' })).status, 200);
+  assert.equal((await post(lookup, '/api/admin-key-lookup', helper, { query: KEY })).status, 403);
+  assert.equal((await post(me, '/api/me', helper)).data.staff, null);
+  assert.equal((await post(removeMember, '/api/staff-remove-member', owner, { uid: 'helper-1' })).status, 404);
+});
+
+test('roles: create, unique names, and no deleting one that is in use', async () => {
+  const { owner } = setUp();
+  const made = await post(saveRole, '/api/staff-save-role', owner, { name: 'Trial support', permissions: ['customers.view', 'made-up'] });
+  assert.equal(made.status, 200);
+  assert.deepEqual(made.data.role.permissions, ['customers.view']);
+  const dupe = await post(saveRole, '/api/staff-save-role', owner, { name: 'support', permissions: [] });
+  assert.equal(dupe.status, 409);
+  assert.equal((await post(saveRole, '/api/staff-save-role', owner, { name: 'x', permissions: [] })).status, 400);
+
+  await hire(owner, { roleId: made.data.role.id });
+  const inUse = await post(deleteRole, '/api/staff-delete-role', owner, { id: made.data.role.id });
+  assert.equal(inUse.status, 409);
+  assert.match(inUse.data.message, /1 staff member has this role/);
+  await hire(owner, { roleId: 'moderator' });
+  assert.equal((await post(deleteRole, '/api/staff-delete-role', owner, { id: made.data.role.id })).status, 200);
+  const after = (await post(list, '/api/staff-list', owner)).data;
+  assert.equal(after.roles.some(r => r.name === 'Trial support'), false);
+  assert.equal(after.members[0].roleName, 'Moderator');
+});

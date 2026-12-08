@@ -5,7 +5,9 @@
      - accepts POST only, with a JSON object body of at most ~10 KB;
      - checks the caller's Firebase ID token (Authorization: Bearer …)
        unless auth is 'none';
-     - enforces a confirmed email ('verified') or the admin UID ('admin');
+     - enforces a confirmed email ('verified'), the admin UID ('admin',
+       the owner), or a staff permission ('staff' with `permission`: an
+       id, or a function of the body returning one);
      - answers { ok: true, ...payload } on success and
        { ok: false, code, message } on failure, always as JSON.
 
@@ -14,8 +16,9 @@
    log) and the caller gets a plain message.
    ============================================================ */
 import { ApiError, fail } from './errors.mjs';
-import { getAuth } from './admin.mjs';
+import { getAuth, getDb } from './admin.mjs';
 import { ADMIN_UID } from './config.mjs';
+import { PERMISSIONS } from './permissions.mjs';
 
 export { ApiError, STATUS, fail } from './errors.mjs';
 
@@ -88,7 +91,7 @@ async function identify(request, level) {
   let decoded;
   try {
     // Admin calls also check that the session has not been revoked.
-    decoded = await auth.verifyIdToken(token, level === 'admin');
+    decoded = await auth.verifyIdToken(token, level === 'admin' || level === 'staff');
   } catch (e) {
     const code = e && typeof e.code === 'string' ? e.code : '';
     if (code.startsWith('auth/')) {
@@ -102,6 +105,17 @@ async function identify(request, level) {
   let verified = isAdmin || decoded.email_verified === true;
 
   if (level === 'admin' && !isAdmin) fail('forbidden', "You don't have access to this.");
+
+  // Staff: the owner can do everything; anyone else needs the permission
+  // in their staff_members record, read fresh on every call so a change
+  // takes effect at once.
+  let permissions = isAdmin ? [...PERMISSIONS] : [];
+  if (level === 'staff' && !isAdmin) {
+    const snap = await getDb().collection('staff_members').doc(decoded.uid).get();
+    const list = snap.exists && Array.isArray(snap.data().permissions) ? snap.data().permissions : [];
+    permissions = PERMISSIONS.filter(p => list.includes(p));
+    if (!permissions.length) fail('forbidden', "You don't have access to this.");
+  }
 
   if (level === 'verified' && !verified) {
     // The token is minted at sign-in and can be up to an hour old. Someone who
@@ -121,12 +135,13 @@ async function identify(request, level) {
     email: typeof decoded.email === 'string' ? decoded.email : '',
     verified,
     isAdmin,
+    permissions,
     authTime: typeof decoded.auth_time === 'number' ? decoded.auth_time * 1000 : null
   };
 }
 
-/* auth: 'none' | 'user' | 'verified' | 'admin' */
-export function handler(fn, { auth = 'user' } = {}) {
+/* auth: 'none' | 'user' | 'verified' | 'admin' | 'staff' (with permission) */
+export function handler(fn, { auth = 'user', permission } = {}) {
   return async (request, context = {}) => {
     try {
       if (request.method !== 'POST') {
@@ -134,6 +149,11 @@ export function handler(fn, { auth = 'user' } = {}) {
       }
       const body = await readBody(request);
       const user = auth === 'none' ? null : await identify(request, auth);
+      if (auth === 'staff') {
+        const needed = typeof permission === 'function' ? permission(body) : permission;
+        // A body naming no known action falls through to the endpoint's own "invalid".
+        if (needed && !user.permissions.includes(needed)) fail('forbidden', "Your staff role doesn't allow this.");
+      }
       const payload = await fn({ body, user, request, context, ip: clientIp(request, context) });
       return ok(payload && typeof payload === 'object' ? payload : {});
     } catch (error) {

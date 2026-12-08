@@ -55,6 +55,17 @@ They are written once, in the `catalog` collection in Firestore, and edited from
 
 `firebase.json` points the Firebase CLI at the two rules files. Publishing the rules is a separate step from publishing the site and is done with the Firebase CLI by the owner.
 
+## Staff
+
+The owner is the one admin account (its UID is in `netlify/functions/lib/config.mjs` and both rules files). The owner can do everything, and alone can add staff, change roles and permissions, send test emails and use the settings.
+
+Staff use the same dashboard as customers and see the tools their permissions allow. The owner manages them on the dashboard's Staff page:
+
+- **Roles** (`staff_roles`) are named sets of permissions. Support, Moderator and Manager are created the first time the Staff page opens; all three can be changed or deleted.
+- **Staff members** (`staff_members/{uid}`) each have a role, plus "always allow" and "never allow" changes for that person. "Never allow" wins.
+- The server works out each member's permissions and stores them on their record. The Firestore and Storage rules read that list, and every staff endpoint checks it on each call, so a change applies at once.
+- The permissions are listed in `netlify/functions/lib/permissions.mjs`, with their labels in `js/staff-permissions.js`. Keep those two and the rules in step when adding one.
+
 ## Server (Netlify Functions)
 
 Each file in `netlify/functions/` answers `POST /api/<name>` with JSON: `{ ok: true, ... }` or `{ ok: false, code, message }`. The caller is identified by a Firebase ID token. `js/api.js` is the only place the browser calls them from.
@@ -68,6 +79,12 @@ They need these environment variables, set in Netlify and never in the repositor
 | `MAIL_FROM` | the From line of those emails |
 | `KEYAUTH_SELLER_KEY` | checking keys, resetting HWIDs and the staff tools in KeyAuth (needs KeyAuth's Seller plan) |
 | `KEYAUTH_SUBSCRIPTION` | optional: the KeyAuth subscription name that "add time to every active key" extends, if it isn't `default` |
+| `DISCORD_BOT_TOKEN` | live chat: the chat bot's token, for opening threads and posting customer messages |
+| `DISCORD_CHAT_CHANNEL_ID` | live chat: the staff channel that holds one thread per chat |
+| `DISCORD_OWNER_ID` | live chat: the owner's Discord user ID, so the owner can answer |
+| `CHAT_BOT_SECRET` | live chat: a long random value shared with the bot, which sends it with every reply |
+
+Live chat is answered from Discord by staff, through the always-on bot in `bot/` (setup steps in `bot/README.md`). Without these settings the chat still works on the site, but nobody is told about new messages.
 | `SITE_URL` | the address used in email links |
 
 An endpoint whose variable is missing answers `not-configured`. No payment provider is connected yet, so `/api/checkout` always answers `not-configured` and the Buy now page says checkout is not open.

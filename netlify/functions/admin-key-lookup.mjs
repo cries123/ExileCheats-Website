@@ -1,4 +1,4 @@
-/* POST /api/admin-key-lookup — admin only, body { query }.
+/* POST /api/admin-key-lookup — staff with customers.view, body { query }.
    → { matches: [ { customer: { uid, email, name } | null, key: StaffKey } ] }
    query is an order number, an email, a key or a forum username. A key
    nobody has linked comes back with customer null, if KeyAuth knows it.
@@ -35,6 +35,6 @@ export default handler(async ({ body }) => {
     });
   }
   return { matches, keyauthConfigured: configured };
-}, { auth: 'admin' });
+}, { auth: 'staff', permission: 'customers.view' });
 
 export const config = { path: '/api/admin-key-lookup' };

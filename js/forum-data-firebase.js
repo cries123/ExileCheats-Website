@@ -7,7 +7,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit,
-  startAfter, writeBatch, serverTimestamp, increment, getCountFromServer
+  startAfter, writeBatch, serverTimestamp, increment, getCountFromServer, onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
@@ -19,12 +19,19 @@ import {
   ForumError, SECTIONS, PAGE_SIZE, POST_GAP_SECONDS, EDIT_GAP_SECONDS, SEARCH_MAX,
   checkName, checkThread, checkBody, keywordsOf, threadMatches
 } from './forum-shared.js';
+import { PERMISSIONS } from './staff-permissions.js';
 
 // Only decides which buttons are shown. The rules are what actually allow or refuse a staff
-// action, and they know the admin by account ID (isAdmin() in firestore.rules), not by email.
+// action: they know the owner by account ID (isAdmin() in firestore.rules) and other staff by
+// the permissions the server writes into staff_members/{uid}.
 const STAFF_UID = 'nG3q2yxpVUZ2JGOMlpQHyIDPA0A2';
+const ALL_PERMISSIONS = PERMISSIONS;
 
 const app = initializeApp(firebaseConfig, 'forum');
+// The dashboard's staff tools (js/admin-db.js) use this same app, so their database and
+// storage calls are made as the signed-in account. Another Firebase app would have its own,
+// signed-out, session, and the rules would refuse it.
+export { app as signedInApp };
 const db = getFirestore(app);
 const auth = getAuth(app);
 
@@ -146,9 +153,10 @@ function emit() {
 async function loadSession(user) {
   if (!user) return null;
   profiles.delete(user.uid);
-  const [profile, banned] = await Promise.all([
+  const [profile, banned, staffSnap] = await Promise.all([
     getProfile(user.uid),
-    getDoc(banRef(user.uid)).then(snap => snap.exists()).catch(() => false)
+    getDoc(banRef(user.uid)).then(snap => snap.exists()).catch(() => false),
+    user.uid === STAFF_UID ? null : getDoc(doc(db, 'staff_members', user.uid)).catch(() => null)
   ]);
   lastPostMs = profile && profile.lastPostAt ? profile.lastPostAt.getTime() : 0;
 
@@ -161,14 +169,20 @@ async function loadSession(user) {
     } catch (e) { /* the next write will say so if the token is still stale */ }
   }
 
-  const isStaff = user.uid === STAFF_UID;
+  // owner: the one admin account. permissions: what a staff member may do (the owner: all).
+  // isStaff: forum staff (the badge and moderation), i.e. allowed to moderate the forum.
+  const owner = user.uid === STAFF_UID;
+  const listed = staffSnap && staffSnap.exists() && Array.isArray(staffSnap.data().permissions) ? staffSnap.data().permissions : [];
+  const permissions = owner ? [...ALL_PERMISSIONS] : ALL_PERMISSIONS.filter(p => listed.includes(p));
   return {
     uid: user.uid,
     email: user.email,
     name: profile ? profile.name : null,
-    isStaff,
+    owner,
+    permissions,
+    isStaff: permissions.includes('forum.moderate'),
     banned,
-    verified: user.emailVerified || isStaff
+    verified: user.emailVerified || owner
   };
 }
 
@@ -222,7 +236,7 @@ function requireSession() {
 // The rules refuse a second post inside POST_GAP_SECONDS. Say so here, with the wait, instead of
 // letting it come back as a bare "not allowed". (Two seconds of slack for clock differences.)
 function checkPace(me) {
-  if (me.isStaff) return;
+  if (me.owner) return;   // the rules let only the owner skip the wait between posts
   const wait = Math.ceil((lastPostMs + (POST_GAP_SECONDS + 2) * 1000 - Date.now()) / 1000);
   if (wait > 0) {
     throw new ForumError('forum/too-fast', `You’re posting too fast. Try again in ${wait} second${wait === 1 ? '' : 's'}.`);
@@ -264,7 +278,7 @@ async function nameIsTaken(nameLower) {
 }
 
 // Writes the profile and the name reservation together, so the name is unique.
-async function writeName(user, name) {
+async function writeName(user, name, staff = false) {
   const nameLower = name.toLowerCase();
   const batch = writeBatch(db);
   batch.set(doc(db, 'forum_usernames', nameLower), { uid: user.uid });
@@ -273,7 +287,7 @@ async function writeName(user, name) {
     nameLower,
     createdAt: serverTimestamp(),
     postCount: 0,
-    staff: user.uid === STAFF_UID
+    staff
   });
   try {
     await batch.commit();
@@ -335,8 +349,8 @@ export async function signOutUser() {
 export async function chooseName(name) {
   try {
     if (!session || !auth.currentUser) throw SIGNED_OUT();
-    const clean = checkName(name, { isStaff: session.isStaff });
-    await writeName(auth.currentUser, clean);
+    const clean = checkName(name, { isStaff: session.owner });
+    await writeName(auth.currentUser, clean, session.isStaff);
     session = await loadSession(auth.currentUser);
     emit();
   } catch (e) {
@@ -687,4 +701,35 @@ export async function isBanned(uid) {
   } catch (e) {
     return false;
   }
+}
+
+// ---- Live chat: the signed-in customer's own chat, as it changes ----
+// cb({ status: 'open' | 'closed' | null, messages: [{ id, from, body, staffName, createdAt }] }),
+// or cb(null) when nobody is signed in. Returns a function that stops watching.
+// The server writes every message (/api/chat-*); the rules let a customer read only theirs.
+export function watchChat(cb) {
+  const user = auth.currentUser;
+  if (!user) { cb(null); return () => {}; }
+  let status = null;
+  let messages = [];
+  const push = () => cb({ status, messages });
+  const offChat = onSnapshot(doc(db, 'chats', user.uid), (snap) => {
+    status = snap.exists() ? snap.data().status || null : null;
+    push();
+  }, () => push());
+  // No orderBy: sorting here avoids needing a composite index.
+  const offMessages = onSnapshot(query(collection(db, 'chat_messages'), where('chatId', '==', user.uid)), (snap) => {
+    messages = snap.docs.map(d => {
+      const m = d.data();
+      return {
+        id: d.id,
+        from: m.from,
+        body: m.body,
+        staffName: m.staffName || null,
+        createdAt: m.createdAt && typeof m.createdAt.toDate === 'function' ? m.createdAt.toDate() : new Date()
+      };
+    }).sort((a, b) => a.createdAt - b.createdAt);
+    push();
+  }, () => push());
+  return () => { offChat(); offMessages(); };
 }

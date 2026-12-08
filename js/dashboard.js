@@ -1,12 +1,18 @@
 /* ============================================================
-   Exile Cheats — the customer dashboard (dashboard.html).
-   Needs a signed-in account with a confirmed email. Everything on
-   it comes from the site's server (`/api/me`) and the product
-   catalog: keys, HWID resets, downloads, setup steps and orders.
-   The menu on the left switches between its parts; the address
-   keeps which one is open (dashboard.html#keys, #orders, …).
+   Exile Cheats — the dashboard (dashboard.html), for customers and
+   staff alike. Needs a signed-in account with a confirmed email.
+   "Your account" comes from the site's server (`/api/me`) and the
+   product catalog: keys, HWID resets, downloads, setup steps and
+   orders. Staff also get the pages their permissions allow
+   (js/staff-permissions.js); those are run by js/admin.js and, for
+   the owner's Staff page, js/staff-team.js, loaded only for staff.
+   The menu on the left switches between the pages; the address
+   keeps which one is open (dashboard.html#keys, #customers, …).
+   Hiding a page only tidies the menu: the server and the database
+   rules check every staff action themselves.
    ============================================================ */
 import { isPreview, watchSession, signOutUser } from './forum-data.js';
+import { PERMISSIONS } from './staff-permissions.js';
 import { api } from './api.js';
 import { loadCatalog, money, planLabel } from './catalog.js';
 import { watchStatus, formatUpdated } from './status.js';
@@ -81,12 +87,12 @@ const ownedProducts = () => [...new Set(data.keys.map(k => k.productId))];
 // ---- Which part of the page is showing ----
 function showGate(id) {
   ['gateLoading', 'gateSignedOut', 'gateNoName', 'gateUnverified'].forEach(g => { $(g).hidden = g !== id; });
-  $('gate').hidden = false;
+  $('gateWrap').hidden = false;
   $('dash').hidden = true;
 }
 
 function showStage(stage) {
-  $('gate').hidden = true;
+  $('gateWrap').hidden = true;
   $('dash').hidden = false;
   $('dashLoading').hidden = stage !== 'loading';
   $('dashFailed').hidden = stage !== 'failed';
@@ -102,6 +108,7 @@ async function loadAccount() {
     if (loadedFor !== uid) return;   // signed out, or someone else signed in, while this was loading
     catalog = products;
     data = { keys: me.keys, orders: me.orders, downloads: me.downloads };
+    if (me.staff !== undefined) setAccess(me.staff, { fromServer: true });
     renderAll();
     showStage('ready');
   } catch (err) {
@@ -138,28 +145,147 @@ function renderAll() {
   renderStatus();
 }
 
-// ---- The parts of the dashboard: one shows at a time ----
-const TABS = ['overview', 'keys', 'downloads', 'setup', 'orders'];
-let openTab = null;
+// ---- Who may see what ----
+/* The staff pages and the permissions that open them ('owner' = the owner only). */
+const STAFF_PAGES = {
+  sales: ['orders.view'],
+  customers: ['customers.view'],
+  chats: ['chat.answer'],
+  'all-orders': ['orders.view'],
+  products: ['products.manage'],
+  stock: ['stock.manage'],
+  codes: ['codes.manage'],
+  'site-status': ['status.manage'],
+  emails: 'owner',
+  staff: 'owner'
+};
+let access = { owner: false, roleName: '', permissions: [] };
+let accessFor = null;          // uid the access belongs to
+let staffTools = null;         // js/admin.js once loaded
+let teamTools = null;          // js/staff-team.js once loaded
 
-function showTab(wanted) {
-  // An address that names no part (a preview download link, a typo) leaves the open part alone.
-  const tab = TABS.includes(wanted) ? wanted : (openTab || 'overview');
-  openTab = tab;
-  TABS.forEach(t => { $(t).hidden = t !== tab; });
-  document.querySelectorAll('[data-tab]').forEach(link => {
-    if (link.dataset.tab === tab) link.setAttribute('aria-current', 'page');
+const can = (permission) => access.owner || access.permissions.includes(permission);
+const isStaff = () => access.owner || access.permissions.length > 0;
+function mayOpen(page) {
+  const needs = STAFF_PAGES[page];
+  if (!needs) return false;
+  if (access.owner) return true;
+  return needs !== 'owner' && needs.some(can);
+}
+
+/* staff: null for a customer, or { owner, roleName?, permissions }. */
+function setAccess(staff, { fromServer = false } = {}) {
+  const owner = Boolean(staff && staff.owner);
+  const permissions = owner ? [...PERMISSIONS]
+    : (staff && Array.isArray(staff.permissions) ? staff.permissions.filter(p => PERMISSIONS.includes(p)) : []);
+  const roleName = staff && typeof staff.roleName === 'string' ? staff.roleName : (fromServer ? '' : access.roleName);
+  access = { owner, roleName, permissions };
+
+  // The role pill next to the logo
+  const pill = owner ? 'Owner' : (permissions.length ? (roleName || 'Staff') : '');
+  const pillTitle = owner ? 'You own the site' : (pill ? `Staff: ${pill}` : '');
+  ['rolePill', 'rolePillMobile'].forEach(id => { $(id).textContent = pill; $(id).title = pillTitle; $(id).hidden = !pill; });
+
+  // Menu: a staff page shows only when this account may open it; a group only when it has one
+  document.querySelectorAll('.sidebar-nav-item[data-route]').forEach(link => {
+    if (STAFF_PAGES[link.dataset.route]) link.hidden = !mayOpen(link.dataset.route);
+  });
+  document.querySelectorAll('[data-nav-group]').forEach(group => {
+    group.hidden = ![...group.querySelectorAll('[data-route]')].some(link => !link.hidden);
+  });
+  // Buttons and cards inside the staff pages that need one permission more
+  document.querySelectorAll('[data-needs]').forEach(el => { el.hidden = !can(el.dataset.needs); });
+
+  if (isStaff()) startStaff();
+  // Once the server has said what this account may do, an address for a staff page it
+  // can't open is put right, so the address bar matches the page shown (the overview).
+  const asked = window.location.hash.slice(1);
+  if (fromServer && STAFF_PAGES[asked] && !mayOpen(asked)) {
+    history.replaceState(null, '', window.location.pathname + window.location.search + '#overview');
+  }
+  showPage(window.location.hash.slice(1), { quiet: true });
+}
+
+async function startStaff() {
+  if (!staffTools) {
+    staffTools = import('./admin.js').then(async (mod) => {
+      await mod.startStaffTools({ can, email: currentEmail });
+      return mod;
+    }).catch((e) => {
+      console.error('[dashboard] the staff tools could not start:', e);
+      staffTools = null;
+      return null;
+    });
+  }
+  if (access.owner && !teamTools) {
+    teamTools = import('./staff-team.js').then(async (mod) => {
+      await mod.startTeam();
+      return mod;
+    }).catch((e) => {
+      console.error('[dashboard] the Staff page could not start:', e);
+      teamTools = null;
+      return null;
+    });
+  }
+}
+
+// ---- The pages of the dashboard: one shows at a time ----
+const CUSTOMER_PAGES = ['overview', 'keys', 'downloads', 'setup', 'orders'];
+let openPage = null;
+let currentEmail = '';
+
+const known = (page) => CUSTOMER_PAGES.includes(page) || mayOpen(page);
+
+function showPage(wanted, { quiet = false } = {}) {
+  // An address that names no page (a preview download link, a typo) leaves the open page alone;
+  // a staff page this account can't open falls back to the overview.
+  let page = known(wanted) ? wanted : (openPage && known(openPage) ? openPage : 'overview');
+  openPage = page;
+  const customer = CUSTOMER_PAGES.includes(page);
+  $('customerArea').hidden = !customer;
+  CUSTOMER_PAGES.forEach(t => { $(t).hidden = t !== page; });
+  document.querySelectorAll('[data-page-route]').forEach(p => p.classList.toggle('active', p.dataset.pageRoute === page));
+  document.querySelectorAll('.sidebar-nav-item[data-route]').forEach(link => {
+    const here = link.dataset.route === page;
+    link.classList.toggle('active', here);
+    if (here) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+  if (page === 'chats') openChatsPage();
+  if (!quiet) {
+    closeMenu();
+    window.scrollTo(0, 0);
+  }
+}
+
+// The Live chats page (js/staff-chats.js), loaded the first time it opens.
+let chatsPage = null;
+function openChatsPage() {
+  if (!chatsPage) {
+    chatsPage = import('./staff-chats.js').then(mod => { mod.startChats(); return mod; })
+      .catch((e) => { console.error('[dashboard] the Live chats page could not start:', e); chatsPage = null; return null; });
+  }
+  chatsPage.then(mod => { if (mod) mod.openChats(); });
 }
 
 window.addEventListener('hashchange', () => {
   const wanted = window.location.hash.slice(1);
-  if (!TABS.includes(wanted)) return;
-  showTab(wanted);
-  window.scrollTo(0, 0);
+  if (!known(wanted)) return;
+  showPage(wanted);
 });
-showTab(window.location.hash.slice(1));
+showPage(window.location.hash.slice(1), { quiet: true });
+
+// ---- The menu on phones: slides in over the page ----
+function closeMenu() {
+  $('appSidebar').classList.remove('open');
+  $('mobileMenuBtn').setAttribute('aria-expanded', 'false');
+}
+$('mobileMenuBtn').addEventListener('click', () => {
+  const open = $('appSidebar').classList.toggle('open');
+  $('mobileMenuBtn').setAttribute('aria-expanded', String(open));
+});
+$('sidebarBackdrop').addEventListener('click', closeMenu);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
 // ---- Overview: where each product stands, and the way to everything else ----
 const KEY_ORDER = { active: 0, unused: 1, unknown: 2, expired: 3, banned: 4 };
@@ -667,12 +793,21 @@ document.addEventListener('click', async (e) => {
   setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
 });
 
-document.querySelectorAll('[data-sign-out]').forEach(btn => btn.addEventListener('click', () => signOutUser()));
+document.querySelectorAll('[data-sign-out]').forEach(btn => btn.addEventListener('click', async () => {
+  const tools = staffTools ? await staffTools : null;
+  if (tools && tools.hasUnsavedWork() && !confirm('You have unsaved product changes or an upload in progress. Sign out anyway?')) return;
+  signOutUser();
+}));
 
 // ---- Start ----
-$('previewBanner').hidden = !isPreview;
+document.querySelectorAll('[data-preview-banner]').forEach(el => { el.hidden = !isPreview; });
 
 watchSession((session) => {
+  // Staff tools hold another account's data once started: a different account starts afresh.
+  if (accessFor && (!session || session.uid !== accessFor) && (staffTools || teamTools)) {
+    window.location.reload();
+    return;
+  }
   if (!session) {
     forgetAccount();
     showGate('gateSignedOut');
@@ -684,8 +819,11 @@ watchSession((session) => {
     showGate(session.name ? 'gateUnverified' : 'gateNoName');
     return;
   }
-  // A shortcut only: admin.html and every admin API check the account themselves.
-  $('dashAdminLink').hidden = !session.isStaff;
+  currentEmail = session.email || '';
+  accessFor = session.uid;
+  setAccess(session.owner || (Array.isArray(session.permissions) && session.permissions.length)
+    ? { owner: session.owner, permissions: session.permissions }
+    : null);
   $('dashName').textContent = session.name;
   $('dashEmail').textContent = session.email || '';
   $('dashAvatar').textContent = session.name.slice(0, 2).toUpperCase();

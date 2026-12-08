@@ -20,9 +20,21 @@
      the sample account's keys. EXILE-PRVW4-RESEL-5M2KD-H8QTN is a
      reseller key that isn't linked to an account. A query with
      "nobody" in it finds nothing.
+
+   Staff in preview (who is signed in decides what the staff
+   endpoints allow, as the real server does):
+     staff@…    the owner: everything, including the Staff page
+     support@…, mod@…, manager@…  the Support, Moderator and
+                Manager roles
+     anyone added on the Staff page gets their role from there.
+   Adding someone whose email contains "nobody" answers "no such
+   account". The team is kept in sessionStorage too; to start again
+   run sessionStorage.removeItem('exile:apiPreviewTeam:v1').
    ============================================================ */
 import { ApiError } from './api.js';
+import { previewSend, previewClose, listPreviewChats } from './chat-preview-store.js';
 import { DEFAULT_CATALOG } from './catalog.js';
+import { DEFAULT_ROLES, PERMISSIONS } from './staff-permissions.js';
 
 const STORE_KEY = 'exile:apiPreview:v1';
 const DAY = 86400000;
@@ -151,7 +163,7 @@ const handlers = {
   me() {
     const state = settle(load());
     save(state);
-    return { keys: state.keys.map(customerKey), orders: state.orders, downloads: downloadsFor(state) };
+    return { keys: state.keys.map(customerKey), orders: state.orders, downloads: downloadsFor(state), staff: previewStaff() };
   },
 
   'link-key'({ key }) {
@@ -216,6 +228,7 @@ const handlers = {
 
   // Admin endpoints: enough for the admin panel's forms to be tried in preview.
   'admin-create-order'({ email, productId, planId, code, pricePaid }) {
+    need('orders.manage');
     if (!String(email || '').includes('@')) fail('invalid', 'Enter the customer’s email address.');
     const { plan } = findPlan(productId, planId);
     const discount = code ? priceWithCode(code, productId, planId) : null;
@@ -238,17 +251,20 @@ const handlers = {
   },
 
   'admin-resend-delivery'({ orderId }) {
+    need('orders.manage');
     if (!load().orders.some(o => o.id === orderId)) fail('not-found', 'That order doesn’t exist.');
     return {};
   },
 
   'admin-test-email'({ template }) {
+    need('owner');
     if (!['verify', 'reset', 'delivery'].includes(template)) fail('invalid', 'Pick an email to send.');
     return {};
   },
 
   // ---- Staff key tools (admin panel, Customers page) ----
   'admin-key-lookup'({ query }) {
+    need('customers.view');
     const q = String(query || '').trim();
     if (q.length < 2) fail('invalid', 'Enter an order number, email, key or username.');
     const state = settle(load());
@@ -277,8 +293,9 @@ const handlers = {
   },
 
   'admin-key-action'({ key, action, amount, unit, reason }) {
-    const why = staffReason(reason);
     if (!STAFF_ACTIONS.includes(action)) fail('invalid', 'Pick what to do with the key.');
+    need(ACTION_NEEDS[action]);
+    const why = staffReason(reason);
     const state = settle(load());
     const value = cleanKey(key).toLowerCase();
     const k = state.keys.find(x => x.key.toLowerCase() === value);
@@ -327,6 +344,7 @@ const handlers = {
   },
 
   'admin-add-time-all'({ days, reason }) {
+    need('keys.time-all');
     const why = staffReason(reason);
     const n = Number(days);
     if (!Number.isInteger(n) || n < 1 || n > 30) fail('invalid', 'Enter a whole number of days from 1 to 30.');
@@ -338,8 +356,190 @@ const handlers = {
     });
     save(state);
     return {};
+  },
+
+  // ---- Live chat (js/chat.js; the pretend replies come from js/chat-preview-store.js) ----
+  'chat-send'({ body }) {
+    const text = String(body || '').trim();
+    if (!text || text.length > 2000) fail('invalid', 'The message isn’t valid.');
+    const email = previewEmail();
+    if (!email) fail('unauthenticated', 'Sign in to continue.');
+    const local = email.split('@')[0];
+    previewSend(previewUid(email), text, { email, name: local.charAt(0).toUpperCase() + local.slice(1) });
+    return { status: 'open' };
+  },
+
+  'chat-close'() {
+    const email = previewEmail();
+    if (email) previewClose(previewUid(email));
+    return {};
+  },
+
+  'chat-seen'() {
+    return {};
+  },
+
+  'staff-chats'({ uid }) {
+    need('chat.answer');
+    const chats = listPreviewChats();
+    const last = (c) => c.messages[c.messages.length - 1];
+    if (uid !== undefined) {
+      const chat = chats.find(c => c.uid === uid);
+      if (!chat) fail('not-found', 'That chat doesn’t exist.');
+      return {
+        chat: { uid: chat.uid, name: chat.name, email: chat.email, status: chat.status },
+        messages: chat.messages.map(m => ({ from: m.from, body: m.body, staffName: m.staffName || null, createdAt: iso(m.createdAt) }))
+      };
+    }
+    return {
+      chats: chats
+        .map(c => ({ uid: c.uid, name: c.name, email: c.email, status: c.status, lastMessageAt: last(c) ? iso(last(c).createdAt) : null, lastMessage: last(c) ? { from: last(c).from, body: String(last(c).body).slice(0, 140) } : null }))
+        .sort((a, b) => String(b.lastMessageAt).localeCompare(String(a.lastMessageAt)))
+    };
+  },
+
+  // ---- The team (Staff page, owner only) ----
+  'staff-list'() {
+    need('owner');
+    return teamView(loadTeam());
+  },
+
+  'staff-save-member'({ email, roleId, grant, revoke, discordId }) {
+    need('owner');
+    const team = loadTeam();
+    const clean = String(email || '').trim().toLowerCase();
+    if (!EMAIL_LIKE.test(clean)) fail('invalid', 'Enter the email of their account on the site.');
+    if (clean.startsWith('staff@')) fail('invalid', 'That’s your own account. The owner can already do everything.');
+    if (clean.includes('nobody')) fail('not-found', 'There’s no account on the site with that email. Ask them to make one first.');
+    const role = team.roles.find(r => r.id === roleId);
+    if (!role) fail('invalid', 'Choose a role.');
+    const discord = discordId === undefined ? undefined : String(discordId || '').trim();
+    if (discord && !/^\d{15,22}$/.test(discord)) fail('invalid', 'That isn’t a Discord user ID. It’s a long number: turn on Developer Mode in Discord, right-click the person and choose Copy User ID.');
+    const pick = (list) => [...new Set(Array.isArray(list) ? list : [])].filter(p => PERMISSIONS.includes(p));
+    const g = pick(grant);
+    const r = pick(revoke).filter(p => !g.includes(p));
+    let member = team.members.find(m => m.email === clean);
+    if (member) Object.assign(member, { roleId: role.id, grant: g, revoke: r });
+    else {
+      const local = clean.split('@')[0].replace(/[^a-z0-9_]/g, '');
+      member = { uid: 'preview-' + local, email: clean, name: local ? local.charAt(0).toUpperCase() + local.slice(1) : '', roleId: role.id, grant: g, revoke: r, addedAt: iso(Date.now()) };
+      team.members.push(member);
+    }
+    if (discord !== undefined) member.discordId = discord;
+    saveTeam(team);
+    return { member: memberView(member, team) };
+  },
+
+  'staff-remove-member'({ uid }) {
+    need('owner');
+    const team = loadTeam();
+    if (!team.members.some(m => m.uid === uid)) fail('not-found', 'That person isn’t on the team.');
+    team.members = team.members.filter(m => m.uid !== uid);
+    saveTeam(team);
+    return {};
+  },
+
+  'staff-save-role'({ id, name, permissions }) {
+    need('owner');
+    const team = loadTeam();
+    const clean = String(name || '').trim();
+    if (clean.length < 2 || clean.length > 30) fail('invalid', 'Give the role a name of 2 to 30 characters.');
+    if (team.roles.some(r => r.id !== id && r.name.toLowerCase() === clean.toLowerCase())) fail('conflict', 'There is already a role with that name.');
+    const perms = [...new Set(Array.isArray(permissions) ? permissions : [])].filter(p => PERMISSIONS.includes(p));
+    let role;
+    if (id) {
+      role = team.roles.find(r => r.id === id);
+      if (!role) fail('not-found', 'That role doesn’t exist any more.');
+      Object.assign(role, { name: clean, permissions: perms });
+    } else {
+      const slug = clean.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'role';
+      role = { id: team.roles.some(r => r.id === slug) ? slug + '-' + Date.now().toString(36) : slug, name: clean, permissions: perms };
+      team.roles.push(role);
+    }
+    saveTeam(team);
+    return { role: roleView(role, team) };
+  },
+
+  'staff-delete-role'({ id }) {
+    need('owner');
+    const team = loadTeam();
+    const role = team.roles.find(r => r.id === id);
+    if (!role) fail('not-found', 'That role doesn’t exist any more.');
+    const using = team.members.filter(m => m.roleId === id).length;
+    if (using) fail('conflict', `${using === 1 ? '1 person still has' : using + ' people still have'} the ${role.name} role. Give them another role first.`);
+    team.roles = team.roles.filter(r => r.id !== id);
+    saveTeam(team);
+    return {};
   }
 };
+
+// ---- Who is signed in to preview, and what they may do ----
+const TEAM_KEY = 'exile:apiPreviewTeam:v1';
+const PREVIEW_SESSION_KEY = 'exile:forumPreviewUser';   // set by js/forum-data-local.js
+const PREFIX_ROLES = { 'support@': 'support', 'mod@': 'moderator', 'manager@': 'manager' };
+const ACTION_NEEDS = { 'reset-hwid': 'keys.reset', 'add-time': 'keys.time', 'remove-time': 'keys.time', ban: 'keys.ban', unban: 'keys.ban' };
+
+function seedTeam() {
+  return {
+    roles: DEFAULT_ROLES.map(r => ({ id: r.id, name: r.name, permissions: [...r.permissions] })),
+    members: [
+      { uid: 'preview-sam', email: 'sam@example.com', name: 'Sam', roleId: 'moderator', grant: ['customers.view'], revoke: ['forum.ban'], addedAt: iso(Date.now() - 9 * DAY) }
+    ]
+  };
+}
+function loadTeam() {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(TEAM_KEY));
+    if (stored && Array.isArray(stored.roles) && Array.isArray(stored.members)) return stored;
+  } catch (e) { /* start from the samples */ }
+  const fresh = seedTeam();
+  saveTeam(fresh);
+  return fresh;
+}
+function saveTeam(team) { sessionStorage.setItem(TEAM_KEY, JSON.stringify(team)); }
+
+function effective(member, team) {
+  const role = team.roles.find(r => r.id === member.roleId);
+  const set = new Set(role ? role.permissions : []);
+  (member.grant || []).forEach(p => set.add(p));
+  (member.revoke || []).forEach(p => set.delete(p));
+  return PERMISSIONS.filter(p => set.has(p));
+}
+const roleView = (role, team) => ({ ...role, members: team.members.filter(m => m.roleId === role.id).length });
+function memberView(m, team) {
+  const role = team.roles.find(r => r.id === m.roleId);
+  return { ...m, roleName: role ? role.name : '', permissions: effective(m, team) };
+}
+const teamView = (team) => ({ roles: team.roles.map(r => roleView(r, team)), members: team.members.map(m => memberView(m, team)) });
+
+// The same uid js/forum-data-local.js gives a preview account.
+const previewUid = (email) => 'u_' + email.toLowerCase().replace(/[^a-z0-9]/g, '_');
+
+function previewEmail() {
+  try { return String(sessionStorage.getItem(PREVIEW_SESSION_KEY) || '').toLowerCase(); } catch (e) { return ''; }
+}
+
+/* null for a customer, or { owner, roleName, permissions }: the same shape the real /api/me gives. */
+function previewStaff() {
+  const email = previewEmail();
+  if (!email) return null;
+  if (email.startsWith('staff@')) return { owner: true, roleName: 'Owner', permissions: [...PERMISSIONS] };
+  const team = loadTeam();
+  const member = team.members.find(m => m.email === email);
+  if (member) {
+    const view = memberView(member, team);
+    return { owner: false, roleName: view.roleName, permissions: view.permissions };
+  }
+  const prefix = Object.keys(PREFIX_ROLES).find(p => email.startsWith(p));
+  const role = prefix && team.roles.find(r => r.id === PREFIX_ROLES[prefix]);
+  return role ? { owner: false, roleName: role.name, permissions: [...role.permissions] } : null;
+}
+
+function need(permission) {
+  const staff = previewStaff();
+  const ok = staff && (staff.owner || (permission !== 'owner' && staff.permissions.includes(permission)));
+  if (!ok) fail('forbidden', permission === 'owner' ? 'Only the owner can do that.' : 'You don’t have access to this.');
+}
 
 const STAFF_ACTIONS = ['reset-hwid', 'add-time', 'remove-time', 'ban', 'unban'];
 const STAFF_KINDS = { 'reset-hwid': 'hwid-reset', 'add-time': 'time-added', 'remove-time': 'time-removed', ban: 'banned', unban: 'unbanned' };
@@ -352,7 +552,7 @@ function staffReason(reason) {
 }
 
 function recordStaff(k, action, amount, unit, reason, now) {
-  k.log = [{ at: iso(now), action, amount, unit, reason, by: 'admin (preview)' }, ...(k.log || [])].slice(0, 10);
+  k.log = [{ at: iso(now), action, amount, unit, reason, by: previewEmail() || 'preview' }, ...(k.log || [])].slice(0, 10);
   k.staffChanges = [{ at: iso(now), kind: STAFF_KINDS[action], amount, unit }, ...(k.staffChanges || [])].slice(0, 5);
 }
 

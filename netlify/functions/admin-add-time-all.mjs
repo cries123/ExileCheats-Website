@@ -1,4 +1,4 @@
-/* POST /api/admin-add-time-all — admin only, body { days, reason }.
+/* POST /api/admin-add-time-all — staff with keys.time-all, body { days, reason }.
    → { ok: true }
    Adds days to every KeyAuth user whose subscription is still running:
    the make-good for time lost while a product was Detected or Updating
@@ -17,6 +17,6 @@ export default handler(async ({ body, user }) => {
   await createKeyAuth().addDaysToAllActive(days);
   await recordChange(getDb(), { key: '*', action: 'add-time-all', amount: days, unit: 'days', reason, by: user.email || user.uid });
   return { ok: true };
-}, { auth: 'admin' });
+}, { auth: 'staff', permission: 'keys.time-all' });
 
 export const config = { path: '/api/admin-add-time-all' };

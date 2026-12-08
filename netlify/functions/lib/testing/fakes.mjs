@@ -269,10 +269,12 @@ export class FakeBucket {
    keyauth.licenses: { [key]: { status, usedby, usedon, duration } }
    keyauth.users:    { [username]: { hwid, banned, subscriptions: [{ subscription, expiry }] } }
    Set `keyauth.down = true` or `resend.fail = true` to make them fail. */
-export function installFetch({ keyauth = {}, resend = {} } = {}) {
+export function installFetch({ keyauth = {}, resend = {}, discord = {} } = {}) {
   const state = {
     keyauth: { licenses: {}, users: {}, down: false, calls: [], ...keyauth },
     resend: { fail: false, sent: [], ...resend },
+    // Discord: threads made and messages posted, in order. fail = true answers 500.
+    discord: { fail: false, threads: [], messages: [], ...discord },
     other: []
   };
   const original = globalThis.fetch;
@@ -292,6 +294,26 @@ export function installFetch({ keyauth = {}, resend = {} } = {}) {
       }
       state.resend.sent.push({ ...message, authorization: init.headers.authorization });
       return reply(200, { id: 'email-' + state.resend.sent.length });
+    }
+
+    if (url.host === 'discord.com') {
+      const d = state.discord;
+      if (d.fail) return reply(500, { message: 'Internal Server Error SECRET-DISCORD-DETAIL' });
+      const body = init.body ? JSON.parse(init.body) : {};
+      const auth = (init.headers && (init.headers.authorization || init.headers.Authorization)) || '';
+      let m = new RegExp('^/api/v10/channels/([^/]+)/threads$').exec(url.pathname);
+      if (m && init.method === 'POST') {
+        const thread = { id: 'thread-' + (d.threads.length + 1), parent: m[1], name: body.name, auth };
+        d.threads.push(thread);
+        return reply(201, { id: thread.id, name: thread.name });
+      }
+      m = new RegExp('^/api/v10/channels/([^/]+)/messages$').exec(url.pathname);
+      if (m && init.method === 'POST') {
+        const message = { id: 'msg-' + (d.messages.length + 1), channel: m[1], ...body, auth };
+        d.messages.push(message);
+        return reply(200, { id: message.id });
+      }
+      return reply(404, { message: 'Unknown route' });
     }
 
     if (url.host === 'keyauth.win') {
@@ -414,11 +436,11 @@ export function captureErrors() {
 /* ---- A whole fake world: Firebase, the network and the environment ---- */
 import { setServicesForTests } from '../admin.mjs';
 
-const ENV_NAMES = ['FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_SERVICE_ACCOUNT_KEY', 'RESEND_API_KEY', 'MAIL_FROM', 'MAIL_REPLY_TO', 'KEYAUTH_SELLER_KEY', 'SITE_URL', 'STORAGE_BUCKET'];
+const ENV_NAMES = ['FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_SERVICE_ACCOUNT_KEY', 'RESEND_API_KEY', 'MAIL_FROM', 'MAIL_REPLY_TO', 'KEYAUTH_SELLER_KEY', 'SITE_URL', 'STORAGE_BUCKET', 'DISCORD_BOT_TOKEN', 'DISCORD_CHAT_CHANNEL_ID', 'DISCORD_OWNER_ID', 'CHAT_BOT_SECRET'];
 
 export const ADMIN = 'nG3q2yxpVUZ2JGOMlpQHyIDPA0A2';
 
-export function world({ seed = {}, files = [], keyauth, resend, env = {} } = {}) {
+export function world({ seed = {}, files = [], keyauth, resend, discord, env = {} } = {}) {
   const saved = {};
   for (const name of ENV_NAMES) { saved[name] = process.env[name]; delete process.env[name]; }
   // Placeholder values: nothing in the tests reaches a real service.
@@ -429,7 +451,7 @@ export function world({ seed = {}, files = [], keyauth, resend, env = {} } = {})
   const auth = new FakeAuth();
   const bucket = new FakeBucket(files);
   setServicesForTests({ auth, db, bucket });
-  const net = installFetch({ keyauth, resend });
+  const net = installFetch({ keyauth, resend, discord });
 
   return {
     db, auth, bucket, net,

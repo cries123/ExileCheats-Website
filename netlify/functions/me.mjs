@@ -1,5 +1,6 @@
 /* POST /api/me — verified, body {}.
-   → { keys: [Key], orders: [Order], downloads: [Download] }
+   → { keys: [Key], orders: [Order], downloads: [Download],
+       staff: null | { owner, roleName, permissions } }
    Keys are checked against KeyAuth at the same time, with a time limit.
    If KeyAuth isn't set up or doesn't answer, the keys come back with
    state 'unknown' instead of the whole call failing. */
@@ -8,13 +9,24 @@ import { getDb } from './lib/admin.mjs';
 import { describeKeys, isUsable, byNewest } from './lib/keys.mjs';
 import { toOrder } from './lib/orders.mjs';
 import { getAllProducts } from './lib/catalog.mjs';
+import { PERMISSIONS, cleanList } from './lib/permissions.mjs';
+
+async function staffOf(db, user) {
+  if (user.isAdmin) return { owner: true, roleName: 'Owner', permissions: [...PERMISSIONS] };
+  const snap = await db.collection('staff_members').doc(user.uid).get();
+  if (!snap.exists) return null;
+  const data = snap.data();
+  const role = data.roleId ? await db.collection('staff_roles').doc(data.roleId).get() : null;
+  return { owner: false, roleName: role && role.exists ? String(role.data().name || '') : '', permissions: cleanList(data.permissions) };
+}
 
 export default handler(async ({ user }) => {
   const db = getDb();
-  const [keySnap, orderSnap, products] = await Promise.all([
+  const [keySnap, orderSnap, products, staff] = await Promise.all([
     db.collection('account_keys').where('uid', '==', user.uid).get(),
     db.collection('orders').where('uid', '==', user.uid).get(),   // sorted below: no composite index needed
-    getAllProducts(db)
+    getAllProducts(db),
+    staffOf(db, user)
   ]);
 
   const { keys, configured } = await describeKeys(
@@ -40,7 +52,7 @@ export default handler(async ({ user }) => {
       allowed: mayDownload(p.id)
     }));
 
-  return { keys, orders, downloads };
+  return { keys, orders, downloads, staff };
 }, { auth: 'verified' });
 
 export const config = { path: '/api/me' };

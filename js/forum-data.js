@@ -89,3 +89,6 @@ export const deletePost = backend.deletePost;         // (slug, threadId, postId
 export const banUser = backend.banUser;               // (uid)
 export const unbanUser = backend.unbanUser;           // (uid)
 export const isBanned = backend.isBanned;             // (uid) -> true / false
+
+// Live chat
+export const watchChat = backend.watchChat;           // (cb) -> stop(); cb({ status, messages }) or cb(null) signed out

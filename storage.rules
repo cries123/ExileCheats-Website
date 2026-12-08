@@ -1,6 +1,7 @@
 rules_version = '2';
 
-// Product downloads are private. The admin uploads them from the admin panel; customers
+// Product downloads are private. The owner, or staff allowed to edit products, upload
+// them from the dashboard; customers
 // never read the bucket directly, they get a short-lived link from the server
 // (/api/download) after it has checked that their account owns a key for the product.
 service firebase.storage {
@@ -10,11 +11,19 @@ service firebase.storage {
       return request.auth != null && request.auth.uid == 'nG3q2yxpVUZ2JGOMlpQHyIDPA0A2';
     }
 
+    // Staff permissions live in Firestore (written by the server); see firestore.rules.
+    function canEditProducts() {
+      return isAdmin()
+        || (request.auth != null
+          && firestore.exists(/databases/(default)/documents/staff_members/$(request.auth.uid))
+          && 'products.manage' in firestore.get(/databases/(default)/documents/staff_members/$(request.auth.uid)).data.permissions);
+    }
+
     match /downloads/{productId}/{fileName} {
-      allow read: if isAdmin();
+      allow read: if canEditProducts();
       // create + update, not "write": on a delete there is no request.resource to measure.
-      allow create, update: if isAdmin() && request.resource.size < 300 * 1024 * 1024;
-      allow delete: if isAdmin();
+      allow create, update: if canEditProducts() && request.resource.size < 300 * 1024 * 1024;
+      allow delete: if canEditProducts();
     }
 
     // Everything else is refused.

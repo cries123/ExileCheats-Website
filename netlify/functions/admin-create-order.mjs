@@ -1,4 +1,4 @@
-/* POST /api/admin-create-order — admin only,
+/* POST /api/admin-create-order — staff with orders.manage,
    body { email, productId, planId, code?, pricePaid?, note? }.
    → { order: Order, emailSent, message }
    Fulfils an order by hand: the customer's account must already exist;
@@ -37,6 +37,6 @@ export default handler(async ({ body }) => {
     source: 'admin'
   });
   return { order: result.order, emailSent: result.emailSent, message: result.message };
-}, { auth: 'admin' });
+}, { auth: 'staff', permission: 'orders.manage' });
 
 export const config = { path: '/api/admin-create-order' };
