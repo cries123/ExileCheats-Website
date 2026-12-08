@@ -296,6 +296,16 @@ const handlers = {
     if (!STAFF_ACTIONS.includes(action)) fail('invalid', 'Pick what to do with the key.');
     need(ACTION_NEEDS[action]);
     const why = staffReason(reason);
+    if (action === 'add-time' && mustAsk('add-time')) {
+      const n = Number(amount);
+      if (!Number.isInteger(n) || n < 1 || n > 365) fail('invalid', 'Enter a whole number of days from 1 to 365.');
+      const state = load();
+      const k = state.keys.find(x => x.key.toLowerCase() === cleanKey(key).toLowerCase()) || state.unlinked.find(x => x.key.toLowerCase() === cleanKey(key).toLowerCase());
+      if (!k) fail('not-found', 'KeyAuth has no key like that.');
+      const target = state.keys.includes(k) ? { ...accountTarget(PREVIEW_CUSTOMER.uid), key: k.key } : null;
+      const request = askFor('add-time', { key: k.key, amount: n }, why, target, `Add ${n} ${n === 1 ? 'day' : 'days'} to ${k.key}`);
+      return { requested: true, request, key: staffKey(k, state, Boolean(target)) };
+    }
     const state = settle(load());
     const value = cleanKey(key).toLowerCase();
     const k = state.keys.find(x => x.key.toLowerCase() === value);
@@ -348,6 +358,9 @@ const handlers = {
     const why = staffReason(reason);
     const n = Number(days);
     if (!Number.isInteger(n) || n < 1 || n > 30) fail('invalid', 'Enter a whole number of days from 1 to 30.');
+    if (mustAsk('add-time-all')) {
+      return { requested: true, request: askFor('add-time-all', { days: n }, why, null, `Add ${n} ${n === 1 ? 'day' : 'days'} to every active key`) };
+    }
     const state = settle(load());
     const now = Date.now();
     [...state.keys, ...state.unlinked].filter(k => k.state === 'active' && k.expiresAt).forEach(k => {
@@ -381,22 +394,99 @@ const handlers = {
 
   'staff-accounts'() {
     need('customers.view');
-    const team = loadTeam();
-    const ago = (days) => iso(Date.now() - days * DAY);
-    const me = previewEmail();
-    const sample = [
-      { uid: 'u_player', email: 'player@example.com', name: 'Player', verified: true, createdAt: ago(2), lastSignInAt: ago(0), keys: 3, orders: 2 },
-      { uid: 'u_raven', email: 'raven@example.com', name: 'Raven', verified: true, createdAt: ago(5), lastSignInAt: ago(1), keys: 1, orders: 1 },
-      { uid: 'u_new', email: 'newbie@example.com', name: '', verified: false, createdAt: ago(0.2), lastSignInAt: ago(0.2), keys: 0, orders: 0 },
-      { uid: 'u_spam', email: 'spam@example.com', name: 'Spammer', verified: true, createdAt: ago(12), lastSignInAt: ago(11), keys: 0, orders: 0, banned: true },
-      { uid: 'u_owner', email: 'staff@example.com', name: 'Owner', verified: true, createdAt: ago(60), lastSignInAt: ago(0), keys: 0, orders: 0, staff: 'owner' },
-      ...team.members.map(m => ({ uid: m.uid, email: m.email, name: m.name, verified: true, createdAt: m.addedAt, lastSignInAt: ago(1), keys: 0, orders: 0, staff: 'staff' }))
-    ];
-    if (me && !sample.some(a => a.email === me)) sample.push({ uid: previewUid(me), email: me, name: '', verified: true, createdAt: ago(0), lastSignInAt: ago(0), keys: 0, orders: 0 });
-    const accounts = sample.map(a => ({ banned: false, disabled: false, staff: null, ...a }))
-      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    // The list's banned is the forum ban; a banned account shows as disabled.
+    const accounts = previewAccounts().map(({ ban, forumBanned, ...a }) => ({ ...a, banned: forumBanned }));
     return { accounts, total: accounts.length, truncated: false };
   },
+
+  // ---- Accounts, bans, generated keys and approvals ----
+  'staff-search'({ query }) {
+    need('customers.view');
+    const q = String(query || '').trim().toLowerCase();
+    if (q.length < 2) fail('invalid', 'Enter an email, username, key or order number.');
+    const state = load();
+    const accounts = previewAccounts();
+    const hit = accounts.filter(a => a.email.toLowerCase() === q || (a.name && a.name.toLowerCase() === q) || a.uid.toLowerCase() === q);
+    const ownsKey = state.keys.some(k => k.key.toLowerCase() === q) || state.orders.some(o => o.id.toLowerCase() === q);
+    if (ownsKey) hit.push(accounts.find(a => a.uid === PREVIEW_CUSTOMER.uid));
+    const loose = state.unlinked.filter(k => k.key.toLowerCase() === q).map(k => k.key);
+    return { accounts: [...new Set(hit.filter(Boolean))], keys: loose };
+  },
+
+  'staff-account'({ uid }) {
+    need('customers.view');
+    const account = previewAccounts().find(a => a.uid === uid);
+    if (!account) fail('not-found', 'That account no longer exists.');
+    const state = load();
+    const mine = uid === PREVIEW_CUSTOMER.uid;
+    return {
+      account,
+      orders: mine ? state.orders.map(o => ({ ...o })) : [],
+      keys: mine ? state.keys.map(k => k.key) : []
+    };
+  },
+
+  'staff-act'(body) {
+    const action = String(body.action || '');
+    const rule = NEEDS_APPROVAL[action];
+    if (!rule || action.startsWith('add-time')) fail('invalid', 'Unknown action.');
+    need(rule.act);
+    const why = staffReason(body.reason);
+    let params;
+    let target = null;
+    let summary;
+    if (action === 'generate') {
+      params = previewGenerateParams(body);
+      const product = DEFAULT_CATALOG[params.productId];
+      if (params.uid) target = accountTarget(params.uid);
+      summary = `${params.amount} ${product ? product.name : params.productId} ${findPlan(params.productId, params.planId).plan.days}-day ${params.amount === 1 ? 'key' : 'keys'} ${params.destination === 'stock' ? 'into stock' : `for ${target ? target.email : 'a customer'}`}`;
+    } else {
+      const account = previewAccounts().find(a => a.uid === body.uid);
+      if (!account) fail('not-found', 'That account no longer exists.');
+      if (account.staff && action !== 'unban') fail('forbidden', `Staff can't be ${action === 'ban' ? 'banned' : 'deleted'}. Remove them from the Staff page first.`);
+      params = { uid: account.uid };
+      target = accountTarget(account.uid);
+      summary = `${rule.label}: ${account.name ? `${account.name} (${account.email})` : account.email}`;
+    }
+    if (mustAsk(action)) return { requested: true, request: askFor(action, params, why, target, summary) };
+    return { done: true, ...runPreviewAction(action, params, why, previewEmail() || 'preview') };
+  },
+
+  'staff-approvals'({ id, decision, note }) {
+    const staff = previewStaff();
+    if (!staff) fail('forbidden', 'You don’t have access to this.');
+    const store = loadAccountsStore();
+    const mayDecide = (r) => !mustAsk(r.action);
+    const view = (r) => ({ ...r, label: NEEDS_APPROVAL[r.action].label });
+    if (id) {
+      const r = store.requests.find(x => x.id === id);
+      if (!r) fail('not-found', 'That request no longer exists.');
+      if (r.status !== 'pending') fail('invalid', 'Someone already decided that request.');
+      if (!mayDecide(r)) fail('forbidden', 'Your role can’t approve this kind of request.');
+      if (r.byUid === previewUid(previewEmail()) && !staff.owner) fail('forbidden', 'You can’t approve your own request.');
+      if (decision !== 'approve' && decision !== 'reject') fail('invalid', 'Approve or reject.');
+      Object.assign(r, { status: decision === 'approve' ? 'approved' : 'rejected', decidedAt: iso(Date.now()), decidedBy: previewEmail(), note: String(note || '').slice(0, 300) });
+      if (decision === 'approve') {
+        try {
+          r.outcome = runPreviewAction(r.action, r.params, r.reason, `${r.by} (approved by ${previewEmail()})`).message;
+        } catch (e) {
+          r.status = 'failed';
+          r.error = e.message;
+        }
+      }
+      saveAccountsStore(loadAccountsStore(), r);
+      return { request: view(r) };
+    }
+    const me = previewUid(previewEmail());
+    const all = [...store.requests].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(view);
+    return {
+      pending: all.filter(r => r.status === 'pending' && mayDecide(r)),
+      decided: all.filter(r => r.status !== 'pending' && mayDecide(r)).slice(0, 50),
+      mine: all.filter(r => r.byUid === me).slice(0, 50),
+      canApprove: Object.keys(NEEDS_APPROVAL).filter(a => !mustAsk(a))
+    };
+  },
+
 
   'staff-chats'({ uid }) {
     need('chat.answer');
@@ -586,6 +676,157 @@ function staffKey(k, state, linked) {
     orderId: order ? order.id : null,
     log: (k.log || []).slice(0, 10)
   };
+}
+
+// ---- Preview accounts, bans and approval requests (sessionStorage) ----
+const ACCOUNTS_KEY = 'exile:apiPreviewAccounts:v1';
+const NEEDS_APPROVAL = {
+  ban: { act: 'accounts.ban', approve: 'approve.bans', label: 'Ban account' },
+  unban: { act: 'accounts.ban', approve: 'approve.bans', label: 'Unban account' },
+  delete: { act: 'accounts.delete', approve: 'approve.accounts', label: 'Delete account' },
+  generate: { act: 'keys.generate', approve: 'approve.keys', label: 'Generate keys' },
+  'add-time': { act: 'keys.time', approve: 'approve.time', label: 'Add time' },
+  'add-time-all': { act: 'keys.time-all', approve: 'approve.time', label: 'Add time to every active key' }
+};
+
+function loadAccountsStore() {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(ACCOUNTS_KEY));
+    if (stored && Array.isArray(stored.requests)) return stored;
+  } catch (e) { /* start empty */ }
+  return { bans: {}, deleted: [], requests: [] };
+}
+function saveAccountsStore(store, changed) {
+  if (changed) store.requests = store.requests.map(r => (r.id === changed.id ? changed : r));
+  sessionStorage.setItem(ACCOUNTS_KEY, JSON.stringify(store));
+}
+
+function mustAsk(action) {
+  const staff = previewStaff();
+  return !(staff && (staff.owner || staff.permissions.includes(NEEDS_APPROVAL[action].approve)));
+}
+
+function sampleAccounts() {
+  const team = loadTeam();
+  const ago = (days) => iso(Date.now() - days * DAY);
+  const sample = [
+    { uid: 'u_player', email: 'player@example.com', name: 'Player', verified: true, createdAt: ago(2), lastSignInAt: ago(0), keys: 3, orders: 2 },
+    { uid: 'u_raven', email: 'raven@example.com', name: 'Raven', verified: true, createdAt: ago(5), lastSignInAt: ago(1), keys: 1, orders: 1 },
+    { uid: 'u_new', email: 'newbie@example.com', name: '', verified: false, createdAt: ago(0.2), lastSignInAt: ago(0.2), keys: 0, orders: 0 },
+    { uid: 'u_spam', email: 'spam@example.com', name: 'Spammer', verified: true, createdAt: ago(12), lastSignInAt: ago(11), keys: 0, orders: 0, banned: true },
+    { uid: 'u_owner', email: 'staff@example.com', name: 'Owner', verified: true, createdAt: ago(60), lastSignInAt: ago(0), keys: 0, orders: 0, staff: 'owner' },
+    ...team.members.map(m => ({ uid: m.uid, email: m.email, name: m.name, verified: true, createdAt: m.addedAt, lastSignInAt: ago(1), keys: 0, orders: 0, staff: 'staff' }))
+  ];
+  return sample;
+}
+
+/* Everyone in the preview. banned = an account ban (as /api/staff-search and
+   /api/staff-account say); forumBanned = a forum ban only. */
+function previewAccounts() {
+  const team = loadTeam();
+  const store = loadAccountsStore();
+  const ago = (days) => iso(Date.now() - days * DAY);
+  const me = previewEmail();
+  const state = load();
+  const sample = [
+    { uid: PREVIEW_CUSTOMER.uid, email: PREVIEW_CUSTOMER.email, name: PREVIEW_CUSTOMER.name, verified: true, createdAt: ago(21), lastSignInAt: ago(0), keys: state.keys.length, orders: state.orders.length },
+    ...sampleAccounts()
+  ];
+  if (me && !sample.some(a => a.email === me)) sample.push({ uid: previewUid(me), email: me, name: '', verified: true, createdAt: ago(0), lastSignInAt: ago(0), keys: 0, orders: 0 });
+  return sample
+    .filter(a => !store.deleted.includes(a.uid))
+    .map(a => {
+      const ban = store.bans[a.uid] || null;
+      return { staff: null, ...a, forumBanned: Boolean(a.banned), banned: Boolean(ban), disabled: Boolean(ban), ban: ban ? { ...ban, keys: a.keys } : null };
+    })
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
+function accountTarget(uid) {
+  const a = previewAccounts().find(x => x.uid === uid);
+  return a ? { uid, email: a.email, name: a.name } : { uid, email: '', name: '' };
+}
+
+function askFor(action, params, reason, target, summary) {
+  const store = loadAccountsStore();
+  const me = previewEmail();
+  const same = store.requests.find(r => r.status === 'pending' && r.byUid === previewUid(me) && r.action === action && r.summary === summary);
+  if (same) return { ...same, label: NEEDS_APPROVAL[action].label };
+  const request = {
+    id: 'req' + Date.now().toString(36), action, params, reason, summary, target,
+    by: me || 'preview', byUid: previewUid(me), status: 'pending', createdAt: iso(Date.now()),
+    decidedAt: null, decidedBy: '', note: '', outcome: '', error: ''
+  };
+  store.requests.push(request);
+  saveAccountsStore(store);
+  return { ...request, label: NEEDS_APPROVAL[action].label };
+}
+
+function previewGenerateParams(body) {
+  const destination = body.destination === 'customer' ? 'customer' : body.destination === 'stock' ? 'stock' : '';
+  if (!destination) fail('invalid', 'Choose where the keys go: stock or a customer.');
+  const max = destination === 'customer' ? 10 : 100;
+  const amount = Number(body.amount);
+  if (!Number.isInteger(amount) || amount < 1 || amount > max) fail('invalid', `How many keys must be a whole number from 1 to ${max}.`);
+  const mask = String(body.mask || '').trim();
+  if (!/^[A-Za-z0-9*_-]{10,60}$/.test(mask) || (mask.match(/\*/g) || []).length < 8) fail('invalid', 'Check the key mask.');
+  if (!findPlan(body.productId, body.planId)) fail('invalid', 'Choose a product and plan.');
+  let uid = null;
+  if (destination === 'customer') {
+    const a = body.uid ? previewAccounts().find(x => x.uid === body.uid)
+      : previewAccounts().find(x => x.email.toLowerCase() === String(body.email || '').trim().toLowerCase());
+    if (!a) fail('not-found', 'No account uses that email. The customer has to sign up first.');
+    uid = a.uid;
+  }
+  return { destination, amount, mask, character: Number(body.character) || 2, productId: body.productId, planId: body.planId, uid };
+}
+
+function runPreviewAction(action, params, reason, by) {
+  const store = loadAccountsStore();
+  const name = (uid) => accountTarget(uid).email || 'the account';
+  if (action === 'ban') {
+    if (store.bans[params.uid]) fail('invalid', 'This account is already banned.');
+    store.bans[params.uid] = { reason, by, at: iso(Date.now()) };
+    saveAccountsStore(store);
+    return { message: `Banned ${name(params.uid)}, with their keys in KeyAuth (preview: nothing really changed).` };
+  }
+  if (action === 'unban') {
+    if (!store.bans[params.uid]) fail('invalid', 'This account isn’t banned.');
+    delete store.bans[params.uid];
+    saveAccountsStore(store);
+    return { message: `Unbanned ${name(params.uid)}.` };
+  }
+  if (action === 'delete') {
+    const who = name(params.uid);
+    store.deleted.push(params.uid);
+    saveAccountsStore(store);
+    return { message: `Deleted ${who}. Their orders are kept without personal details.` };
+  }
+  if (action === 'generate') {
+    const { plan } = findPlan(params.productId, params.planId);
+    const caseOf = (c) => (params.character === 3 ? c.toLowerCase() : params.character === 1 && Math.random() < 0.5 ? c.toLowerCase() : c);
+    const keys = Array.from({ length: params.amount }, () => params.mask.replace(/\*/g, () => caseOf('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)])));
+    return {
+      message: params.destination === 'stock'
+        ? `Made ${keys.length} ${keys.length === 1 ? 'key' : 'keys'} for ${plan.days}-day stock (preview: not saved).`
+        : `Made ${keys.length} ${keys.length === 1 ? 'key' : 'keys'} and gave them to ${name(params.uid)} (preview: no orders made).`,
+      keys
+    };
+  }
+  if (action === 'add-time' || action === 'add-time-all') {
+    const days = action === 'add-time' ? params.amount : params.days;
+    const state = settle(load());
+    const list = action === 'add-time'
+      ? [...state.keys, ...state.unlinked].filter(k => k.key === params.key)
+      : [...state.keys, ...state.unlinked].filter(k => k.state === 'active' && k.expiresAt);
+    list.forEach(k => {
+      if (k.expiresAt) k.expiresAt = iso(Math.max(new Date(k.expiresAt).getTime(), Date.now()) + days * DAY);
+      recordStaff(k, 'add-time', days, 'days', reason, Date.now());
+    });
+    save(state);
+    return { message: action === 'add-time' ? `Added ${days} ${days === 1 ? 'day' : 'days'} to ${params.key}.` : `Added ${days} ${days === 1 ? 'day' : 'days'} to every active key.` };
+  }
+  fail('invalid', 'Unknown action.');
 }
 
 export async function previewApi(name, body = {}) {

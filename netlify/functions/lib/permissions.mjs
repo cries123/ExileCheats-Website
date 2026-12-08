@@ -13,6 +13,8 @@
    ============================================================ */
 export const PERMISSIONS = Object.freeze([
   'customers.view', 'keys.reset', 'keys.time', 'keys.ban', 'keys.time-all', 'chat.answer',
+  'accounts.ban', 'accounts.delete', 'keys.generate',
+  'approve.bans', 'approve.accounts', 'approve.keys', 'approve.time',
   'forum.moderate', 'forum.ban',
   'orders.view', 'orders.manage', 'stock.manage', 'codes.manage',
   'products.manage', 'status.manage'
@@ -20,10 +22,33 @@ export const PERMISSIONS = Object.freeze([
 const KNOWN = new Set(PERMISSIONS);
 
 export const DEFAULT_ROLES = Object.freeze([
-  { id: 'support', name: 'Support', permissions: ['customers.view', 'keys.reset', 'keys.time', 'chat.answer', 'forum.moderate'] },
+  { id: 'support', name: 'Support', permissions: ['customers.view', 'keys.reset', 'keys.time', 'chat.answer', 'forum.moderate', 'accounts.ban', 'accounts.delete', 'keys.generate'] },
   { id: 'moderator', name: 'Moderator', permissions: ['forum.moderate', 'forum.ban'] },
-  { id: 'manager', name: 'Manager', permissions: [...PERMISSIONS] }
+  { id: 'manager', name: 'Manager', permissions: PERMISSIONS.filter(p => p !== 'approve.time') },
+  { id: 'owner', name: 'Owner', permissions: [...PERMISSIONS] }
 ]);
+
+/* Actions that staff must have approved, unless they hold the approval
+   permission themselves (the owner account never needs approval).
+     act      the permission to do or ask for it
+     approve  the permission to approve it (and to do it without asking) */
+export const NEEDS_APPROVAL = Object.freeze({
+  ban: { act: 'accounts.ban', approve: 'approve.bans', label: 'Ban account' },
+  unban: { act: 'accounts.ban', approve: 'approve.bans', label: 'Unban account' },
+  delete: { act: 'accounts.delete', approve: 'approve.accounts', label: 'Delete account' },
+  generate: { act: 'keys.generate', approve: 'approve.keys', label: 'Generate keys' },
+  'add-time': { act: 'keys.time', approve: 'approve.time', label: 'Add time' },
+  'add-time-all': { act: 'keys.time-all', approve: 'approve.time', label: 'Add time to every active key' }
+});
+
+/* For a signed-in staff user ({ isAdmin, permissions }) and an action:
+   'do' (go ahead), 'ask' (make a request) or null (not allowed at all). */
+export function approvalFor(user, action) {
+  const rule = NEEDS_APPROVAL[action];
+  if (!rule) return null;
+  if (user.isAdmin || user.permissions.includes(rule.approve)) return 'do';
+  return user.permissions.includes(rule.act) ? 'ask' : null;
+}
 
 /* Known ids only, each once, in the list's order. */
 export function cleanList(list) {

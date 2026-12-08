@@ -205,7 +205,7 @@ export class FakeAuth {
   }
   /* Adds a user and returns a token that signs them in. */
   addUser({ uid, email, emailVerified = true, tokenVerified, authTime = Date.now() }) {
-    this.users.set(uid, { uid, email, emailVerified });
+    this.users.set(uid, { uid, email, emailVerified, disabled: false });
     const token = `token-${uid}`;
     this.tokens.set(token, {
       uid,
@@ -223,7 +223,17 @@ export class FakeAuth {
   async getUser(uid) {
     const user = this.users.get(uid);
     if (!user) throw authError('auth/user-not-found');
+    return { ...user, metadata: { creationTime: user.createdAt || null, lastSignInTime: user.lastSignIn || null } };
+  }
+  async updateUser(uid, changes) {
+    const user = this.users.get(uid);
+    if (!user) throw authError('auth/user-not-found');
+    Object.assign(user, changes);
     return { ...user };
+  }
+  async revokeRefreshTokens(uid) {
+    if (!this.users.has(uid)) throw authError('auth/user-not-found');
+    (this.revoked = this.revoked || []).push(uid);
   }
   async getUserByEmail(email) {
     for (const user of this.users.values()) {
@@ -246,7 +256,7 @@ export class FakeAuth {
     const all = [...this.users.values()];
     const start = pageToken ? Number(pageToken) : 0;
     const page = all.slice(start, start + max).map(u => ({
-      uid: u.uid, email: u.email, emailVerified: u.emailVerified, disabled: false,
+      uid: u.uid, email: u.email, emailVerified: u.emailVerified, disabled: Boolean(u.disabled),
       metadata: { creationTime: u.createdAt || null, lastSignInTime: u.lastSignIn || null }
     }));
     return { users: page, pageToken: start + max < all.length ? String(start + max) : undefined };
@@ -406,6 +416,28 @@ export function installFetch({ keyauth = {}, resend = {}, discord = {} } = {}) {
         const sub = subOf(record);
         sub.expiry = String(Number(sub.expiry) - Number(params.seconds));
         return reply(200, { success: true, message: 'Subtracted' });
+      }
+      if (type === 'add') {
+        const amount = Number(params.amount);
+        if (amount > 100) return reply(200, { success: false, message: 'You can only generate 100 licenses at a time' });
+        const made = [];
+        for (let i = 0; i < amount; i++) {
+          state.keyauth.made = (state.keyauth.made || 0) + 1;
+          // Random-looking but unique: the * become letters, then a counter.
+          const unique = params.mask.split('*').join('K') + '-' + String(state.keyauth.made).padStart(4, '0');
+          state.keyauth.licenses[unique] = { status: 'Not Used', duration: Number(params.expiry) * 86400, level: params.level, note: params.note || '' };
+          made.push(unique);
+        }
+        return reply(200, amount === 1
+          ? { success: true, message: 'Licenses successfully generated', key: made[0] }
+          : { success: true, message: 'Licenses successfully generated', keys: made });
+      }
+      if (type === 'ban' || type === 'unban') {
+        const license = state.keyauth.licenses[key];
+        if (!license) return reply(200, { success: false, message: 'Key not found' });
+        license.status = type === 'ban' ? 'Banned' : (license.usedby ? 'Used' : 'Not Used');
+        license.banReason = type === 'ban' ? params.reason : null;
+        return reply(200, { success: true, message: type === 'ban' ? 'Successfully banned license' : 'Successfully unbanned license' });
       }
       if (type === 'banuser' || type === 'unbanuser') {
         const record = state.keyauth.users[user];

@@ -154,6 +154,11 @@
 
         <div class="app-nav-group" data-nav-group hidden>
           <div class="sidebar-nav-label">Team</div>
+          <a class="sidebar-nav-item" href="#approvals" data-route="approvals">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Approvals</span>
+            <span class="nav-badge" id="approvalsBadge" hidden>0</span>
+          </a>
           <a class="sidebar-nav-item" href="#staff" data-route="staff">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span>Staff</span>
@@ -345,8 +350,8 @@
           <div class="admin-note admin-note--warn" id="keyauthNotice" hidden>KeyAuth isn’t connected yet. These tools start working once the seller key is added in Netlify (KEYAUTH_SELLER_KEY).</div>
 
           <form class="glass-card admin-card" id="custSearchForm" role="search" novalidate>
-            <h2>Find a key</h2>
-            <p class="admin-help">Search by order number, email, key or forum username. Changes made here go straight to KeyAuth. The customer sees what changed on their dashboard, but never the reason.</p>
+            <h2>Search customers</h2>
+            <p class="admin-help">Search by email, username, key or order number. You get their account (even if they never bought anything) and their keys. Key changes go straight to KeyAuth. The customer sees what changed on their dashboard, but never the reason.</p>
             <div class="admin-actions">
               <label class="sr-only" for="custQuery">Order number, email, key or username</label>
               <input type="search" id="custQuery" class="admin-input admin-input--grow" placeholder="Order number, email, key or username" autocomplete="off" spellcheck="false" maxlength="120">
@@ -355,6 +360,8 @@
             <p class="admin-msg" id="custMsg" role="status"></p>
           </form>
 
+          <div class="cust-accounts" id="custAccounts" aria-live="polite"></div>
+          <section class="glass-card admin-card acct-panel" id="acctPanel" aria-labelledby="acctPanelName" hidden></section>
           <div class="cust-results" id="custResults" aria-live="polite"></div>
 
           <section class="glass-card admin-card" aria-labelledby="acctTitle">
@@ -362,7 +369,7 @@
               <h2 id="acctTitle">All accounts</h2>
               <button type="button" class="btn btn-ghost btn-sm" id="acctRefresh">Refresh</button>
             </div>
-            <p class="admin-help">Everyone who has signed up, newest first. Find keys opens their keys in the search above.</p>
+            <p class="admin-help">Everyone who has signed up, newest first. Open shows their account, orders and keys.</p>
             <div class="admin-actions">
               <label class="sr-only" for="acctFilter">Filter by username or email</label>
               <input type="search" id="acctFilter" class="admin-input admin-input--grow" placeholder="Filter by username or email" autocomplete="off" spellcheck="false" maxlength="120">
@@ -536,6 +543,14 @@
         <div class="admin-page" id="page-stock" data-page-route="stock">
           <div class="admin-topbar">
             <h1>Key stock</h1>
+          </div>
+
+          <div class="glass-card admin-card" data-needs="keys.generate">
+            <div class="admin-card-head">
+              <h2>Generate keys in KeyAuth</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="genOpenBtn">Generate keys</button>
+            </div>
+            <p class="admin-help">Make new keys in KeyAuth without leaving the panel. They go into stock here, or straight to a customer as an order. Each key lasts as long as the plan you pick.</p>
           </div>
 
           <div class="glass-card admin-card">
@@ -781,6 +796,30 @@
         </div>
 
         <!-- ===== Staff (owner only) ===== -->
+        <!-- ===== Approvals: requests from staff that need an owner or manager ===== -->
+        <div class="admin-page" id="page-approvals" data-page-route="approvals">
+          <div class="admin-topbar">
+            <h1>Approvals</h1>
+            <div class="admin-topbar-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="apprRefresh">Refresh</button>
+            </div>
+          </div>
+          <p class="admin-help" id="apprIntro"></p>
+          <div class="admin-note admin-note--error" id="apprNote" role="alert" hidden></div>
+          <section class="glass-card admin-card" id="apprPendingCard" aria-labelledby="apprPendingTitle" hidden>
+            <h2 id="apprPendingTitle">Waiting for a decision</h2>
+            <div class="appr-list" id="apprPending"></div>
+          </section>
+          <section class="glass-card admin-card" aria-labelledby="apprMineTitle">
+            <h2 id="apprMineTitle">Your requests</h2>
+            <div class="appr-list" id="apprMine"></div>
+          </section>
+          <section class="glass-card admin-card" id="apprDecidedCard" aria-labelledby="apprDecidedTitle" hidden>
+            <h2 id="apprDecidedTitle">Decided recently</h2>
+            <div class="appr-list" id="apprDecided"></div>
+          </section>
+        </div>
+
         <div class="admin-page" id="page-staff" data-page-route="staff">
           <div class="admin-topbar">
             <h1>Staff</h1>
@@ -841,6 +880,104 @@
         <div class="modal-actions">
           <button type="button" class="btn btn-ghost btn-sm" id="orderAnotherBtn">Create another</button>
           <button type="button" class="btn btn-primary btn-sm" data-close-modal="orderModal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="acctActModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acctActTitle">
+      <h2 id="acctActTitle">Ban account</h2>
+      <form id="acctActForm" novalidate>
+        <p class="admin-help" id="acctActText"></p>
+        <div class="auth-error" id="acctActError" role="alert"></div>
+        <div class="input-group">
+          <label for="acctActReason">Reason</label>
+          <input type="text" id="acctActReason" maxlength="300" autocomplete="off" placeholder="Chargeback on EX-XXXXXXXX">
+          <span class="field-hint">Required. Staff see it; the customer doesn’t.</span>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="acctActModal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="acctActBtn">Ban account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="genModal">
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="genTitle">
+      <h2 id="genTitle">Generate keys</h2>
+      <form id="genForm" novalidate>
+        <div class="auth-error" id="genError" role="alert"></div>
+        <fieldset class="gen-dest">
+          <legend>Where the keys go</legend>
+          <label class="gen-radio" for="genDestStock"><input type="radio" id="genDestStock" name="genDest" value="stock" checked> Into stock, ready to sell</label>
+          <label class="gen-radio" for="genDestCustomer"><input type="radio" id="genDestCustomer" name="genDest" value="customer"> To a customer, as an order they’re emailed</label>
+        </fieldset>
+        <div class="input-group" id="genEmailGroup" hidden>
+          <label for="genEmail">Customer email</label>
+          <input type="email" id="genEmail" autocomplete="off" placeholder="customer@example.com">
+          <span class="field-hint">They need an account on the site. Each key becomes its own free order.</span>
+        </div>
+        <div class="admin-fields">
+          <div class="input-group">
+            <label for="genProduct">Product</label>
+            <select id="genProduct"></select>
+          </div>
+          <div class="input-group">
+            <label for="genPlan">Plan</label>
+            <select id="genPlan"></select>
+            <span class="field-hint" id="genLength"></span>
+          </div>
+          <div class="input-group">
+            <label for="genAmount">How many keys</label>
+            <input type="number" id="genAmount" min="1" max="100" step="1" inputmode="numeric" value="1">
+            <span class="field-hint" id="genAmountHint">1 to 100.</span>
+          </div>
+          <div class="input-group">
+            <label for="genCase">Letters</label>
+            <select id="genCase">
+              <option value="2">Uppercase</option>
+              <option value="3">Lowercase</option>
+              <option value="1">Upper and lowercase</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="genMask">Key mask</label>
+          <input type="text" id="genMask" maxlength="60" autocomplete="off" spellcheck="false" value="******-******-******-******-******-******">
+          <span class="field-hint">Each * becomes a random character. Letters, numbers and dashes stay as typed, for example EXILE-****-****-****. At least 8 *.</span>
+        </div>
+        <div class="admin-fields">
+          <div class="input-group">
+            <label for="genLevel">Level</label>
+            <input type="number" id="genLevel" min="1" max="1000" step="1" inputmode="numeric" value="1">
+            <span class="field-hint">The KeyAuth subscription level. Leave it at 1 unless your app uses levels.</span>
+          </div>
+          <div class="input-group">
+            <label for="genNote">Note in KeyAuth (optional)</label>
+            <input type="text" id="genNote" maxlength="100" autocomplete="off">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="genReason">Reason</label>
+          <input type="text" id="genReason" maxlength="300" autocomplete="off" placeholder="Stock ran out">
+          <span class="field-hint">Required, for the staff log and whoever approves it.</span>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="genModal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="genSubmitBtn">Generate keys</button>
+        </div>
+      </form>
+      <div class="result-box" id="genResult" hidden>
+        <div class="admin-note admin-note--ok" id="genResultText" role="status"></div>
+        <div class="input-group" id="genKeysGroup">
+          <label for="genKeys">The new keys</label>
+          <textarea id="genKeys" class="is-keys" readonly spellcheck="false"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="genCopyBtn">Copy keys</button>
+          <button type="button" class="btn btn-primary btn-sm" data-close-modal="genModal">Done</button>
         </div>
       </div>
     </div>

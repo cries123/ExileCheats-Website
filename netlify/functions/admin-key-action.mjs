@@ -11,7 +11,10 @@ import { handler, fail, requireString } from './lib/http.mjs';
 import { getDb } from './lib/admin.mjs';
 import { normaliseKey, validKey } from './lib/keys.mjs';
 import { createKeyAuth, keyauthConfigured, keyauthNotConfigured } from './lib/keyauth.mjs';
-import { staffKey, recordChange } from './lib/staff.mjs';
+import { staffKey } from './lib/staff.mjs';
+import { applyKeyAction } from './lib/key-actions.mjs';
+import { approvalFor } from './lib/permissions.mjs';
+import { createRequest, targetOfKey } from './lib/requests.mjs';
 
 const ACTIONS = new Set(['reset-hwid', 'add-time', 'remove-time', 'ban', 'unban']);
 /* The staff permission each action needs (the owner has them all). */
@@ -47,44 +50,15 @@ export default handler(async ({ body, user }) => {
       : wholeNumber(body.amount, 1, 8760, 'The number of hours');
   }
 
-  if (!keyauthConfigured()) throw keyauthNotConfigured();
   const db = getDb();
-  const keyauth = createKeyAuth();
-  const info = await keyauth.lookupKey(key);
-  if (!info.exists) fail('not-found', "The license server doesn't know this key.");
-
-  const needsUser = () => {
-    if (info.state === 'unused' && action === 'ban') fail('invalid', "This key hasn't been used yet, so KeyAuth has no user to ban. Delete the key in KeyAuth instead.");
-    if (info.state === 'unused') fail('invalid', "This key hasn't been used yet, so there's no subscription to change. Its time starts on first use.");
-    if (!info.username) fail('invalid', "This key's user is gone from the license server, so it can't be changed.");
-  };
-
-  if (action === 'reset-hwid') {
-    needsUser();
-    if (!info.hwidBound) fail('invalid', "This key isn't locked to a PC right now, so there's nothing to reset.");
-    await keyauth.resetHwid(info.username);
-  } else if (action === 'add-time') {
-    needsUser();
-    await keyauth.addDays(info.username, amount);
-  } else if (action === 'remove-time') {
-    needsUser();
-    if (info.state === 'expired') fail('invalid', 'This key has already run out, so there is no time to remove.');
-    await keyauth.removeSeconds(info.username, unit === 'days' ? amount * 86400 : amount * 3600);
-  } else if (action === 'ban') {
-    needsUser();
-    if (info.state === 'banned') fail('invalid', 'This key is already banned.');
-    await keyauth.ban(info.username, reason);
-  } else if (action === 'unban') {
-    if (info.state !== 'banned') fail('invalid', "This key isn't banned.");
-    needsUser();
-    await keyauth.unban(info.username);
+  const by = user.email || user.uid;
+  if (action === 'add-time' && approvalFor(user, 'add-time') === 'ask') {
+    const request = await createRequest(db, user, { action: 'add-time', params: { key, amount }, reason, target: await targetOfKey(db, key), summary: `Add ${amount} ${amount === 1 ? 'day' : 'days'} to ${key}` });
+    const doc = await db.collection('account_keys').doc(key).get();
+    const info = keyauthConfigured() ? await createKeyAuth().lookupKey(key).catch(() => null) : null;
+    return { requested: true, request, key: await staffKey(db, key, doc.exists ? doc.data() : {}, info) };
   }
-
-  await recordChange(db, { key, action, amount, unit, reason, by: user.email || user.uid });
-
-  const doc = await db.collection('account_keys').doc(key).get();
-  const fresh = await createKeyAuth().lookupKey(key).catch(() => null);
-  return { key: await staffKey(db, key, doc.exists ? doc.data() : {}, fresh) };
+  return { key: await applyKeyAction({ key, action, amount, unit, reason, by }, db) };
 }, { auth: 'staff', permission: (body) => NEEDS[body && body.action] });
 
 export const config = { path: '/api/admin-key-action' };

@@ -13,10 +13,25 @@ export const PERMISSION_GROUPS = Object.freeze([
     id: 'support', label: 'Customer support', permissions: [
       { id: 'customers.view', label: 'Look up customers and keys', help: 'Search by order, email, key or username and see the key’s details and staff log.' },
       { id: 'keys.reset', label: 'Reset HWIDs', help: 'Unlock a key from its PC. Doesn’t use up the customer’s own reset.' },
-      { id: 'keys.time', label: 'Add or remove time', help: 'Change how long one key has left.' },
+      { id: 'keys.time', label: 'Add or remove time', help: 'Change how long one key has left. Adding time needs approval unless they can approve time.' },
       { id: 'keys.ban', label: 'Ban and unban keys', help: 'Stop or restart a key in KeyAuth.' },
-      { id: 'keys.time-all', label: 'Add time to every active key', help: 'The downtime make-good for everyone at once.' },
+      { id: 'keys.time-all', label: 'Add time to every active key', help: 'The downtime make-good for everyone at once. Needs approval unless they can approve time.' },
       { id: 'chat.answer', label: 'Answer live chat', help: 'Reply to customers’ live chats (from the staff chat channel) and read past chats.' }
+    ]
+  },
+  {
+    id: 'accounts', label: 'Accounts and keys', permissions: [
+      { id: 'accounts.ban', label: 'Ban and unban accounts', help: 'Block sign-in and ban every key on the account in KeyAuth, or undo it. Needs approval unless they can approve bans.' },
+      { id: 'accounts.delete', label: 'Delete accounts', help: 'Delete a customer’s account and personal data. Needs approval unless they can approve account deletions.' },
+      { id: 'keys.generate', label: 'Generate keys', help: 'Make new keys in KeyAuth, into stock or for a customer. Needs approval unless they can approve keys.' }
+    ]
+  },
+  {
+    id: 'approvals', label: 'Approvals', permissions: [
+      { id: 'approve.bans', label: 'Approve bans and unbans', help: 'Approve other staff’s ban and unban requests, and ban or unban without asking.' },
+      { id: 'approve.accounts', label: 'Approve account deletions', help: 'Approve requests to delete accounts, and delete without asking.' },
+      { id: 'approve.keys', label: 'Approve generated keys', help: 'Approve requests for new keys, and generate them without asking.' },
+      { id: 'approve.time', label: 'Approve added time', help: 'Approve requests to add time (one key or everyone), and add time without asking.' }
     ]
   },
   {
@@ -45,9 +60,10 @@ export const PERMISSIONS = Object.freeze(PERMISSION_GROUPS.flatMap(g => g.permis
 
 /* The roles a new site starts with. The owner can change or delete them. */
 export const DEFAULT_ROLES = Object.freeze([
-  { id: 'support', name: 'Support', permissions: ['customers.view', 'keys.reset', 'keys.time', 'chat.answer', 'forum.moderate'] },
+  { id: 'support', name: 'Support', permissions: ['customers.view', 'keys.reset', 'keys.time', 'chat.answer', 'forum.moderate', 'accounts.ban', 'accounts.delete', 'keys.generate'] },
   { id: 'moderator', name: 'Moderator', permissions: ['forum.moderate', 'forum.ban'] },
-  { id: 'manager', name: 'Manager', permissions: [...PERMISSIONS] }
+  { id: 'manager', name: 'Manager', permissions: PERMISSIONS.filter(p => p !== 'approve.time') },
+  { id: 'owner', name: 'Owner', permissions: [...PERMISSIONS] }
 ]);
 
 /* What a session may do: the owner everything, staff their list. */

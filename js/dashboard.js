@@ -146,7 +146,8 @@ function renderAll() {
 }
 
 // ---- Who may see what ----
-/* The staff pages and the permissions that open them ('owner' = the owner only). */
+/* The staff pages and the permissions that open them ('owner' = the owner only,
+   'staff' = anyone on the staff). */
 const STAFF_PAGES = {
   sales: ['orders.view'],
   customers: ['customers.view'],
@@ -156,9 +157,11 @@ const STAFF_PAGES = {
   stock: ['stock.manage'],
   codes: ['codes.manage'],
   'site-status': ['status.manage'],
+  approvals: 'staff',
   emails: 'owner',
   staff: 'owner'
 };
+const APPROVE = ['approve.bans', 'approve.accounts', 'approve.keys', 'approve.time'];
 let access = { owner: false, roleName: '', permissions: [] };
 let accessFor = null;          // uid the access belongs to
 let staffTools = null;         // js/admin.js once loaded
@@ -170,6 +173,7 @@ function mayOpen(page) {
   const needs = STAFF_PAGES[page];
   if (!needs) return false;
   if (access.owner) return true;
+  if (needs === 'staff') return isStaff();
   return needs !== 'owner' && needs.some(can);
 }
 
@@ -197,6 +201,7 @@ function setAccess(staff, { fromServer = false } = {}) {
   document.querySelectorAll('[data-needs]').forEach(el => { el.hidden = !can(el.dataset.needs); });
 
   if (isStaff()) startStaff();
+  if (fromServer && isStaff() && (access.owner || APPROVE.some(can))) countApprovals();
   // Once the server has said what this account may do, an address for a staff page it
   // can't open is put right, so the address bar matches the page shown (the overview).
   const asked = window.location.hash.slice(1);
@@ -253,6 +258,7 @@ function showPage(wanted, { quiet = false } = {}) {
   });
   if (page === 'chats') openChatsPage();
   if (page === 'customers') openAccountsList();
+  if (page === 'approvals') openApprovalsPage();
   if (!quiet) {
     closeMenu();
     window.scrollTo(0, 0);
@@ -267,6 +273,27 @@ function openAccountsList() {
       .catch((e) => { console.error('[dashboard] the accounts list could not start:', e); accountsList = null; return null; });
   }
   accountsList.then(mod => { if (mod) mod.openAccounts(); });
+}
+
+// The Approvals page (js/staff-approvals.js), loaded the first time it's needed:
+// for the page, or for the menu badge of someone who can approve.
+let approvalsPage = null;
+function approvals() {
+  if (!approvalsPage) {
+    approvalsPage = import('./staff-approvals.js')
+      .catch((e) => { console.error('[dashboard] the Approvals page could not start:', e); approvalsPage = null; return null; });
+  }
+  return approvalsPage;
+}
+function showWaiting(n) {
+  $('approvalsBadge').textContent = String(n);
+  $('approvalsBadge').hidden = !n;
+}
+function countApprovals() {
+  approvals().then(mod => { if (mod) mod.countWaiting(showWaiting); });
+}
+function openApprovalsPage() {
+  approvals().then(mod => { if (mod) mod.openApprovals(); });
 }
 
 // The Live chats page (js/staff-chats.js), loaded the first time it opens.

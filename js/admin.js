@@ -1867,22 +1867,67 @@ function keyauthAnswer(res) {
   else if (res.ok) $('keyauthNotice').hidden = true;
 }
 
-async function searchKeys() {
-  const msg = $('custMsg');
-  const q = $('custQuery').value.trim();
-  if (q.length < 2) { setMsg(msg, 'Enter an order number, email, key or username.', 'error'); return; }
-  setMsg(msg, 'Searching…');
+/* The account tools (js/staff-account-page.js): the found accounts, the
+   account panel, ban, delete and generating keys. */
+let accountTools = null;
+function accountPage() {
+  if (!accountTools) {
+    accountTools = import('./staff-account-page.js').then(mod => { mod.startAccountTools(STAFF_UI); return mod; })
+      .catch((e) => { console.error('[admin] the account tools could not start:', e); accountTools = null; return null; });
+  }
+  return accountTools;
+}
+
+/* Looks up keys only, and shows them as key cards. → the count, or null on failure. */
+async function lookupKeys(q) {
   const res = await api('admin-key-lookup', { query: q });
   keyauthAnswer(res);
-  if (!res.ok) { setMsg(msg, res.message, 'error'); return; }
+  if (!res.ok) return { error: res.message };
   cust.matches = Array.isArray(res.matches) ? res.matches.filter(m => m && m.key && m.key.key) : [];
   cust.searched = q;
   cust.open = null;
   cust.notes.clear();
   renderCustomers();
-  setMsg(msg, cust.matches.length
-    ? `${cust.matches.length} ${cust.matches.length === 1 ? 'key matches' : 'keys match'} “${q}”.`
-    : `Nothing matches “${q}”. Check the spelling, or try the order number or the key itself.`, cust.matches.length ? '' : 'error');
+  return { count: cust.matches.length };
+}
+
+/* The master search: accounts (even ones that never bought) and keys. */
+async function searchKeys() {
+  const msg = $('custMsg');
+  const q = $('custQuery').value.trim();
+  if (q.length < 2) { setMsg(msg, 'Enter an email, username, key or order number.', 'error'); return; }
+  setMsg(msg, 'Searching…');
+  const [keys, people, tools] = await Promise.all([lookupKeys(q), api('staff-search', { query: q }), accountPage()]);
+  const accounts = people.ok && Array.isArray(people.accounts) ? people.accounts : [];
+  if (tools) tools.showAccounts(accounts, q);
+  if (keys.error && !accounts.length) { setMsg(msg, keys.error, 'error'); return; }
+  const parts = [];
+  if (accounts.length) parts.push(`${accounts.length} ${accounts.length === 1 ? 'account' : 'accounts'}`);
+  if (keys.count) parts.push(`${keys.count} ${keys.count === 1 ? 'key' : 'keys'}`);
+  setMsg(msg, parts.length
+    ? `Found ${parts.join(' and ')} for “${q}”.`
+    : `Nothing matches “${q}”. Check the spelling, or try the order number or the key itself.`, parts.length ? '' : 'error');
+}
+
+/* What js/staff-account-page.js borrows from here. */
+const STAFF_UI = {
+  can: (p) => staffCan(p), api, esc, setMsg, toast, busy, copyKey, openModal, closeModal,
+  fmtDate, fmtDateTime, fmtMoney, productName, planText, plansOf,
+  products: () => Object.entries(state.catalog).map(([id, p]) => ({ id, name: p.name || id, plans: Array.isArray(p.plans) ? p.plans : [] })),
+  showKeysFor: async (q) => {
+    $('custQuery').value = q;
+    const keys = await lookupKeys(q);
+    if (keys.error) setMsg($('custMsg'), keys.error, 'error');
+    else setMsg($('custMsg'), keys.count ? `${keys.count} ${keys.count === 1 ? 'key' : 'keys'} on this account, below.` : 'No keys on this account.');
+  },
+  clearKeys: () => { cust.matches = []; cust.searched = ''; renderCustomers(); },
+  reloadStock: async () => { if (staffCan('stock.manage')) { await loadStock(); renderSelects(); renderStock(); renderOverview(); } }
+};
+
+/* Opens the account page for an account id (from the All accounts list). */
+export async function openAccount(uid) {
+  const tools = await accountPage();
+  if (tools) tools.openAccount(uid);
 }
 
 function readReason(form) {
@@ -1907,11 +1952,22 @@ async function runKeyAction(form, match) {
     fail(`Give a reason of ${REASON_MIN} to ${REASON_MAX} characters. Customers never see it.`);
     return;
   }
-  if (!confirm(confirmText(k.key, action, body.amount, body.unit))) return;
+  const asking = action === 'add-time' && !staffCan('approve.time');
+  if (!confirm(asking
+    ? `Ask for approval to add ${unitText(body.amount, body.unit)} to ${k.key}? Nothing changes until an owner approves it.`
+    : confirmText(k.key, action, body.amount, body.unit))) return;
 
-  showNote(form, 'Changing the key in KeyAuth…');
+  showNote(form, asking ? 'Sending for approval…' : 'Changing the key in KeyAuth…');
   const res = await api('admin-key-action', body);
   keyauthAnswer(res);
+  if (res.ok && res.requested) {
+    cust.open = null;
+    const asked = `Sent for approval: ${unitText(body.amount, body.unit)} for this key. You’ll see the answer on the Approvals page.`;
+    cust.notes.set(k.key, { text: asked, kind: 'ok' });
+    renderCustomers();
+    toast('Sent for approval');
+    return;
+  }
   if (!res.ok || !res.key) {
     fail(res.message || 'The key wasn’t changed. Try again.');
     return;
@@ -2004,6 +2060,10 @@ async function addTimeToAll() {
   closeAddAll();
   if (!res.ok) { setMsg(msg, res.message, 'error'); return; }
   $('addAllReason').value = '';
+  if (res.requested) {
+    setMsg(msg, `Sent for approval: ${unitText(input.days, 'days')} for every active key. An owner has to approve adding time.`, 'ok');
+    return;
+  }
   setMsg(msg, `${unitText(input.days, 'days')} added to every active key.`, 'ok');
   // Keys on screen are now out of date: search again so they show the new end dates.
   if (cust.searched) {
@@ -2148,6 +2208,10 @@ function wire() {
   });
   $('addAllGoBtn').addEventListener('click', () => busy($('addAllGoBtn'), addTimeToAll));
   $('addAllCancelBtn').addEventListener('click', () => { closeAddAll(); $('addAllBtn').focus(); });
+  $('genOpenBtn').addEventListener('click', async () => {
+    const tools = await accountPage();
+    if (tools) tools.openGenerate();
+  });
 
   // Emails
   $('emailTests').addEventListener('click', (e) => {

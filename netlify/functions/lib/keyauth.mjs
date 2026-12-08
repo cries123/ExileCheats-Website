@@ -289,6 +289,7 @@ export function createKeyAuth({ now = () => Date.now() } = {}) {
   async function change(params, refusal) {
     const data = await call(params);
     if (params.user) cache.delete('user:' + params.user);
+    if (params.key) cache.delete('license:' + params.key);
     if (data.success !== true) {
       console.error(`[keyauth] ${params.type} ${params.user === 'all' ? 'all' : maskKey(params.user || '')}: refused (${messageOf(data).slice(0, 120)})`);
       throw upstream(refusal);
@@ -330,7 +331,42 @@ export function createKeyAuth({ now = () => Date.now() } = {}) {
       "The license server didn't accept the unban. Try again in a minute.");
   }
 
-  return { fetchLicense, fetchUser, lookupKey, resetHwid, addDays, removeSeconds, addDaysToAllActive, ban, unban };
+  /* (e) Licenses themselves (docs.keyauth.cc/sellerapi/licenses).
+     A license ban works on unused keys too; userToo=0 leaves the user to
+     banuser, which reports its own result. */
+  function banLicense(key, reason) {
+    return change({ type: 'ban', key, reason, userToo: '0' },
+      "The license server didn't accept the ban. Try again in a minute.");
+  }
+  function unbanLicense(key) {
+    return change({ type: 'unban', key },
+      "The license server didn't accept the unban. Try again in a minute.");
+  }
+
+  /* Makes new licenses. expiry is in days; in the mask, * is a random
+     character; character 1 = mixed case, 2 = upper, 3 = lower. → [key] */
+  async function generate({ amount, mask, character, level, days, note, owner }) {
+    const params = {
+      type: 'add', format: 'json', expiry: String(days), mask, amount: String(amount),
+      character: String(character), level: String(level)
+    };
+    if (note) params.note = note;
+    if (owner) params.owner = owner;
+    const data = await call(params);
+    if (data.success !== true) {
+      console.error(`[keyauth] add: refused (${messageOf(data).slice(0, 120)})`);
+      throw upstream(text(data.message) ? `The license server said: ${text(data.message).slice(0, 200)}` : "The license server didn't make the keys. Try again in a minute.");
+    }
+    const keys = Array.isArray(data.keys) ? data.keys : (data.key ? [data.key] : []);
+    const clean = keys.map(k => (typeof k === 'string' ? k : k && k.key)).map(text).filter(Boolean);
+    if (clean.length !== amount) {
+      console.error(`[keyauth] add: asked for ${amount}, got ${clean.length}`);
+      if (!clean.length) throw upstream("The license server said it made the keys but sent none back. Check KeyAuth's Licenses page before trying again.");
+    }
+    return clean;
+  }
+
+  return { fetchLicense, fetchUser, lookupKey, resetHwid, addDays, removeSeconds, addDaysToAllActive, ban, unban, banLicense, unbanLicense, generate };
 }
 
 function iso(ms) {

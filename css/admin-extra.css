@@ -710,3 +710,37 @@ body:has(.admin-sidebar.open) .chat-panel { display: none; }
 /* ---- All accounts (js/staff-accounts.js) ---- */
 .acct-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .acct-table td.cell-num { white-space: nowrap; }
+.acct-table .acct-email { display: block; margin-top: 3px; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+
+/* ---- Account page, generating keys and approvals (js/staff-account-page.js, js/staff-approvals.js) ---- */
+.cust-accounts { margin-bottom: 20px; }
+.cust-accounts[hidden], .acct-panel[hidden] { display: none; }
+.acct-panel { margin-bottom: 20px; }
+.acct-panel .cust-head { align-items: flex-start; }
+.acct-panel .acct-tags { margin-top: 0; justify-content: flex-end; }
+.acct-panel .admin-note { margin: 12px 0; }
+.acct-panel .cust-actions { margin-top: 16px; }
+.acct-orders { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-glass); }
+.acct-orders h3 { font-size: 0.95rem; margin: 0 0 10px; }
+.acct-panel .key-text { font-size: 0.8rem; overflow-wrap: anywhere; }
+
+.modal.modal--wide { max-width: 720px; }
+.gen-dest { border: 1px solid var(--border-glass); border-radius: var(--radius-sm, 8px); padding: 12px 14px; margin: 0 0 16px; display: grid; gap: 8px; }
+.gen-dest legend { padding: 0 6px; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+.gen-radio { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.gen-radio input { accent-color: var(--red); width: 16px; height: 16px; }
+.gen-radio:has(input:disabled) { cursor: default; opacity: 0.7; }
+#genKeys { min-height: 140px; }
+
+.appr-list { display: grid; gap: 12px; }
+.appr-item { padding: 14px 16px; border: 1px solid var(--border-glass); border-radius: var(--radius-sm, 8px); background: var(--bg-tertiary); }
+.appr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.appr-head h3 { font-size: 0.98rem; margin: 0; overflow-wrap: anywhere; }
+.appr-meta { margin: 6px 0 0; font-size: 0.82rem; color: var(--text-tertiary); overflow-wrap: anywhere; }
+.appr-reason { margin: 8px 0 0; overflow-wrap: anywhere; }
+.appr-reason span { color: var(--text-secondary); font-weight: 600; }
+.appr-outcome { margin: 8px 0 0; font-size: 0.88rem; color: var(--text-secondary); }
+.appr-outcome.is-error { color: var(--red); }
+.appr-decide { margin-top: 12px; display: grid; gap: 8px; }
+.appr-decide .admin-actions { margin: 0; }
+.appr-decide .admin-msg.is-error { color: var(--red); }

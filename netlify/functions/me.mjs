@@ -10,9 +10,14 @@ import { describeKeys, isUsable, byNewest } from './lib/keys.mjs';
 import { toOrder } from './lib/orders.mjs';
 import { getAllProducts } from './lib/catalog.mjs';
 import { PERMISSIONS, cleanList } from './lib/permissions.mjs';
+import { upgradeRoles } from './lib/team.mjs';
 
 async function staffOf(db, user) {
-  if (user.isAdmin) return { owner: true, roleName: 'Owner', permissions: [...PERMISSIONS] };
+  if (user.isAdmin) {
+    // The owner's visit gives older roles the newer permissions, once.
+    await upgradeRoles(db).catch(e => console.error('[me] roles not upgraded:', e && e.message ? e.message : e));
+    return { owner: true, roleName: 'Owner', permissions: [...PERMISSIONS] };
+  }
   const snap = await db.collection('staff_members').doc(user.uid).get();
   if (!snap.exists) return null;
   const data = snap.data();

@@ -86,7 +86,7 @@ function friendly(e) {
     'auth/invalid-credential': 'Wrong email or password.',
     'auth/wrong-password': 'Wrong email or password.',
     'auth/user-not-found': 'Wrong email or password.',
-    'auth/user-disabled': 'This account has been disabled.',
+    'auth/user-disabled': 'This account has been banned. If you think this is a mistake, contact support.',
     'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
     'auth/network-request-failed': 'No connection. Check your internet and try again.',
     'auth/operation-not-allowed': 'Account creation is switched off for this site.',

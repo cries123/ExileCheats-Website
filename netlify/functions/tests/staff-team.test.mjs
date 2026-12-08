@@ -66,7 +66,9 @@ test('only the owner manages the team, even staff with every permission', async 
 test('the first list creates the starting roles', async () => {
   const { owner } = setUp();
   const { data } = await post(list, '/api/staff-list', owner);
-  assert.deepEqual(data.roles.map(r => r.id).sort(), ['manager', 'moderator', 'support']);
+  assert.deepEqual(data.roles.map(r => r.id).sort(), ['manager', 'moderator', 'owner', 'support']);
+  assert.ok(!data.roles.find(r => r.id === 'manager').permissions.includes('approve.time'), 'managers do not approve time');
+  assert.ok(data.roles.find(r => r.id === 'owner').permissions.includes('approve.time'));
   assert.deepEqual(data.members, []);
 });
 
@@ -85,7 +87,7 @@ test('adding a staff member needs their existing account, and not the owner\'s',
   assert.equal(data.member.uid, 'helper-1');
   assert.equal(data.member.name, 'Helper');
   assert.equal(data.member.roleName, 'Support');
-  assert.deepEqual(data.member.permissions, ['customers.view', 'keys.reset', 'keys.time', 'keys.ban', 'chat.answer']);
+  assert.deepEqual(data.member.permissions, ['customers.view', 'keys.reset', 'keys.time', 'keys.ban', 'chat.answer', 'accounts.ban', 'accounts.delete', 'keys.generate']);
   assert.deepEqual(data.member.revoke, ['forum.moderate']);
   assert.equal(w.db._read('forum_users/helper-1').staff, false);
 });
@@ -107,12 +109,12 @@ test('staff can use exactly what their permissions allow', async () => {
   assert.equal((await post(createOrder, '/api/admin-create-order', helper, { email: 'buyer@example.test', productId: 'exile-rr', planId: '7d' })).status, 403);
 
   const mine = (await post(me, '/api/me', helper)).data.staff;
-  assert.deepEqual(mine, { owner: false, roleName: 'Support', permissions: ['customers.view', 'keys.reset', 'chat.answer', 'forum.moderate'] });
+  assert.deepEqual(mine, { owner: false, roleName: 'Support', permissions: ['customers.view', 'keys.reset', 'chat.answer', 'accounts.ban', 'accounts.delete', 'keys.generate', 'forum.moderate'] });
   assert.equal(w.db._read('forum_users/helper-1').staff, true);
 
   const ownerMe = (await post(me, '/api/me', owner)).data.staff;
   assert.equal(ownerMe.owner, true);
-  assert.equal(ownerMe.permissions.length, 14);
+  assert.equal(ownerMe.permissions.length, 21);
 });
 
 test('changing a role changes everyone who has it; removing someone ends their access', async () => {
@@ -181,4 +183,28 @@ test('staff who look up customers see every account, newest first; others can\'t
   const fresh = data.accounts.find(a => a.uid === 'new-1');
   assert.equal(fresh.verified, false);
   assert.equal(fresh.createdAt, null);
+});
+
+test('roles made before approvals get the new permissions once, and an Owner role', async () => {
+  const { owner, helper } = setUp();
+  const old = ['customers.view', 'keys.reset', 'keys.time', 'orders.view'];
+  w.db._write('staff_roles/manager', { name: 'Manager', permissions: old });
+  w.db._write('staff_roles/support', { name: 'Support', permissions: ['customers.view'] });
+  w.db._write('staff_members/helper-1', { email: 'helper@example.test', roleId: 'manager', grant: [], revoke: ['orders.view'], permissions: ['customers.view', 'keys.reset', 'keys.time'] });
+
+  await post(me, '/api/me', owner);
+  const manager = w.db._read('staff_roles/manager').permissions;
+  for (const p of ['accounts.ban', 'accounts.delete', 'keys.generate', 'approve.bans', 'approve.accounts', 'approve.keys', 'keys.time']) assert.ok(manager.includes(p), p);
+  assert.ok(!manager.includes('approve.time'));
+  assert.equal(w.db._read('staff_roles/owner').name, 'Owner');
+  assert.deepEqual(w.db._read('staff_roles/support').permissions, ['customers.view', 'accounts.ban', 'accounts.delete', 'keys.generate'], 'support may ask');
+  const member = w.db._read('staff_members/helper-1').permissions;
+  assert.ok(member.includes('approve.bans'));
+  assert.ok(!member.includes('orders.view'), 'their own "never allow" still wins');
+
+  // Once only: a later change by the owner sticks.
+  w.db._write('staff_roles/manager', { name: 'Manager', permissions: ['customers.view'] });
+  await post(me, '/api/me', owner);
+  assert.deepEqual(w.db._read('staff_roles/manager').permissions, ['customers.view']);
+  assert.ok(helper);
 });
