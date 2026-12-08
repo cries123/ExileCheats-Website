@@ -226,7 +226,7 @@ img {
   transition: var(--transition);
 }
 .header.scrolled {
-  background: rgba(11, 11, 13, 0.85);
+  background: rgba(13, 8, 8, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border-glass);
@@ -3004,4 +3004,15 @@ ol.steps-grid { list-style: none; gap: 24px; }
   opacity: 1;
   transform: none;
   transition: opacity 0.55s ease-out var(--intro-delay, 0s), transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--intro-delay, 0s);
+}
+
+/* ==== Forge background (every page): warm light from the top right, cooling to near-black down the page ==== */
+body {
+  background-color: #0a0a0c;
+  background-image:
+    radial-gradient(ellipse 70% 900px at 72% 0, rgba(214, 45, 32, 0.30), transparent 70%),
+    radial-gradient(ellipse 50% 700px at 0 1500px, rgba(240, 68, 56, 0.10), transparent 70%),
+    radial-gradient(ellipse 55% 800px at 100% 3000px, rgba(240, 68, 56, 0.09), transparent 70%),
+    linear-gradient(180deg, #170909 0, #0e0808 900px, #0b0a0b 2200px, #0a0a0c 3400px);
+  background-repeat: no-repeat;
 }

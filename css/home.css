@@ -13,15 +13,15 @@
   overflow: hidden;
   padding-top: var(--header-height);
 }
-/* The one light: behind the crest */
-.hh::before {
+/* The forge mouth: a hot glow along the bottom of the top section, under the crest */
+.hh::after {
   content: '';
   position: absolute;
-  top: 6%;
-  right: -6%;
-  width: 760px;
-  height: 640px;
-  background: radial-gradient(ellipse at center, rgba(240, 68, 56, 0.2) 0%, rgba(240, 68, 56, 0.06) 42%, transparent 68%);
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 220px;
+  background: radial-gradient(ellipse 60% 100% at 70% 100%, rgba(255, 92, 40, 0.18), transparent 70%);
   pointer-events: none;
 }
 .hh-inner {
@@ -104,18 +104,40 @@
 }
 .hh-price[hidden] { display: none; }
 
-.hh-crest { display: flex; justify-content: center; }
+.hh-crest { position: relative; display: flex; justify-content: center; }
 .hh-crest img {
+  position: relative;
   width: min(100%, 460px);
   height: auto;
 }
+/* Sparks rising off the crest. Decoration only; off when the visitor asks for less motion. */
+.hh-sparks { position: absolute; inset: 0; pointer-events: none; }
+.hh-sparks i {
+  position: absolute;
+  bottom: 20%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffa060;
+  box-shadow: 0 0 8px 2px rgba(255, 110, 50, 0.9);
+  opacity: 0;
+  animation: hh-rise var(--d, 6s) linear var(--dl, 0s) infinite;
+}
+.hh-sparks i:nth-child(3n) { width: 3px; height: 3px; }
+@keyframes hh-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translate(var(--x, 10px), -300px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hh-sparks { display: none; } }
 
 /* ---- Facts strip ---- */
 .hh-facts {
   position: relative;
-  border-top: 1px solid var(--border-glass);
+  z-index: 1;
+  border-top: 1px solid rgba(255, 110, 60, 0.25);
   border-bottom: 1px solid var(--border-glass);
-  background: var(--bg-secondary);
+  background: rgba(10, 6, 6, 0.6);
 }
 .hh-facts-list {
   list-style: none;
