@@ -27,10 +27,10 @@ export function eventFor(message, chatChannelId) {
 export function outcomeFor(event, result) {
   if (!result || result.ok === false) return { react: '⚠️', reply: 'The website didn’t take that. Try again in a minute; if it keeps happening, check the bot’s settings.' };
   if (result.accepted) return event.type === 'close'
-    ? { react: '🔒', reply: 'Chat closed. If the customer writes again, it reopens here.' }
+    ? { react: '🔒', reply: 'Ticket closed. If the customer writes again, it starts a new ticket in a new thread.' }
     : { react: '✅' };
   if (result.reason === 'not-staff') return { react: '⛔', reply: 'Not sent. Only staff whose Discord ID is linked on the Staff page, and who can answer live chat, can reply. Start a message with // to leave a note for other staff instead.' };
-  if (result.reason === 'no-chat') return { react: '❓', reply: 'This thread isn’t linked to a live chat any more.' };
+  if (result.reason === 'no-chat') return { react: '❓', reply: 'Not sent. This ticket has ended; if the customer wrote again, it’s in a newer thread for them.' };
   return { react: '⚠️' };
 }
 

@@ -1,6 +1,6 @@
 # Exile Cheats chat bot
 
-Live chat on exilecheats.net is answered from Discord. Each customer's chat is a thread in one staff channel. The website opens the threads and posts customer messages itself. This bot runs all the time, listens in those threads, and passes staff replies back to the website, which shows them to the customer (and emails them if they've left).
+Live chat on exilecheats.net is answered from Discord. Each chat is a numbered ticket with its own thread in one staff channel, named like `#12 · username`. The website opens the threads and posts customer messages itself. This bot runs all the time, listens in those threads, and passes staff replies back to the website, which shows them to the customer (and emails them if they've left).
 
 The bot makes no decisions. The website checks every reply: only someone whose Discord ID is linked on the dashboard's Staff page, and who has the **Answer live chat** permission, gets through. The owner's own Discord ID is set in Netlify.
 
@@ -8,7 +8,8 @@ The bot makes no decisions. The website checks every reply: only someone whose D
 
 - Type in a chat's thread to answer the customer. A ✅ means it was delivered.
 - Start a message with `//` to leave a note for other staff. Customers never see it.
-- Type `!close` to end the chat. If the customer writes again, the same thread opens back up.
+- Type `!close` to end the ticket (🔒). If the customer writes again, that's a new ticket in a new thread.
+- ❓ means the thread belongs to a ticket that has ended, so the customer didn't get the message.
 - ⛔ means the message wasn't sent, because that person isn't linked as staff who can answer chat.
 - ⚠️ means the website couldn't be reached. Try again.
 
