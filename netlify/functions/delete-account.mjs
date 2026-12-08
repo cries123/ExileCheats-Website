@@ -2,7 +2,7 @@
    → {}
    Removes the forum profile and frees the username, unlinks the
    account's keys, takes the account id and email off its orders, then
-   deletes the sign-in itself. Forum posts stay; with the profile gone
+   deletes the live chat transcript, then deletes the sign-in itself. Forum posts stay; with the profile gone
    the forum shows them as from a deleted member. Safe to run twice.
 
    forum_bans/{uid} is deliberately left alone. A ban is on the account
@@ -40,11 +40,12 @@ export default handler(async ({ user }) => {
   const db = getDb();
   const uid = user.uid;
 
-  const [profile, usernames, keys, orders] = await Promise.all([
+  const [profile, usernames, keys, orders, chatMessages] = await Promise.all([
     db.collection('forum_users').doc(uid).get(),
     db.collection('forum_usernames').where('uid', '==', uid).get(),
     db.collection('account_keys').where('uid', '==', uid).get(),
-    db.collection('orders').where('uid', '==', uid).get()
+    db.collection('orders').where('uid', '==', uid).get(),
+    db.collection('chat_messages').where('chatId', '==', uid).get()
   ]);
 
   const operations = [];
@@ -67,6 +68,9 @@ export default handler(async ({ user }) => {
     const ref = db.collection('mail_log').doc(id);
     operations.push(batch => batch.delete(ref));
   }
+  // Live chat: the transcript and the chat record go with the account
+  for (const doc of chatMessages.docs) operations.push(batch => batch.delete(doc.ref));
+  operations.push(batch => batch.delete(db.collection('chats').doc(uid)));
   if (profile.exists) operations.push(batch => batch.delete(profile.ref));
 
   await commitInBatches(db, operations);

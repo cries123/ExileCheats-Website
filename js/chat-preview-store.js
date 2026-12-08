@@ -20,14 +20,18 @@ function save(all) {
 
 export function readChat(uid) {
   const chat = load()[uid];
-  return chat ? { status: chat.status, messages: chat.messages.map(m => ({ ...m, createdAt: new Date(m.createdAt) })) } : { status: null, messages: [] };
+  return chat ? { status: chat.status, ticket: chat.ticket || null, messages: chat.messages.map(m => ({ ...m, createdAt: new Date(m.createdAt) })) } : { status: null, messages: [] };
 }
 
 function add(uid, message, status, who) {
   const all = load();
   const chat = all[uid] || { status: 'open', messages: [] };
   if (who) Object.assign(chat, who);
-  chat.messages.push({ id: 'p' + Date.now() + Math.random().toString(36).slice(2, 6), staffName: null, ...message, createdAt: Date.now() });
+  if (!chat.ticket || (message.from === 'customer' && chat.status !== 'open')) {
+    const last = Object.values(all).reduce((n, c) => Math.max(n, c.ticket || 0), 0);
+    chat.ticket = last + 1;
+  }
+  chat.messages.push({ id: 'p' + Date.now() + Math.random().toString(36).slice(2, 6), staffName: null, ticket: chat.ticket, ...message, createdAt: Date.now() });
   if (status) chat.status = status;
   all[uid] = chat;
   save(all);
@@ -47,7 +51,7 @@ export function previewClose(uid) {
 
 /* For the staff "Live chats" page in preview. */
 export function listPreviewChats() {
-  return Object.entries(load()).map(([uid, chat]) => ({ uid, name: chat.name || '', email: chat.email || '', status: chat.status, messages: chat.messages }));
+  return Object.entries(load()).map(([uid, chat]) => ({ uid, name: chat.name || '', email: chat.email || '', status: chat.status, ticket: chat.ticket || null, messages: chat.messages }));
 }
 
 export function watchPreviewChat(uid, cb) {

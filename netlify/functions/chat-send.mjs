@@ -1,12 +1,12 @@
 /* POST /api/chat-send — verified, body { body }.
-   → { status: 'open' }
+   → { status: 'open', ticket }
    Saves the customer's message in their chat (starting or reopening it)
    and posts it to the staff channel (not-configured until that is set up). The customer's page shows the chat
    live from Firestore, so nothing else comes back. */
 import { handler, fail, requireString } from './lib/http.mjs';
 import { getDb } from './lib/admin.mjs';
 import { siteUrl } from './lib/config.mjs';
-import { chatRef, messages, introFor, relay, MAX_LENGTH, SEND_GAP_MS, BURST } from './lib/chat.mjs';
+import { chatRef, messages, introFor, relay, nextTicket, MAX_LENGTH, SEND_GAP_MS, BURST } from './lib/chat.mjs';
 import { discordConfigured } from './lib/discord.mjs';
 import { notConfigured } from './lib/errors.mjs';
 
@@ -28,25 +28,28 @@ export default handler(async ({ body, user }) => {
   if (recent.length && now - recent[recent.length - 1] < SEND_GAP_MS) fail('rate-limited', 'You’re sending too fast. Wait a second and try again.');
   if (recent.length >= BURST.count) fail('rate-limited', 'That’s a lot of messages at once. Wait a few minutes, and the team will catch up.');
 
-  const reopening = !before || before.status !== 'open';
+  // A new chat (or one after the last was closed) is a new ticket, in a new staff thread.
+  const newTicket = !before || before.status !== 'open' || !before.ticket;
+  const ticket = newTicket ? await nextTicket(db) : before.ticket;
   const chat = {
     uid: user.uid,
     email: user.email,
     name,
     status: 'open',
-    threadId: before ? before.threadId || null : null,
+    ticket,
+    threadId: newTicket ? null : before.threadId || null,
     lastMessageAt: new Date(now),
     customerSeenAt: new Date(now),
     recent: [...recent, now]
   };
   if (!before) chat.createdAt = new Date(now);
+  if (newTicket) chat.ticketStartedAt = new Date(now);
   await ref.set(chat, { merge: true });
-  await messages(db).add({ chatId: user.uid, from: 'customer', body: text, staffName: null, createdAt: new Date(now) });
+  await messages(db).add({ chatId: user.uid, ticket, from: 'customer', body: text, staffName: null, createdAt: new Date(now) });
 
-  const intro = await introFor(db, { uid: user.uid, email: user.email, name }, siteUrl());
-  const heading = reopening && before ? `**${name}** started a new chat:\n` : '';
-  await relay(db, { ...before, ...chat }, user.uid, `${heading}**${name}:** ${text}`, { intro });
-  return { status: 'open' };
+  const intro = await introFor(db, { uid: user.uid, email: user.email, name, ticket }, siteUrl());
+  await relay(db, { ...before, ...chat }, user.uid, `**${name}:** ${text}`, { intro });
+  return { status: 'open', ticket };
 }, { auth: 'verified' });
 
 export const config = { path: '/api/chat-send' };

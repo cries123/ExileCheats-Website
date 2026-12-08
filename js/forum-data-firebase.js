@@ -711,10 +711,12 @@ export function watchChat(cb) {
   const user = auth.currentUser;
   if (!user) { cb(null); return () => {}; }
   let status = null;
+  let ticket = null;
   let messages = [];
-  const push = () => cb({ status, messages });
+  const push = () => cb({ status, ticket, messages });
   const offChat = onSnapshot(doc(db, 'chats', user.uid), (snap) => {
     status = snap.exists() ? snap.data().status || null : null;
+    ticket = snap.exists() ? snap.data().ticket || null : null;
     push();
   }, () => push());
   // No orderBy: sorting here avoids needing a composite index.
@@ -723,6 +725,7 @@ export function watchChat(cb) {
       const m = d.data();
       return {
         id: d.id,
+        ticket: m.ticket || null,
         from: m.from,
         body: m.body,
         staffName: m.staffName || null,

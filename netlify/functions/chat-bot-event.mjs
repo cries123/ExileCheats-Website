@@ -45,7 +45,7 @@ export default handler(async ({ body, request }) => {
   if (type === 'close') {
     if (chat.status === 'open') {
       await chatRef(db, uid).update({ status: 'closed' });
-      await messages(db).add({ chatId: uid, from: 'system', body: 'The team closed this chat. Send a message any time to start a new one.', staffName: null, createdAt: now });
+      await messages(db).add({ chatId: uid, ticket: chat.ticket || null, from: 'system', body: 'The team closed this chat. Send a message any time to start a new one.', staffName: null, createdAt: now });
     }
     return { accepted: true };
   }
@@ -56,7 +56,7 @@ export default handler(async ({ body, request }) => {
   // The bot may retry: one Discord message is saved once.
   const ref = messages(db).doc('d-' + messageId);
   if ((await ref.get()).exists) return { accepted: true };
-  await ref.set({ chatId: uid, from: 'staff', body: text, staffName: staff.name, createdAt: now, discordMessageId: messageId });
+  await ref.set({ chatId: uid, ticket: chat.ticket || null, from: 'staff', body: text, staffName: staff.name, createdAt: now, discordMessageId: messageId });
   await chatRef(db, uid).update({ lastMessageAt: now, status: 'open' });
 
   // Emailed too when the customer isn't looking at the chat, at most every 15 minutes.

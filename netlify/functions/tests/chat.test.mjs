@@ -54,7 +54,7 @@ test('a customer\'s first message opens a thread with who they are, then posts t
   assert.equal(d.threads.length, 1);
   assert.equal(d.threads[0].parent, CHAT_ENV.DISCORD_CHAT_CHANNEL_ID);
   assert.equal(d.threads[0].auth, 'Bot test-bot-token');
-  assert.match(d.threads[0].name, /^Buyer/);
+  assert.match(d.threads[0].name, /^#1 · Buyer/);
   assert.equal(d.messages.length, 2);
   assert.match(d.messages[0].content, /buyer@example\.test/);
   assert.match(d.messages[0].content, /EXILE-…0001/);
@@ -175,7 +175,13 @@ test('closing from Discord or by the customer; a new message reopens', async () 
   await new Promise(r => setTimeout(r, 1100));
   await say(customer, 'One more thing');
   assert.equal(w.db._read('chats/cust-1').status, 'open');
-  assert.match(w.net.discord.messages.at(-1).content, /started a new chat/);
+  // A new chat is a new ticket, in its own thread; earlier messages keep their ticket
+  const chat = w.db._read('chats/cust-1');
+  assert.equal(chat.ticket, 2);
+  assert.equal(w.net.discord.threads.length, 2);
+  assert.match(w.net.discord.threads[1].name, /^#2 · Buyer/);
+  assert.match(w.net.discord.messages.find(m => m.content.includes('ticket #2')).content, /New live chat · ticket #2/);
+  assert.deepEqual(chatMessages().map(m => [m.ticket, m.from]), [[1, 'customer'], [1, 'system'], [2, 'customer']]);
 
   assert.equal((await call(close, '/api/chat-close', { token: customer })).status, 200);
   assert.equal(w.db._read('chats/cust-1').status, 'closed');

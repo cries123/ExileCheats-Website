@@ -34,7 +34,7 @@ panel.innerHTML = `
   <div class="chat-body" data-chat-body aria-live="polite"></div>
   <form class="chat-form" data-chat-form hidden>
     <label class="sr-only" for="chatInput">Your message</label>
-    <textarea id="chatInput" rows="2" maxlength="2000" placeholder="Write a message" required></textarea>
+    <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Write a message" required></textarea>
     <button type="submit" class="btn btn-primary btn-sm">Send</button>
   </form>
   <p class="chat-error" data-chat-error role="alert" hidden></p>`;
@@ -45,8 +45,12 @@ const $ = (sel) => panel.querySelector(sel);
 const body = $('[data-chat-body]');
 const form = $('[data-chat-form]');
 const input = $('#chatInput');
+// The box grows with what's typed, up to its max height in css/chat.css.
+const fit = () => { input.style.height = ''; input.style.height = Math.min(input.scrollHeight + 2, 140) + 'px'; };
+input.addEventListener('input', fit);
 const errorBox = $('[data-chat-error]');
 const endButton = $('[data-chat-end]');
+const sub = panel.querySelector('.chat-sub');
 
 let session = undefined;
 let chat = { status: null, messages: [] };
@@ -63,7 +67,12 @@ function here() {
   params.set('chat', '1');
   return encodeURIComponent(`${page}?${params}`);
 }
-const timeOf = (date) => date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+// Today: just the time. Earlier: the day as well, so a chat from last week reads as one.
+const timeOf = (date) => sameDay(date, new Date())
+  ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  : date.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const dayOf = (date) => sameDay(date, new Date()) ? 'Today' : date.toLocaleDateString([], { month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 
 function showError(text) {
   errorBox.textContent = text || '';
@@ -107,6 +116,7 @@ function render() {
 
   form.hidden = false;
   endButton.hidden = chat.status !== 'open';
+  sub.textContent = chat.status === 'open' && chat.ticket ? `Ticket #${chat.ticket} · The Exile Cheats team` : 'The Exile Cheats team';
   body.innerHTML = '';
   if (!chat.messages.length) {
     const intro = document.createElement('p');
@@ -114,7 +124,16 @@ function render() {
     intro.textContent = 'Ask about your key, setup or an order. A team member replies here. If you leave the site, we’ll email you when they do.';
     body.appendChild(intro);
   }
+  let shownTicket;
   for (const m of chat.messages) {
+    // Each ticket starts with a divider: "Ticket #12 · Dec 6"
+    if (m.ticket !== shownTicket) {
+      shownTicket = m.ticket;
+      const divider = document.createElement('p');
+      divider.className = 'chat-ticket';
+      divider.textContent = m.ticket ? `Ticket #${m.ticket} · ${dayOf(m.createdAt)}` : dayOf(m.createdAt);
+      body.appendChild(divider);
+    }
     const row = document.createElement('div');
     row.className = `chat-msg chat-msg--${m.from === 'customer' ? 'me' : m.from === 'staff' ? 'staff' : 'system'}`;
     if (m.from === 'staff') {
@@ -137,7 +156,7 @@ function render() {
   if (chat.status === 'closed') {
     const note = document.createElement('p');
     note.className = 'chat-intro';
-    note.textContent = 'This chat has ended. Send a message to start a new one.';
+    note.textContent = 'This chat has ended. Your earlier chats stay here. Send a message to start a new one.';
     body.appendChild(note);
   }
   body.scrollTop = body.scrollHeight;
@@ -211,6 +230,7 @@ form.addEventListener('submit', async (e) => {
   try {
     await api('chat-send', { body: text });
     input.value = '';
+    fit();
   } catch (err) {
     showError(err && err.message ? err.message : 'The message didn’t send. Try again.');
   } finally {

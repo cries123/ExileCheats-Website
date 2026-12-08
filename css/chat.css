@@ -153,3 +153,19 @@ body.chat-open .chat-launcher { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .chat-launcher { transition: none; }
 }
+
+/* "Ticket #12 · Dec 6": where each chat starts */
+.chat-ticket {
+  display: flex; align-items: center; gap: 10px; margin: 6px 0 2px;
+  font-size: 0.74rem; font-weight: 600; color: var(--text-tertiary);
+}
+.chat-ticket::before, .chat-ticket::after { content: ''; flex: 1; height: 1px; background: var(--border-glass); }
+
+/* The message box and Send line up: one line to start, growing as you type */
+.chat-form .btn { height: 44px; flex-shrink: 0; }
+.chat-form textarea { min-height: 44px; height: 44px; }
+@media (max-width: 520px) {
+  /* 16px stops iPhones zooming the page when the box is tapped */
+  .chat-form textarea { font-size: 16px; }
+  .chat-form { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}

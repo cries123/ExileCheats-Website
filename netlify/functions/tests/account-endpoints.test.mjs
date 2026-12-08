@@ -212,7 +212,9 @@ function accountSeed() {
       'EX-AAAAAAAA': { uid: 'gone1', email: 'gone1@example.test', productId: 'exile-rr', planId: '7d', planDays: 7, price: 14.99, key: 'EXILE-GONE-KEY-0001', status: 'delivered' },
       'EX-BBBBBBBB': { uid: 'other', email: 'other@example.test', productId: 'exile-rr', planId: '7d', planDays: 7, price: 14.99, key: 'EXILE-OTHER-KEY-001', status: 'delivered' }
     },
-    mail_log: { verify_min_gone1: { count: 1 }, link_gone1: { count: 2 }, link_other: { count: 1 } }
+    mail_log: { verify_min_gone1: { count: 1 }, link_gone1: { count: 2 }, link_other: { count: 1 } },
+    chats: { gone1: { status: 'closed', ticket: 1 }, other: { status: 'open', ticket: 2 } },
+    chat_messages: { m1: { chatId: 'gone1', ticket: 1, from: 'customer', body: 'Help' }, m2: { chatId: 'other', ticket: 2, from: 'customer', body: 'Hi' } }
   };
 }
 
@@ -230,6 +232,8 @@ test('delete-account removes the profile, username, keys and personal data, and 
   assert.equal(w.db.read('account_keys', 'EXILE-GONE-KEY-0001'), undefined);
   assert.equal(w.db.read('mail_log', 'verify_min_gone1'), undefined);
   assert.equal(w.db.read('mail_log', 'link_gone1'), undefined);
+  assert.equal(w.db.read('chats', 'gone1'), undefined);
+  assert.equal(w.db.read('chat_messages', 'm1'), undefined);
   const order = w.db.read('orders', 'EX-AAAAAAAA');
   assert.equal(order.uid, null);
   assert.equal(order.email, 'deleted');
@@ -245,6 +249,8 @@ test('delete-account removes the profile, username, keys and personal data, and 
   assert.ok(w.db.read('account_keys', 'EXILE-OTHER-KEY-001'));
   assert.equal(w.db.read('orders', 'EX-BBBBBBBB').email, 'other@example.test');
   assert.ok(w.db.read('mail_log', 'link_other'));
+  assert.ok(w.db.read('chats', 'other'));
+  assert.ok(w.db.read('chat_messages', 'm2'));
   assert.ok(w.auth.users.has('other'));
 
   // Running it again (the token is still valid for a while) is harmless.

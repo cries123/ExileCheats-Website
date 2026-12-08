@@ -11,7 +11,7 @@ import { chatRef, messages } from './lib/chat.mjs';
 const LIST_LIMIT = 100;
 const byTime = (field) => (a, b) => (toMillis(b[field]) || 0) - (toMillis(a[field]) || 0);
 
-const messageView = (m) => ({ from: m.from, body: m.body, staffName: m.staffName || null, createdAt: toIso(m.createdAt) });
+const messageView = (m) => ({ ticket: m.ticket || null, from: m.from, body: m.body, staffName: m.staffName || null, createdAt: toIso(m.createdAt) });
 
 export default handler(async ({ body }) => {
   const db = getDb();
@@ -24,7 +24,7 @@ export default handler(async ({ body }) => {
     const list = (await messages(db).where('chatId', '==', body.uid).get()).docs.map(doc => doc.data());
     list.sort(byTime('createdAt')).reverse();
     return {
-      chat: { uid: body.uid, name: chat.name || '', email: chat.email || '', status: chat.status || 'closed' },
+      chat: { uid: body.uid, name: chat.name || '', email: chat.email || '', status: chat.status || 'closed', ticket: chat.ticket || null },
       messages: list.map(messageView)
     };
   }
@@ -44,6 +44,7 @@ export default handler(async ({ body }) => {
       name: c.name || '',
       email: c.email || '',
       status: c.status || 'closed',
+      ticket: c.ticket || null,
       lastMessageAt: toIso(c.lastMessageAt),
       lastMessage: await lastOf(c.uid)
     })))

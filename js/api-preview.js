@@ -366,7 +366,7 @@ const handlers = {
     if (!email) fail('unauthenticated', 'Sign in to continue.');
     const local = email.split('@')[0];
     previewSend(previewUid(email), text, { email, name: local.charAt(0).toUpperCase() + local.slice(1) });
-    return { status: 'open' };
+    return { status: 'open', ticket: (listPreviewChats().find(c => c.uid === previewUid(email)) || {}).ticket || null };
   },
 
   'chat-close'() {
@@ -387,13 +387,13 @@ const handlers = {
       const chat = chats.find(c => c.uid === uid);
       if (!chat) fail('not-found', 'That chat doesn’t exist.');
       return {
-        chat: { uid: chat.uid, name: chat.name, email: chat.email, status: chat.status },
-        messages: chat.messages.map(m => ({ from: m.from, body: m.body, staffName: m.staffName || null, createdAt: iso(m.createdAt) }))
+        chat: { uid: chat.uid, name: chat.name, email: chat.email, status: chat.status, ticket: chat.ticket },
+        messages: chat.messages.map(m => ({ ticket: m.ticket || null, from: m.from, body: m.body, staffName: m.staffName || null, createdAt: iso(m.createdAt) }))
       };
     }
     return {
       chats: chats
-        .map(c => ({ uid: c.uid, name: c.name, email: c.email, status: c.status, lastMessageAt: last(c) ? iso(last(c).createdAt) : null, lastMessage: last(c) ? { from: last(c).from, body: String(last(c).body).slice(0, 140) } : null }))
+        .map(c => ({ uid: c.uid, name: c.name, email: c.email, status: c.status, ticket: c.ticket, lastMessageAt: last(c) ? iso(last(c).createdAt) : null, lastMessage: last(c) ? { from: last(c).from, body: String(last(c).body).slice(0, 140) } : null }))
         .sort((a, b) => String(b.lastMessageAt).localeCompare(String(a.lastMessageAt)))
     };
   },

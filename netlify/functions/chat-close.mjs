@@ -11,7 +11,7 @@ export default handler(async ({ user }) => {
   if (!snap.exists || snap.data().status !== 'open') return {};
   const chat = snap.data();
   await ref.update({ status: 'closed' });
-  await messages(db).add({ chatId: user.uid, from: 'system', body: 'You ended this chat.', staffName: null, createdAt: new Date() });
+  await messages(db).add({ chatId: user.uid, ticket: chat.ticket || null, from: 'system', body: 'You ended this chat.', staffName: null, createdAt: new Date() });
   await relay(db, chat, user.uid, `_${chat.name || 'The customer'} ended the chat._`);
   return {};
 }, { auth: 'verified' });

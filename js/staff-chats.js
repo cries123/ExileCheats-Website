@@ -34,7 +34,7 @@ function renderList() {
     <li>
       <button type="button" class="chats-item${selected === c.uid ? ' is-active' : ''}" data-chat="${esc(c.uid)}">
         <span class="chats-item-head">
-          <strong>${esc(c.name || c.email || 'Customer')}</strong>
+          <strong>${esc(c.name || c.email || 'Customer')}${c.ticket ? ` <span class="cell-sub">#${esc(c.ticket)}</span>` : ''}</strong>
           <span class="delivery-badge ${c.status === 'open' ? 'available' : 'off'}">${c.status === 'open' ? 'Open' : 'Closed'}</span>
         </span>
         <span class="cell-sub">${esc(c.email)}${c.lastMessageAt ? ' · ' + esc(when(c.lastMessageAt)) : ''}</span>
@@ -57,7 +57,7 @@ async function showChat(uid) {
         <span class="cell-sub">${esc(chat.email)}</span>
       </div>
       <p class="admin-help">To reply, answer in this customer’s thread in the staff chat channel. Messages starting with // stay between staff.</p>
-      <ol class="chats-transcript">${messages.map(m => `
+      <ol class="chats-transcript">${messages.map((m, i) => `${i === 0 || m.ticket !== messages[i - 1].ticket ? `<li class="chats-ticket">${m.ticket ? 'Ticket #' + esc(m.ticket) + ' · ' : ''}${esc(when(m.createdAt))}</li>` : ''}
         <li class="chats-line chats-line--${esc(m.from)}">
           <span class="chats-line-who">${esc(m.from === 'staff' ? (m.staffName || 'Staff') : WHO[m.from] ?? '')}</span>
           <p>${esc(m.body)}</p>

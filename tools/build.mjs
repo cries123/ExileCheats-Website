@@ -94,7 +94,7 @@ for (const dir of ASSET_DIRS) {
   if (!fs.existsSync(full)) { errors.push(`The ${dir}/ folder is missing.`); continue; }
   for (const file of walk(full)) assets.set(toPosix(path.relative(ROOT, file)), fs.readFileSync(file));
 }
-if (!assets.has(OG_IMAGE_FILE)) errors.push(`${OG_IMAGE_FILE} is missing (the link-preview picture; see tools/og-card.ps1).`);
+if (!assets.has(OG_IMAGE_FILE)) errors.push(`${OG_IMAGE_FILE} is missing (the link-preview picture; see tools/cut-logos.mjs).`);
 
 const hasher = createHash('sha256');
 for (const rel of [...assets.keys()].sort()) {
