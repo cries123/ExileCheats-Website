@@ -3,39 +3,92 @@
    The switches and sliders drive an illustrated scene so visitors
    can see what each option does. Swap the scene for real footage
    when screenshots are available.
+
+   The features showcase beside it (.hf-tab buttons with
+   data-show="esp|aim|radar|loot") drives it too: picking one opens
+   the matching menu tab and switches that part on. It is also
+   available as window.exileMenuDemo.show(name). Opening a menu tab
+   by hand moves the showcase to the same part.
    ============================================================ */
 (function () {
   var demo = document.getElementById('menuDemo');
   if (!demo) return;
 
-  // ---- Tabs ----
-  var tabs = Array.prototype.slice.call(demo.querySelectorAll('.demo-tab'));
-  function selectTab(tab) {
-    tabs.forEach(function (t) {
-      var on = t === tab;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  // ---- Tabs (a reusable ARIA tab list: click, arrow keys, Home/End) ----
+  function tabList(tabs, onSelect) {
+    function select(tab, fromUser) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (onSelect) onSelect(tab, fromUser);
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab, true); });
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = tabs[(i + tabs.length - 1) % tabs.length];
+        if (e.key === 'Home') next = tabs[0];
+        if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (!next) return;
+        e.preventDefault();
+        select(next, true);
+        next.focus();
+      });
     });
+    return select;
   }
-  tabs.forEach(function (tab, i) {
-    tab.addEventListener('click', function () { selectTab(tab); });
-    tab.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-      selectTab(next);
-      next.focus();
+
+  // ---- Switches: each one shows or hides a layer of the scene ----
+  function setLayer(layer, on) {
+    var sw = demo.querySelector('.demo-switch[data-layer="' + layer + '"]');
+    if (sw) sw.setAttribute('aria-checked', String(on));
+    demo.classList.toggle('on-' + layer, on);
+  }
+  demo.querySelectorAll('.demo-switch').forEach(function (sw) {
+    sw.addEventListener('click', function () {
+      setLayer(sw.dataset.layer, sw.getAttribute('aria-checked') !== 'true');
     });
   });
 
-  // ---- Switches: each one shows or hides a layer of the scene ----
-  demo.querySelectorAll('.demo-switch').forEach(function (sw) {
-    sw.addEventListener('click', function () {
-      var on = sw.getAttribute('aria-checked') !== 'true';
-      sw.setAttribute('aria-checked', String(on));
-      demo.classList.toggle('on-' + sw.dataset.layer, on);
-    });
+  // ---- The showcase: each part opens a menu tab and the layers that show it ----
+  var PARTS = {
+    esp: { tab: 'demoTabVisuals', layers: ['box', 'health', 'label'] },
+    aim: { tab: 'demoTabAim', layers: ['aim'] },
+    radar: { tab: 'demoTabRadar', layers: ['radar'] },
+    loot: { tab: 'demoTabLoot', layers: ['loot'] }
+  };
+  var partOfTab = {};
+  Object.keys(PARTS).forEach(function (name) { partOfTab[PARTS[name].tab] = name; });
+
+  var showcaseTabs = Array.prototype.slice.call(document.querySelectorAll('.hf-tab[data-show]'));
+  var selectShowcase = showcaseTabs.length
+    ? tabList(showcaseTabs, function (tab, fromUser) { if (fromUser) show(tab.dataset.show, true); })
+    : null;
+
+  var menuTabs = Array.prototype.slice.call(demo.querySelectorAll('.demo-tab'));
+  var selectMenuTab = tabList(menuTabs, function (tab, fromUser) {
+    // Opening a menu tab by hand moves the showcase to the same part (its text only).
+    if (!fromUser || !selectShowcase) return;
+    var name = partOfTab[tab.id];
+    var match = showcaseTabs.filter(function (t) { return t.dataset.show === name; })[0];
+    if (match && match.getAttribute('aria-selected') !== 'true') selectShowcase(match, false);
   });
+
+  function show(name, fromShowcase) {
+    var part = PARTS[name];
+    if (!part) return;
+    selectMenuTab(document.getElementById(part.tab), false);
+    part.layers.forEach(function (layer) { setLayer(layer, true); });
+    if (!fromShowcase && selectShowcase) {
+      var match = showcaseTabs.filter(function (t) { return t.dataset.show === name; })[0];
+      if (match) selectShowcase(match, false);
+    }
+  }
+  window.exileMenuDemo = { show: function (name) { show(name, false); } };
 
   // ---- Aimbot: FOV circle and target lock ----
   var CENTER = { x: 320, y: 196 };

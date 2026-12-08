@@ -37,7 +37,7 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
     # What a page may load, and from where:
-    #   scripts  this site, the Firebase SDK (www.gstatic.com), GSAP (cdnjs),
+    #   scripts  this site, the Firebase SDK (www.gstatic.com),
     #            and the small inline scripts in the pages
     #   styles   this site, inline styles, the Google Fonts stylesheet
     #   fonts    Google Fonts files
@@ -45,7 +45,7 @@
     #   connect  this site (/api/*), Firebase Auth / Firestore / Storage
     # When a page starts using another host, add it here or the browser will
     # block it (the console says which directive refused it).
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://firebasestorage.googleapis.com https://*.firebasestorage.app; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://firebasestorage.googleapis.com https://*.firebasestorage.app; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
 
 # Copies whose address contains a hash of their contents: the address changes
 # whenever a file does, so a browser may keep them for a year without asking.
