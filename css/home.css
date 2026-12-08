@@ -173,13 +173,13 @@
   }
   .hh-crest { order: -1; justify-content: flex-start; }
   .hh-crest img { width: 150px; }
-  .hh::before { top: -60px; right: auto; left: -180px; width: 520px; height: 420px; }
   .hh-title { margin-top: 8px; }
   .hh-facts-list { padding-top: 6px; padding-bottom: 6px; }
   .hh-facts-list li { flex: 1 1 50%; padding: 12px 16px 12px 0; border-left: 0; }
 }
 @media (max-width: 480px) {
-  .hh-buy .btn { flex: 1 1 0; padding-left: 14px; padding-right: 14px; }
+  .hh-buy { flex-direction: column; align-items: stretch; }
+  .hh-buy .btn { width: 100%; }
   .hh-price { flex-basis: 100%; margin-left: 0; }
   .hh-facts-list li { flex-basis: 100%; padding: 10px 0; border-top: 1px solid var(--border-glass); }
   .hh-facts-list li:first-child { border-top: 0; }
@@ -199,8 +199,32 @@
   overflow: hidden;
 }
 
-.hp-media { position: relative; min-height: 100%; border-right: 1px solid var(--border-glass); }
-.hp-media img { width: 100%; height: 100%; min-height: 320px; object-fit: cover; }
+/* The artwork is wide (616x353). It is shown whole, at its own shape, over a
+   blurred and darkened copy of itself that fills the rest of the column. */
+.hp-media {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100%;
+  overflow: hidden;
+  border-right: 1px solid var(--border-glass);
+  background: #0b0707;
+}
+.hp-media::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  background: url("../assets/thumb-robrun.jpg") center / cover no-repeat;
+  filter: blur(30px) brightness(0.42) saturate(1.15);
+}
+.hp-media img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 616 / 353;
+  object-fit: cover;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
 /* A solid chip so the status reads on any part of the artwork. */
 .status-badge.hp-status { position: absolute; top: 16px; left: 16px; background: #0b0b0d; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
 .hp-status:focus-visible { outline-offset: 3px; }
@@ -227,7 +251,7 @@
   background: var(--bg-primary);
   min-width: 0;
 }
-.hp-plan.is-featured { border-color: rgba(240, 68, 56, 0.55); }
+.hp-plan.is-featured { border-color: var(--ember-line); }
 .hp-len { font-size: 0.92rem; color: var(--text-secondary); }
 .hp-price { font-family: var(--font-head); font-size: 1.85rem; font-weight: 700; line-height: 1.15; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .hp-per { font-size: 0.84rem; color: var(--text-tertiary); margin-bottom: 12px; }
@@ -248,7 +272,10 @@
 @media (max-width: 900px) {
   .hp-card { grid-template-columns: 1fr; }
   .hp-media { border-right: 0; border-bottom: 1px solid var(--border-glass); }
-  .hp-media img { min-height: 0; aspect-ratio: 16 / 9; height: auto; }
+  .hp-media::before { display: none; }
+  /* the game title sits along the top of the art, so the badge goes to the bottom */
+  .status-badge.hp-status { top: auto; bottom: 12px; left: 12px; }
+  .hp-media img { box-shadow: none; }
   .hp-body { padding: 26px 22px 24px; }
 }
 @media (max-width: 520px) {
@@ -344,7 +371,7 @@
   top: 0.5em;
   width: 6px;
   height: 6px;
-  background: var(--red);
+  background: var(--ember);
   transform: rotate(45deg);
 }
 
@@ -404,22 +431,22 @@
 @media (max-width: 768px) {
   .hf-head { margin-bottom: 28px; }
   .hf-grid { gap: 24px; }
-  /* Tabs first, as a row that scrolls sideways, then the picture, then the text */
+  /* Tabs first, as a grid so every tab shows, then the picture, then the text */
   .hf-info { display: contents; }
   .hf-tabs {
     order: -2;
-    overflow-x: auto;
-    scrollbar-width: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     background: none;
     border: 0;
     padding: 0;
     gap: 8px;
   }
-  .hf-tabs::-webkit-scrollbar { display: none; }
   .hf-tab {
-    flex: 0 0 auto;
+    min-width: 0;
+    min-height: 44px;
     border: 1px solid var(--border-glass-hover);
-    padding: 9px 14px;
+    padding: 9px 10px;
   }
   .hf-tab[aria-selected="true"] { box-shadow: none; border-color: rgba(240, 68, 56, 0.6); }
   .hf-demo { order: -1; }
@@ -475,10 +502,10 @@
   width: 40px;
   height: 40px;
   margin-bottom: 20px;
-  border: 1px solid rgba(240, 68, 56, 0.55);
+  border: 1px solid var(--ember-line);
   border-radius: var(--radius-md);
-  background: var(--bg-primary);
-  color: var(--red);
+  background: transparent;
+  color: var(--ember);
   font-family: var(--font-head);
   font-size: 1.05rem;
   font-weight: 700;
@@ -552,3 +579,7 @@
 .hh-fact-label a { color: inherit; text-decoration: underline; text-decoration-color: var(--border-glass-hover); text-underline-offset: 3px; }
 .hh-fact-label a:hover { color: var(--text-primary); }
 .hp-head { margin-bottom: 28px; }
+
+@media (max-width: 520px) {
+  .hf-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

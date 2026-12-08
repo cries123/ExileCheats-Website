@@ -113,9 +113,11 @@ function render() {
   if (!me) return show('signedOut');
   if (!me.name) return show('needName');
   if (!me.verified) return renderVerify();
-  if (actedHere && next) {
+  // Signing in, finishing sign-up or confirming here carries on to `next`, or to the dashboard.
+  // Opening this page while already signed in (nothing done here) stays on the account page.
+  if (actedHere) {
     forgetNext();
-    window.location.href = next;
+    window.location.href = next || 'dashboard.html';
     return;
   }
   renderOverview();

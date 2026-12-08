@@ -79,13 +79,21 @@ function formatText(raw) {
       const cite = /^[A-Za-z0-9_]{3,20} wrote:$/.test(quote[0]) ? `<cite>${esc(quote.shift())}</cite>` : '';
       blocks.push(`<blockquote>${cite}${inline(quote.join('\n'))}</blockquote>`);
     }
-    if (text) blocks.push(inline(text.join('\n')));
+    if (text) {
+      // Blank lines between a quote and the text around it are spacing, not content:
+      // the quote box already has its own margin, so drop them.
+      let body = text.join('\n');
+      if (blocks.length) body = body.replace(/^\n+/, '');
+      if (body) blocks.push(inline(body));
+    }
     quote = null;
     text = null;
   };
+  // Blank lines right before a quote are spacing too.
+  const trimTextEnd = () => { while (text && text.length && !text[text.length - 1].trim()) text.pop(); };
   raw.split('\n').forEach(line => {
     if (line.startsWith('>')) {
-      if (text) flush();
+      if (text) { trimTextEnd(); flush(); }
       (quote = quote || []).push(line.replace(/^>\s?/, ''));
     } else {
       if (quote) flush();
@@ -102,8 +110,8 @@ function formatBody(body) {
   return parts.map((part, i) => {
     if (i % 2 === 1 && i < last) return `<pre>${esc(part.replace(/^\n|\n$/g, ''))}</pre>`;
     let text = i % 2 === 1 ? '```' + part : part;                       // an opening ``` that is never closed is just text
-    if (i % 2 === 0 && i > 0) text = text.replace(/^\n/, '');           // the line break right after a code block
-    if (i % 2 === 0 && i + 1 < last) text = text.replace(/\n$/, '');    // and the one right before it
+    if (i % 2 === 0 && i > 0) text = text.replace(/^\n+/, '');          // the line breaks right after a code block
+    if (i % 2 === 0 && i + 1 < last) text = text.replace(/\n+$/, '');   // and the ones right before it
     return formatText(text);
   }).join('');
 }
@@ -215,8 +223,8 @@ function renderSidebar() {
       <ul class="side-list" id="sideLatestList"></ul>
     </div>
     <div class="side-card glass-card">
-      <h2>Get Exile</h2>
-      <p>Pick a plan on the products page. Your keys and downloads are on your dashboard once you have an account.</p>
+      <h2>Buy a key</h2>
+      <p>Pick how long you want it for. Your key and downloads show up in your dashboard.</p>
       <a href="products.html" class="btn btn-primary">Buy now</a>
     </div>
     <div class="side-card glass-card">
@@ -270,6 +278,8 @@ function renderSidebar() {
 }
 
 // ---- Forum index ----
+const STATS_FROM_THREADS = 10;   // below this the thread/member numbers stay hidden
+
 function initIndex() {
   const main = $('forumMain');
   main.innerHTML = searchForm('forumSearchBox') + CATEGORIES.map(cat => `
@@ -286,7 +296,7 @@ function initIndex() {
           <span class="forum-latest" id="latest-${s.slug}">Loading…</span>
         </a>`).join('')}
     </section>`).join('') + `
-    <section class="forum-stats glass-card" aria-label="Forum numbers">
+    <section class="forum-stats glass-card" id="forumStats" aria-label="Forum numbers" hidden>
       <div><strong id="statThreads">—</strong><span>Threads</span></div>
       <div><strong id="statMembers">—</strong><span>Members</span></div>
       <div><strong id="statNewest">—</strong><span>Newest member</span></div>
@@ -298,10 +308,11 @@ function initIndex() {
     try {
       const sum = await sectionSummary(s.slug);
       const latest = sum.recent[0];
-      countBox.innerHTML = `${sum.threadCount} <small>${sum.threadCount === 1 ? 'thread' : 'threads'}</small>`;
+      // A zero is left blank: an empty column reads as "new", a row of zeros reads as "dead".
+      countBox.innerHTML = sum.threadCount ? `${sum.threadCount} <small>${sum.threadCount === 1 ? 'thread' : 'threads'}</small>` : '';
       latestBox.innerHTML = latest
         ? `<strong>${esc(latest.title)}</strong>${esc(latest.lastPostName)}, ${timeAgo(latest.lastPostAt)}`
-        : 'No threads yet';
+        : (s.staffOnly ? 'Team news will appear here' : 'Be the first to post');
       return sum;
     } catch (e) {
       countBox.textContent = '—';
@@ -317,7 +328,16 @@ function initIndex() {
       main.insertAdjacentHTML('afterbegin', `<div class="forum-empty"><strong>The forum can’t be reached right now.</strong>Try again in a little while.</div>`);
       return;
     }
-    $('statThreads').textContent = loaded.reduce((n, s) => n + s.threadCount, 0);
+    const totalThreads = loaded.reduce((n, s) => n + s.threadCount, 0);
+    // The numbers strip only appears once there is something to count.
+    if (totalThreads >= STATS_FROM_THREADS) {
+      $('statThreads').textContent = totalThreads;
+      $('forumStats').hidden = false;
+      forumStats().then(stats => {
+        $('statMembers').textContent = stats.members;
+        $('statNewest').innerHTML = stats.newest ? userLink(stats.newest.uid, stats.newest.name) : '—';
+      }).catch(() => { /* the dashes stay */ });
+    }
 
     const recent = loaded.flatMap(s => s.recent).sort((a, b) => b.lastPostAt - a.lastPostAt).slice(0, 5);
     if (recent.length) {
@@ -329,11 +349,6 @@ function initIndex() {
       $('sideLatest').hidden = false;
     }
   });
-
-  forumStats().then(stats => {
-    $('statMembers').textContent = stats.members;
-    $('statNewest').innerHTML = stats.newest ? userLink(stats.newest.uid, stats.newest.name) : '—';
-  }).catch(() => { /* the dashes stay */ });
 }
 
 // ---- Section: thread list + new thread ----
@@ -381,10 +396,43 @@ function initSection() {
 
   const form = $('threadForm');
   const error = $('threadError');
+  let listEmpty = false;
+
+  // While the form is open, the buttons that open it step aside.
+  const openComposer = () => {
+    form.hidden = false;
+    $('newThreadSlot').hidden = true;
+    const emptyAction = $('emptyAction');
+    if (emptyAction) emptyAction.hidden = true;
+    $('threadTitle').focus();
+  };
+  const closeComposer = () => {
+    form.hidden = true;
+    $('newThreadSlot').hidden = false;
+    const emptyAction = $('emptyAction');
+    if (emptyAction) emptyAction.hidden = false;
+  };
+  const canStartThread = () => Boolean(me && me.name && !me.banned && me.verified && (!section.staffOnly || me.isStaff));
+
+  // What the empty list offers depends on who is looking.
+  function paintEmptyAction() {
+    const box = $('emptyAction');
+    if (!box) return;
+    if (canStartThread()) {
+      box.innerHTML = `<button type="button" class="btn btn-primary btn-sm" id="emptyNewThread">Start the first thread</button>`;
+      $('emptyNewThread').addEventListener('click', openComposer);
+    } else if (!me && !section.staffOnly) {
+      box.innerHTML = `<a href="${accountLink()}" class="btn btn-primary btn-sm">Sign in to start the first thread</a>`;
+    } else {
+      box.innerHTML = '';   // the toolbar or the confirm-email panel already says why they can't post
+    }
+    box.hidden = !box.innerHTML || !form.hidden;
+  }
 
   onSession(() => {
     const slot = $('newThreadSlot');
     form.hidden = true;
+    slot.hidden = false;
     $('verifySlot').innerHTML = '';
     if (!me) {
       slot.innerHTML = `<a href="${accountLink()}" class="btn btn-ghost btn-sm">Sign in to post</a>`;
@@ -399,14 +447,12 @@ function initSection() {
       $('verifySlot').innerHTML = verifyPanel();
     } else {
       slot.innerHTML = `<button type="button" class="btn btn-primary btn-sm" id="newThreadBtn">New thread</button>`;
-      $('newThreadBtn').addEventListener('click', () => {
-        form.hidden = false;
-        $('threadTitle').focus();
-      });
+      $('newThreadBtn').addEventListener('click', openComposer);
     }
+    if (listEmpty) paintEmptyAction();
   });
 
-  $('threadCancel').addEventListener('click', () => { form.hidden = true; });
+  $('threadCancel').addEventListener('click', closeComposer);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -435,9 +481,11 @@ function initSection() {
       const result = await listThreads(section.slug, next);
       threads = threads.concat(result.threads);
       next = result.next;
+      listEmpty = !threads.length;
       list.innerHTML = threads.length
         ? `<div class="thread-list glass-card">${threads.map(t => threadRow(t)).join('')}</div>`
-        : `<div class="forum-empty"><strong>No threads here yet.</strong>${section.staffOnly ? 'News from the team will show up here.' : 'Start the first one.'}</div>`;
+        : `<div class="forum-empty"><strong>No threads here yet.</strong>${section.staffOnly ? 'Team news will appear here.' : ''}<span class="forum-empty-action" id="emptyAction" hidden></span></div>`;
+      if (listEmpty) paintEmptyAction();
       $('moreSlot').hidden = !next;
     } catch (e) {
       if (!threads.length) {
@@ -638,6 +686,15 @@ function initThread() {
     const submit = $('replySubmit');
     const error = $('replyError');
     error.hidden = true;
+    const typed = $('replyBody').value;
+    const hasQuote = typed.split('\n').some(line => line.startsWith('>'));
+    const ownWords = typed.split('\n').filter(line => !line.startsWith('>')).join('\n').trim();
+    if (hasQuote && !ownWords) {
+      error.textContent = 'Add your reply under the quote.';
+      error.hidden = false;
+      $('replyBody').focus();
+      return;
+    }
     submit.disabled = true;
     try {
       const post = await createReply(section.slug, threadId, $('replyBody').value);

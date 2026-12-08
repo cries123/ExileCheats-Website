@@ -54,7 +54,13 @@
 
   // ---- FAQ accordion (one open at a time) ----
   var questions = document.querySelectorAll('.faq-question');
-  questions.forEach(function (btn) {
+  questions.forEach(function (btn, i) {
+    var panel = btn.parentElement.querySelector('.faq-answer');
+    if (panel) {
+      if (!panel.id) panel.id = 'faq-answer-' + (i + 1);
+      btn.setAttribute('aria-controls', panel.id);
+    }
+    btn.setAttribute('type', 'button');
     btn.setAttribute('aria-expanded', 'false');
     btn.addEventListener('click', function () {
       var item = btn.parentElement;

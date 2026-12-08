@@ -175,6 +175,10 @@ function leadKey(productId) {
     })[0];
 }
 
+/* The two ways to reach the team, worded the same everywhere on the dashboard. */
+const HELP_LINKS = 'post in the forum’s <a href="forum-section.html?s=support" class="text-link">Support section</a> or email <a href="mailto:support@exilecheats.net" class="text-link">support@exilecheats.net</a>.';
+const helpNote = (state) => (state.help ? ` If you think that’s a mistake, ${HELP_LINKS}` : '');
+
 function accessRow(productId) {
   const k = leadKey(productId);
   const state = keyState(k);
@@ -185,7 +189,6 @@ function accessRow(productId) {
     const left = timeLeft(k.expiresAt);
     detail = left ? `${left} left. Ends ${fullDate(k.expiresAt)}.` : state.detail;
   }
-  if (k.state === 'banned') detail = 'This key has been banned and can’t be used.';
   return `
     <li class="ov-row">
       <div class="ov-row-main">
@@ -193,7 +196,7 @@ function accessRow(productId) {
           <h3>${esc(productName(productId))}</h3>
           <span class="status-badge ${state.cls}"><span class="dot"></span>${esc(state.label)}</span>
         </div>
-        ${detail ? `<p>${esc(detail)}${state.renew ? ' <a href="products.html" class="text-link">Buy more time</a>' : ''}</p>` : ''}
+        ${detail ? `<p>${esc(detail)}${state.renew ? ' <a href="products.html" class="text-link">Buy more time</a>' : ''}${helpNote(state)}</p>` : ''}
         ${others > 0 ? `<p class="ov-more">${count(others, 'other key', 'other keys')} for this product under Licenses.</p>` : ''}
       </div>
       <div class="ov-row-actions">
@@ -279,7 +282,7 @@ function keyState(k) {
   if (k.state === 'banned') {
     return {
       cls: 'expired', label: 'Banned',
-      detail: 'This key has been banned and can’t be used. If you think that’s a mistake, post in the forum’s Support section or email support@exilecheats.net.'
+      detail: 'This key has been banned and can’t be used.', help: true
     };
   }
   return { cls: 'idle', label: 'Status unavailable right now', detail: 'This key’s status couldn’t be read. Reload the page in a few minutes.' };
@@ -333,7 +336,7 @@ function keyCard(k, index) {
         <span class="status-badge ${state.cls}"><span class="dot"></span>${esc(state.label)}</span>
       </header>
       ${keyBox(k.key)}
-      ${state.detail ? `<p class="key-detail">${esc(state.detail)}${state.renew ? ' <a href="products.html" class="text-link">Buy more time</a>' : ''}</p>` : ''}
+      ${state.detail ? `<p class="key-detail">${esc(state.detail)}${state.renew ? ' <a href="products.html" class="text-link">Buy more time</a>' : ''}${helpNote(state)}</p>` : ''}
       ${hwidRow(k, index)}
       ${note(keyNotes.get(k.key))}
     </article>`;
@@ -559,7 +562,7 @@ function orderCard(o) {
       </dl>
       ${o.key
         ? keyBox(o.key)
-        : '<p class="order-wait">No key yet. It shows here, and is emailed to you, as soon as the order is delivered.</p>'}
+        : `<p class="order-wait">No key yet. It shows here, and is emailed to you, as soon as the order is delivered. Still waiting after 24 hours? Include the order number and ${HELP_LINKS}</p>`}
     </li>`;
 }
 

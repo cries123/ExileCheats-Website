@@ -432,13 +432,17 @@
   .panel { grid-template-columns: 1fr; gap: 22px; }
   .panel-side { position: static; gap: 12px; }
   .panel-user { padding-bottom: 12px; }
-  .panel-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-  .panel-nav::-webkit-scrollbar { display: none; }
-  .panel-nav a { width: auto; flex-shrink: 0; padding: 8px 12px; border: 1px solid var(--border-glass); white-space: nowrap; }
-  .panel-nav a[aria-current="page"] { box-shadow: none; border-color: rgba(240, 68, 56, 0.5); }
-  .panel-count { margin-left: 2px; }
-  .panel-foot { display: flex; gap: 6px; padding-top: 0; border-top: 0; }
-  .panel-foot a, .panel-foot button { width: auto; padding: 6px 10px 6px 0; font-size: 0.84rem; }
+  /* Every tab stays in view: a wrapping grid instead of a sideways strip */
+  .panel-nav { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .panel-nav a { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-glass); white-space: nowrap; }
+  .panel-nav a[aria-current="page"] { box-shadow: none; border-color: rgba(240, 68, 56, 0.6); background: rgba(240, 68, 56, 0.08); }
+  .panel-foot { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 0; border-top: 0; }
+  .panel-foot a, .panel-foot button { width: auto; min-height: 44px; padding: 6px 4px 6px 0; font-size: 0.84rem; }
+}
+@media (max-width: 480px) {
+  .panel-nav { grid-template-columns: 1fr 1fr; }
+  .panel-nav a { gap: 8px; padding: 8px 10px; font-size: 0.88rem; }
+  .panel-nav a:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
   .ov-tiles, .ov-links { grid-template-columns: 1fr; }

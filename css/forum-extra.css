@@ -132,3 +132,8 @@
   .forum-count { font-family: var(--font); font-size: 0.78rem; }
   .forum-count small { font-size: inherit; }
 }
+
+/* Empty forum: the numbers strip waits for content, and an empty section offers its first step inside the box */
+.forum-stats[hidden] { display: none; }
+.forum-empty-action { display: block; margin-top: 16px; }
+.forum-empty-action[hidden] { display: none; }
