@@ -48,11 +48,26 @@ async function prepare(guild) {
   } catch (e) {
     console.error(`[bot] could not register commands in ${guild.name}:`, e && e.message ? e.message : e);
   }
+  await loadSettings(guild);
+}
+
+/* The website may still be deploying when the bot starts (both deploy from
+   the same push), so keep trying every 30 seconds until it answers. */
+const RETRY_MS = 30 * 1000;
+async function loadSettings(guild, attempt = 1) {
   try {
     await state.load(guild.id);
+    if (attempt > 1) console.log(`[bot] loaded the settings for ${guild.name} on try ${attempt}.`);
     await reviews.check(guild, { startup: true });
+    await moderation.sweep(client);
   } catch (e) {
-    console.error(`[bot] could not load the settings for ${guild.name}:`, e && e.message ? e.message : e);
+    // Only an unreachable site gets better by waiting; a wrong secret needs the owner.
+    if (!e || e.code !== 'unreachable') {
+      console.error(`[bot] the website refused the settings for ${guild.name}:`, e && e.message ? e.message : e);
+      return;
+    }
+    console.error(`[bot] could not load the settings for ${guild.name} (try ${attempt}, trying again in 30 seconds):`, e.message);
+    setTimeout(() => { if (client.guilds.cache.has(guild.id)) loadSettings(guild, attempt + 1); }, RETRY_MS);
   }
 }
 
