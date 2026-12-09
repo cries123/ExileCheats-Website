@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forum — Exile Cheats</title>
+  <meta name="description" content="Threads on the Exile Cheats forum.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/forum-extra.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+</head>
+<body data-page="forum-section">
+
+  <header class="header scrolled" id="header">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <img src="assets/logo-emblem.webp" alt="" width="40" height="40">
+        EXILE<span>CHEATS</span>
+      </a>
+
+      <nav aria-label="Main">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="forum.html" aria-current="page">Forum</a></li>
+          <li><a href="products.html">Buy now</a></li>
+          <li><a href="status.html">Status</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li class="nav-only-mobile" data-auth="out"><a href="account.html">Sign in</a></li>
+          <li class="nav-only-mobile" data-auth="in" hidden><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-cta">
+        <a href="account.html" class="btn btn-primary btn-sm" data-auth="out">Sign in</a>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-user-name>Dashboard</span>
+        </a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"><a href="forum.html">Forum</a></nav>
+        <h1 id="pageTitle">Forum</h1>
+        <p id="pageDesc"></p>
+      </div>
+    </section>
+
+    <section class="page-body">
+      <div class="container">
+        <div class="preview-banner" id="previewBanner" hidden>Preview mode. Everything you see and post here is test data kept in this browser only. Nothing is sent to the live site.</div>
+        <div class="forum-layout">
+          <div class="forum-main" id="forumMain"></div>
+          <aside class="forum-side" id="forumSide" aria-label="Account and quick links"></aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <img src="assets/logo-emblem.webp" alt="" width="34" height="34">
+            EXILE<span>CHEATS</span>
+          </a>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Store</h4>
+          <ul>
+            <li><a href="products.html">Buy now</a></li>
+            <li><a href="exile-rr.html">Exile RR</a></li>
+            <li><a href="exile-fn.html">Exile FN</a></li>
+            <li><a href="exile-apex.html">Exile Apex</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="status.html">Status</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="forum.html">Forum</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="account.html">Account</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
+        <span>Not affiliated with any game publisher.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/forum.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>

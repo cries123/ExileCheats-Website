@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Exile Cheats</title>
+  <meta name="description" content="Page not found — Exile Cheats">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header scrolled" id="header">
+    <div class="container">
+      <a href="/index.html" class="logo">
+        <img src="/assets/logo-emblem.webp" alt="" width="40" height="40">
+        EXILE<span>CHEATS</span>
+      </a>
+
+      <nav aria-label="Main">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/forum.html">Forum</a></li>
+          <li><a href="/products.html">Buy now</a></li>
+          <li><a href="/status.html">Status</a></li>
+          <li><a href="/faq.html">FAQ</a></li>
+          <li class="nav-only-mobile" data-auth="out"><a href="/account.html">Sign in</a></li>
+          <li class="nav-only-mobile" data-auth="in" hidden><a href="/dashboard.html">Dashboard</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-cta">
+        <a href="/account.html" class="btn btn-primary btn-sm" data-auth="out">Sign in</a>
+        <a href="/dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-user-name>Dashboard</span>
+        </a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 404 ===== -->
+  <section style="display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:120px 24px 80px;">
+    <div>
+      <div style="font-size:8rem;font-weight:800;line-height:1;color:var(--red);opacity:0.15;margin-bottom:-16px;">404</div>
+      <h1 style="font-size:2rem;font-weight:700;color:var(--text-primary);margin-bottom:12px;">Page not found</h1>
+      <p style="color:var(--text-secondary);max-width:400px;margin:0 auto 32px;line-height:1.6;">
+        The page you're looking for doesn't exist or has been moved.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="/" class="btn btn-primary btn-sm">Back to home</a>
+        <a href="/products.html" class="btn btn-ghost btn-sm">Buy now</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/index.html" class="logo">
+            <img src="/assets/logo-emblem.webp" alt="" width="34" height="34">
+            EXILE<span>CHEATS</span>
+          </a>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Store</h4>
+          <ul>
+            <li><a href="/products.html">Buy now</a></li>
+            <li><a href="/exile-rr.html">Exile RR</a></li>
+            <li><a href="/exile-fn.html">Exile FN</a></li>
+            <li><a href="/exile-apex.html">Exile Apex</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="/status.html">Status</a></li>
+            <li><a href="/faq.html">FAQ</a></li>
+            <li><a href="/forum.html">Forum</a></li>
+            <li><a href="/dashboard.html">Dashboard</a></li>
+            <li><a href="/account.html">Account</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="/tos.html">Terms of Service</a></li>
+            <li><a href="/privacy.html">Privacy Policy</a></li>
+            <li><a href="/refund.html">Refund Policy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
+        <span>Not affiliated with any game publisher.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/site.js"></script>
+</body>
+</html>

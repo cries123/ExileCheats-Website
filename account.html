@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account — Exile Cheats</title>
+  <meta name="description" content="Sign in or create your Exile Cheats account to buy access, manage your keys and post on the forum.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/account.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+</head>
+<body data-page="account">
+
+  <header class="header scrolled" id="header">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <img src="assets/logo-emblem.webp" alt="" width="40" height="40">
+        EXILE<span>CHEATS</span>
+      </a>
+
+      <nav aria-label="Main">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="forum.html">Forum</a></li>
+          <li><a href="products.html">Buy now</a></li>
+          <li><a href="status.html">Status</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li class="nav-only-mobile" data-auth="out"><a href="account.html" aria-current="page">Sign in</a></li>
+          <li class="nav-only-mobile" data-auth="in" hidden><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-cta">
+        <a href="account.html" class="btn btn-primary btn-sm" data-auth="out" aria-current="page">Sign in</a>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-user-name>Dashboard</span>
+        </a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-body" style="padding-top: calc(var(--header-height) + 56px);">
+      <div class="container">
+        <div class="preview-banner acct-narrow" id="previewBanner" hidden>Preview mode. Accounts are test data kept in this browser only. Any email works and no password is saved. An email starting with new@ has to confirm its address first, and one starting with staff@ gets staff tools.</div>
+
+        <div class="acct-banner acct-narrow" id="banner" role="status" hidden>
+          <span id="bannerText"></span>
+          <button type="button" class="link-btn" id="bannerAction" hidden></button>
+        </div>
+
+        <div class="auth-shell glass-card" id="panel">
+          <aside class="auth-brand">
+            <img src="assets/logo-full.webp" alt="Exile Cheats" width="270" height="270">
+            <ul class="auth-points">
+              <li>Your keys, saved as soon as you buy</li>
+              <li>Loader downloads and the setup guide</li>
+              <li>HWID reset when you change PC</li>
+              <li>The member forum</li>
+            </ul>
+          </aside>
+          <div class="account-panel">
+
+          <section id="loading">
+            <h1>Account</h1>
+            <p>Loading your account…</p>
+          </section>
+
+          <section id="signedOut" hidden>
+            <h1 id="authTitle">Sign in</h1>
+            <p id="authLead">Use the email and password of your Exile Cheats account.</p>
+
+            <div class="auth-tabs" role="tablist" aria-label="Sign in or create an account">
+              <button type="button" class="auth-tab" id="tabSignIn" role="tab" aria-selected="true" aria-controls="signInForm">Sign in</button>
+              <button type="button" class="auth-tab" id="tabCreate" role="tab" aria-selected="false" aria-controls="createForm">Create account</button>
+            </div>
+
+            <form id="signInForm" role="tabpanel" aria-labelledby="tabSignIn" novalidate>
+              <div class="field">
+                <label for="signInEmail">Email</label>
+                <input type="email" id="signInEmail" autocomplete="email" required>
+              </div>
+              <div class="field">
+                <label for="signInPassword">Password</label>
+                <input type="password" id="signInPassword" autocomplete="current-password" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Sign in</button>
+              <button type="button" class="link-btn" id="forgotBtn">Forgot your password?</button>
+              <span class="form-error" id="signInError" role="alert" hidden></span>
+              <span class="form-note" id="signInNote" role="status" hidden></span>
+              <a class="link-btn" id="previewResetLink" href="account.html?mode=resetPassword&amp;oobCode=preview" hidden>Preview: open the reset link</a>
+            </form>
+
+            <form id="createForm" role="tabpanel" aria-labelledby="tabCreate" hidden novalidate>
+              <div class="field">
+                <label for="createEmail">Email</label>
+                <input type="email" id="createEmail" autocomplete="email" required>
+                <small>We send a link to confirm it, and your keys are emailed to this address. It is never shown on the forum.</small>
+              </div>
+              <div class="field">
+                <label for="createName">Username</label>
+                <input type="text" id="createName" autocomplete="username" maxlength="20" required>
+                <small>Shown next to your forum posts. 3 to 20 letters, numbers or underscores. It can’t be changed later.</small>
+              </div>
+              <div class="field">
+                <label for="createPassword">Password</label>
+                <input type="password" id="createPassword" autocomplete="new-password" minlength="8" required>
+                <small>At least 8 characters. Don’t reuse the password from your email or game accounts.</small>
+              </div>
+              <button type="submit" class="btn btn-primary">Create account</button>
+              <span class="form-error" id="createError" role="alert" hidden></span>
+            </form>
+          </section>
+
+          <section id="needName" hidden>
+            <h1>Choose a username</h1>
+            <p>You’re signed in. Pick the name that shows next to your forum posts. It can’t be changed later.</p>
+            <form id="nameForm" novalidate>
+              <div class="field">
+                <label for="nameInput">Username</label>
+                <input type="text" id="nameInput" autocomplete="username" maxlength="20" required>
+                <small>3 to 20 letters, numbers or underscores.</small>
+              </div>
+              <button type="submit" class="btn btn-primary">Save username</button>
+              <span class="form-error" id="nameError" role="alert" hidden></span>
+            </form>
+            <button type="button" class="link-btn" data-sign-out>Sign out instead</button>
+          </section>
+
+          <section id="verify" hidden>
+            <h1>Confirm your email</h1>
+            <p>Open the link we emailed to <strong class="acct-strong" id="verifyEmail"></strong> to finish setting up your account. It can take a minute to arrive. Check your spam folder too.</p>
+            <button type="button" class="btn btn-primary" id="verifyDoneBtn">I’ve confirmed it</button>
+            <button type="button" class="btn btn-ghost" id="verifySendBtn">Send the link again</button>
+            <span class="form-note" id="verifyNote" role="status" hidden></span>
+            <span class="form-error" id="verifyError" role="alert" hidden></span>
+            <a class="link-btn" id="previewVerifyLink" href="account.html?mode=verifyEmail&amp;oobCode=preview" hidden>Preview: open the confirmation link</a>
+            <button type="button" class="link-btn" data-sign-out>Sign out</button>
+          </section>
+
+          <section id="working" hidden>
+            <h1 id="workingTitle">Confirming your email</h1>
+            <p>One moment…</p>
+          </section>
+
+          <section id="confirmed" hidden>
+            <h1>Email confirmed.</h1>
+            <p id="confirmedText"></p>
+            <a href="dashboard.html" class="btn btn-primary" id="confirmedContinue">Continue</a>
+            <button type="button" class="btn btn-primary" id="confirmedSignIn" hidden>Sign in to continue</button>
+          </section>
+
+          <section id="resetPassword" hidden>
+            <h1>Choose a new password</h1>
+            <p id="resetIntro">Type the new password for your account twice.</p>
+            <form id="resetForm" novalidate>
+              <div class="field">
+                <label for="resetNew">New password</label>
+                <input type="password" id="resetNew" autocomplete="new-password" minlength="8" required>
+                <small>At least 8 characters.</small>
+              </div>
+              <div class="field">
+                <label for="resetAgain">New password again</label>
+                <input type="password" id="resetAgain" autocomplete="new-password" minlength="8" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Change password</button>
+              <span class="form-error" id="resetError" role="alert" hidden></span>
+            </form>
+            <button type="button" class="link-btn" id="resetCancel">Back to sign in</button>
+          </section>
+
+          </div>
+        </div>
+
+        <div class="acct-stack" id="overview" hidden>
+
+          <section class="acct-card glass-card" aria-labelledby="overviewTitle">
+            <h1 id="overviewTitle">Your account</h1>
+            <dl class="acct-facts">
+              <div><dt>Username</dt><dd id="factName"></dd></div>
+              <div><dt>Email</dt><dd id="factEmail"></dd></div>
+              <div id="factSinceRow" hidden><dt>Member since</dt><dd id="factSince"></dd></div>
+            </dl>
+            <div class="acct-actions">
+              <a href="dashboard.html" class="btn btn-primary btn-sm">Dashboard</a>
+              <a href="forum.html" class="btn btn-ghost btn-sm" id="profileLink">Your forum profile</a>
+              <button type="button" class="btn btn-ghost btn-sm" data-sign-out>Sign out</button>
+            </div>
+          </section>
+
+          <section class="acct-card glass-card" aria-labelledby="passwordTitle">
+            <h2 id="passwordTitle">Password</h2>
+            <p>To change your password we email you a link. Open it and choose the new password there.</p>
+            <div class="acct-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="passwordBtn">Email me a password reset link</button>
+            </div>
+            <span class="form-note" id="passwordNote" role="status" hidden></span>
+            <span class="form-error" id="passwordError" role="alert" hidden></span>
+            <a class="link-btn" id="previewResetLink2" href="account.html?mode=resetPassword&amp;oobCode=preview" hidden>Preview: open the reset link</a>
+          </section>
+
+          <section class="acct-card acct-card--danger glass-card" aria-labelledby="deleteTitle">
+            <h2 id="deleteTitle">Delete account</h2>
+            <p>This cannot be undone. Read what happens before you confirm.</p>
+            <div class="acct-columns">
+              <div>
+                <h3>Removed</h3>
+                <ul class="acct-list">
+                  <li>Your sign-in: email and password.</li>
+                  <li>Your username and forum profile.</li>
+                  <li>Your personal details on past orders.</li>
+                  <li>The link between your keys and this account. The keys are unlinked, so you lose their downloads and HWID resets on the dashboard.</li>
+                </ul>
+              </div>
+              <div>
+                <h3>Kept</h3>
+                <ul class="acct-list">
+                  <li>Your forum threads and replies. They stay, shown as from a deleted member.</li>
+                  <li>Order records, without your personal details.</li>
+                </ul>
+              </div>
+            </div>
+            <form id="deleteForm" novalidate>
+              <div class="field">
+                <label for="deletePassword">Type your password to confirm</label>
+                <input type="password" id="deletePassword" autocomplete="current-password" required>
+              </div>
+              <div class="acct-actions">
+                <button type="submit" class="btn btn-danger btn-sm">Delete my account</button>
+              </div>
+              <span class="form-error" id="deleteError" role="alert" hidden></span>
+            </form>
+          </section>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <img src="assets/logo-emblem.webp" alt="" width="34" height="34">
+            EXILE<span>CHEATS</span>
+          </a>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Store</h4>
+          <ul>
+            <li><a href="products.html">Buy now</a></li>
+            <li><a href="exile-rr.html">Exile RR</a></li>
+            <li><a href="exile-fn.html">Exile FN</a></li>
+            <li><a href="exile-apex.html">Exile Apex</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="status.html">Status</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="forum.html">Forum</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="account.html">Account</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
+        <span>Not affiliated with any game publisher.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/account.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>

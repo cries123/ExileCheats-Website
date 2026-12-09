@@ -4,216 +4,152 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Status — Exile Cheats</title>
+  <meta name="description" content="The current detection status of Exile RR, set by the Exile team, plus the update log. Check it before you play.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/preview.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
 
-  <!-- ===== HEADER ===== -->
-  <header class="header scrolled">
+  <header class="header scrolled" id="header">
     <div class="container">
       <a href="index.html" class="logo">
-        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-          <path d="M14 15.5l2 2 4-4" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <img src="assets/logo-emblem.webp" alt="" width="40" height="40">
         EXILE<span>CHEATS</span>
       </a>
-      <nav>
-        <ul class="nav-links">
+
+      <nav aria-label="Main">
+        <ul class="nav-links" id="navLinks">
           <li><a href="index.html">Home</a></li>
-          <li><a href="products.html">Products</a></li>
-          <li><a href="index.html#pricing">Pricing</a></li>
-          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="forum.html">Forum</a></li>
+          <li><a href="products.html">Buy now</a></li>
+          <li><a href="status.html" aria-current="page">Status</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li class="nav-only-mobile" data-auth="out"><a href="account.html">Sign in</a></li>
+          <li class="nav-only-mobile" data-auth="in" hidden><a href="dashboard.html">Dashboard</a></li>
         </ul>
       </nav>
+
       <div class="nav-cta">
-        <a href="index.html#pricing" class="btn btn-primary btn-sm">Get Access</a>
+        <a href="account.html" class="btn btn-primary btn-sm" data-auth="out">Sign in</a>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-user-name>Dashboard</span>
+        </a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="dash-container">
-    <div class="container">
-
-      <!-- Status Hero -->
-      <div class="status-hero">
-        <div class="big-badge status-badge undetected" style="font-size:0.88rem;padding:12px 24px;">
-          <span class="dot" style="width:8px;height:8px;"></span>
-          All Systems Operational
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <h1>Status</h1>
+        <p>The current state of each product, set by the Exile team. Check it before every session and only play while your product is marked Undetected.</p>
+        <div class="status-summary" aria-live="polite">
+          <span class="status-badge" id="summaryBadge" hidden><span class="dot"></span><span id="summaryText"></span></span>
+          <span class="status-updated" id="summaryUpdated">Loading the current status…</span>
         </div>
-        <h1 style="font-size:clamp(2rem,4vw,3rem);font-weight:700;letter-spacing:-0.02em;margin-bottom:8px;">
-          Exile Cheats Status
-        </h1>
-        <p style="font-size:0.88rem;color:var(--text-secondary);">
-          Real-time detection and service status for all Exile Cheats products.
-        </p>
       </div>
+    </section>
 
-      <!-- Status Cards -->
-      <div class="status-cards">
+    <section class="page-body">
+      <div class="container">
 
-        <div class="dash-card glass-card">
-          <h3>Exile RR — Detection Status</h3>
-          <div style="margin-bottom:16px;">
-            <span class="status-badge undetected" style="font-size:0.82rem;">
-              <span class="dot"></span>
-              Undetected
-            </span>
+        <!-- One row per product. Exile RR is filled in from the site/status record the admin panel saves. -->
+        <div class="status-table glass-card">
+          <div class="status-row status-row--head" aria-hidden="true">
+            <span>Product</span>
+            <span>Status</span>
+            <span>Game version</span>
+            <span>Undetected for</span>
+            <span></span>
           </div>
-          <div class="dash-info">
-            <div class="dash-info-row">
-              <span class="label">Anti-Cheat</span>
-              <span class="value">EasyAntiCheat</span>
+
+          <div class="status-row">
+            <div class="status-product">
+              <img src="assets/thumb-robrun.jpg" alt="" width="616" height="353">
+              <div><strong>Exile RR</strong><span>ROB RUN · EasyAntiCheat</span></div>
             </div>
-            <div class="dash-info-row">
-              <span class="label">Last Checked</span>
-              <span class="value" id="lastChecked">—</span>
+            <div class="status-cell"><small>Status</small><span class="status-badge" id="rrBadge" hidden><span class="dot"></span><span id="rrBadgeText"></span></span><span id="rrBadgeWait" class="is-muted">—</span></div>
+            <div class="status-cell"><small>Game version</small><span id="rrVersion">—</span></div>
+            <div class="status-cell"><small>Undetected for</small><span id="rrDays">—</span></div>
+            <a href="products.html#exile-rr" class="btn btn-primary">Buy now</a>
+          </div>
+
+          <div class="status-row status-row--idle">
+            <div class="status-product">
+              <img src="assets/thumb-fortnite.jpg" alt="" width="1920" height="1080">
+              <div><strong>Exile FN</strong><span>Fortnite</span></div>
             </div>
-            <div class="dash-info-row">
-              <span class="label">Days Undetected</span>
-              <span class="value" style="color:var(--green);" id="daysUndetected">—</span>
+            <div class="status-cell"><small>Status</small><span class="stage-badge" data-stage="exile-fn">In development</span></div>
+            <div class="status-cell is-muted"><small>Game version</small>—</div>
+            <div class="status-cell is-muted"><small>Undetected for</small>Not released</div>
+            <a href="exile-fn.html" class="btn btn-ghost">Details</a>
+          </div>
+
+          <div class="status-row status-row--idle">
+            <div class="status-product">
+              <img src="assets/thumb-apex.jpg" alt="" width="736" height="736">
+              <div><strong>Exile Apex</strong><span>Apex Legends</span></div>
             </div>
+            <div class="status-cell"><small>Status</small><span class="stage-badge" data-stage="exile-apex">Planned</span></div>
+            <div class="status-cell is-muted"><small>Game version</small>—</div>
+            <div class="status-cell is-muted"><small>Undetected for</small>Not released</div>
+            <a href="exile-apex.html" class="btn btn-ghost">Details</a>
           </div>
         </div>
 
-        <div class="dash-card glass-card">
-          <h3>Game Support</h3>
-          <div style="margin-bottom:16px;">
-            <span class="status-badge active" style="font-size:0.82rem;">
-              <span class="dot"></span>
-              Supported
-            </span>
+        <!-- What each status means -->
+        <div class="status-legend">
+          <div>
+            <span class="status-badge undetected"><span class="dot"></span>Undetected</span>
+            <p>Working on the current game version. No known detection. That is not a guarantee: using it can still get your game account banned.</p>
           </div>
-          <div class="dash-info">
-            <div class="dash-info-row">
-              <span class="label">Game</span>
-              <span class="value">ROB RUN</span>
-            </div>
-            <div class="dash-info-row">
-              <span class="label">Engine</span>
-              <span class="value">Unity IL2CPP</span>
-            </div>
-            <div class="dash-info-row">
-              <span class="label">Build Version</span>
-              <span class="value">v1.0</span>
-            </div>
+          <div>
+            <span class="status-badge updating"><span class="dot"></span>Updating</span>
+            <p>The game was patched or a new build is on the way. Don't use it until it is back to Undetected.</p>
+          </div>
+          <div>
+            <span class="status-badge detected"><span class="dot"></span>Detected</span>
+            <p>Do not use it. What happened and what comes next is posted in the update log below.</p>
           </div>
         </div>
+        <p class="status-note">What happens to the time on your key while a product is Detected or Updating is in the <a href="refund.html">Refund Policy</a>.</p>
 
-        <div class="dash-card glass-card">
-          <h3>Service Status</h3>
-          <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:0.82rem;color:var(--text-secondary);">License Server</span>
-              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
-                <span class="dot" style="width:5px;height:5px;"></span>
-                Online
-              </span>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:0.82rem;color:var(--text-secondary);">Update Server</span>
-              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
-                <span class="dot" style="width:5px;height:5px;"></span>
-                Online
-              </span>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:0.82rem;color:var(--text-secondary);">Offset Scanner</span>
-              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
-                <span class="dot" style="width:5px;height:5px;"></span>
-                Online
-              </span>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:0.82rem;color:var(--text-secondary);">Download CDN</span>
-              <span class="status-badge active" style="font-size:0.68rem;padding:4px 10px;">
-                <span class="dot" style="width:5px;height:5px;"></span>
-                Online
-              </span>
-            </div>
-          </div>
+        <!-- Update log -->
+        <h2 class="status-log-title">Update log</h2>
+        <p class="status-log-sub">Patches, outages and detections, newest first.</p>
+        <div class="status-log" id="statusLog">
+          <p class="log-empty">Loading the update log…</p>
         </div>
 
       </div>
-
-      <!-- Uptime History -->
-      <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <h3 style="margin:0;">90-Day Uptime History</h3>
-          <span style="font-size:0.82rem;color:var(--green);font-weight:600;">99.8% uptime</span>
-        </div>
-        <p style="font-size:0.75rem;color:var(--text-tertiary);margin-bottom:12px;">
-          Each bar represents one day. Green = operational, yellow = partial outage, red = down.
-        </p>
-        <div class="uptime-bar" id="uptimeBar"></div>
-        <div class="uptime-labels">
-          <span>90 days ago</span>
-          <span>Today</span>
-        </div>
-      </div>
-
-      <!-- Recent Incidents -->
-      <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
-        <h3>Recent Incidents</h3>
-        <div style="display:flex;flex-direction:column;gap:16px;margin-top:16px;">
-
-          <div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid var(--green);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-              <span style="font-size:0.82rem;font-weight:600;">Offset update — game patch v2.4.1</span>
-              <span style="font-size:0.68rem;color:var(--text-tertiary);">Nov 28, 2024</span>
-            </div>
-            <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">
-              Game received a minor update. Auto offset scanner adapted within 2 minutes. No user action required.
-            </p>
-          </div>
-
-          <div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid var(--yellow);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-              <span style="font-size:0.82rem;font-weight:600;">Brief offset mismatch</span>
-              <span style="font-size:0.68rem;color:var(--text-tertiary);">Nov 15, 2024</span>
-            </div>
-            <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">
-              Game hotfix caused 15-minute window where ESP positions were offset. Auto-scanner corrected. Resolved.
-            </p>
-          </div>
-
-          <div style="padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-sm);border-left:3px solid var(--green);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-              <span style="font-size:0.82rem;font-weight:600;">Scheduled maintenance</span>
-              <span style="font-size:0.68rem;color:var(--text-tertiary);">Nov 1, 2024</span>
-            </div>
-            <p style="font-size:0.75rem;color:var(--text-tertiary);line-height:1.6;">
-              License server migration completed. No downtime for end users.
-            </p>
-          </div>
-
-        </div>
-      </div>
-
-    </div>
+    </section>
   </main>
 
-  <!-- ===== FOOTER ===== -->
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="logo">
-            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
-              <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-            </svg>
+            <img src="assets/logo-emblem.webp" alt="" width="34" height="34">
             EXILE<span>CHEATS</span>
           </a>
-          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
         </div>
 
         <div class="footer-col">
-          <h4>Products</h4>
+          <h4>Store</h4>
           <ul>
-            <li><a href="products.html">All Products</a></li>
+            <li><a href="products.html">Buy now</a></li>
             <li><a href="exile-rr.html">Exile RR</a></li>
             <li><a href="exile-fn.html">Exile FN</a></li>
             <li><a href="exile-apex.html">Exile Apex</a></li>
@@ -221,63 +157,110 @@
         </div>
 
         <div class="footer-col">
-          <h4>Account</h4>
+          <h4>Support</h4>
           <ul>
+            <li><a href="status.html">Status</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="forum.html">Forum</a></li>
             <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="#">Download</a></li>
-            <li><a href="#">Discord</a></li>
-            <li><a href="#">Support</a></li>
+            <li><a href="account.html">Account</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h4>Legal</h4>
           <ul>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Refund Policy</a></li>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2025 Exile Cheats. All rights reserved.</span>
-        <span>For educational purposes only.</span>
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
+        <span>Not affiliated with any game publisher.</span>
       </div>
     </div>
   </footer>
 
-  <script>
-    // Generate uptime bar
-    document.addEventListener('DOMContentLoaded', () => {
-      const bar = document.getElementById('uptimeBar');
-      const days = 90;
-      const html = [];
+  <script type="module" src="js/product-page.js"></script>
+  <script type="module">
+    import { db, collection, getDocs, query, orderBy } from './js/firebase.js';
+    import { watchStatus, formatUpdated } from './js/status.js';
 
-      for (let i = 0; i < days; i++) {
-        const rand = Math.random();
-        let cls = 'up';
-        if (i === 75) cls = 'partial'; // Nov 15 incident
-        else if (rand < 0.01) cls = 'partial';
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-        const date = new Date();
-        date.setDate(date.getDate() - (days - 1 - i));
-        const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    /* "Undetected for" is counted from the date the admin panel saved when the product
+       went back to Undetected. Without that date nothing is shown: a number someone
+       typed in once is not a fact and would never count up. */
+    function daysSinceUndetected(status) {
+      if (status.cheatStatus !== 'undetected' || !status.undetectedSince) return null;
+      const since = new Date(status.undetectedSince).getTime();
+      if (Number.isNaN(since) || since > Date.now()) return null;
+      return Math.floor((Date.now() - since) / 86400000);
+    }
 
-        html.push(`<div class="day ${cls}" title="${dateStr}: ${cls === 'up' ? 'Operational' : cls === 'partial' ? 'Partial outage' : 'Down'}"></div>`);
+    // ---- Exile RR: live from the admin panel ----
+    watchStatus((status, meta) => {
+      if (!meta) return statusUnavailable();
+
+      $('summaryBadge').className = 'status-badge ' + meta.cls;
+      $('summaryText').textContent = meta.sentence;
+      $('summaryBadge').hidden = false;
+      const updated = formatUpdated(status);
+      $('summaryUpdated').textContent = updated ? 'Last updated ' + updated : '';
+
+      $('rrBadge').className = 'status-badge ' + meta.cls;
+      $('rrBadgeText').textContent = meta.label;
+      $('rrBadge').hidden = false;
+      $('rrBadgeWait').hidden = true;
+
+      $('rrVersion').textContent = status.gameVersion || '—';
+
+      const days = daysSinceUndetected(status);
+      $('rrDays').textContent = days == null ? '—' : days + (days === 1 ? ' day' : ' days');
+      $('rrDays').classList.toggle('is-muted', days == null);
+    }, statusUnavailable);
+
+    function statusUnavailable() {
+      $('summaryBadge').hidden = true;
+      $('rrBadge').hidden = true;
+      $('rrBadgeWait').hidden = false;
+      $('rrVersion').textContent = '—';
+      $('rrDays').textContent = '—';
+      $('summaryUpdated').textContent = 'The status couldn’t be loaded. Refresh the page to try again.';
+    }
+
+    // ---- Update log ----
+    const SEVERITY = { resolved: 'Resolved', partial: 'Partial', major: 'Major' };
+    const log = $('statusLog');
+
+    getDocs(query(collection(db, 'incidents'), orderBy('date', 'desc'))).then(snap => {
+      if (snap.empty) {
+        log.innerHTML = '<p class="log-empty">No updates posted yet.</p>';
+        return;
       }
-
-      bar.innerHTML = html.join('');
-
-      // Set dynamic dates
-      const now = new Date();
-      document.getElementById('lastChecked').textContent = now.toLocaleDateString('en-US', {
-        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
-
-      // Days since "launch" (fake: 47 days)
-      document.getElementById('daysUndetected').textContent = '47 days';
+      log.innerHTML = snap.docs.map(d => {
+        const i = d.data();
+        const when = i.date ? new Date(i.date) : null;
+        const date = when && !Number.isNaN(when.getTime())
+          ? when.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+          : '';
+        const severity = SEVERITY[i.severity] ? i.severity : 'resolved';
+        return `<article class="log-item" data-severity="${severity}">
+          <header>
+            <h3>${esc(i.title)}</h3>
+            <time>${date}${date ? ' · ' : ''}${SEVERITY[severity]}</time>
+          </header>
+          ${i.desc ? `<p>${esc(i.desc)}</p>` : ''}
+        </article>`;
+      }).join('');
+    }).catch(() => {
+      log.innerHTML = '<p class="log-empty">The update log couldn’t be loaded. Refresh the page to try again.</p>';
     });
   </script>
+  <script src="js/site.js"></script>
 </body>
 </html>

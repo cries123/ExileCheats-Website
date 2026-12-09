@@ -1,0 +1,139 @@
+/* ============================================================
+   Exile Cheats — forum additions: search box, the "confirm your
+   email" panel and deleted members. Loaded after styles.css by
+   the forum pages; everything else the forum uses is in the
+   "Forum and accounts" section there.
+   ============================================================ */
+
+/* Search box: in the sidebar, on the forum index and on the search page */
+.forum-search { display: flex; gap: 10px; align-items: stretch; }
+.forum-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-glass-hover);
+  border-radius: var(--radius-md);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  transition: var(--transition);
+}
+.forum-search input::placeholder { color: var(--text-tertiary); }
+.forum-search input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12); }
+.forum-search .btn { flex-shrink: 0; }
+
+/* In a sidebar card the buttons are full width; this one sits next to its field. */
+.side-card .forum-search { gap: 8px; }
+.side-card .forum-search input { padding: 10px 12px; font-size: 0.76rem; }
+.side-card .forum-search .btn { width: auto; padding: 10px 14px; }
+.side-card h2 + .forum-search { margin-top: 10px; }
+
+/* The member's name in the sidebar card links to their profile */
+.side-user strong .user-link { font-weight: inherit; }
+
+/* Shown where the new-thread or reply form would be, until the email is confirmed */
+.verify-panel {
+  padding: 22px 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  background: rgba(234, 179, 8, 0.05);
+  display: grid;
+  gap: 10px;
+}
+.verify-panel strong { font-size: 0.9rem; color: var(--text-primary); }
+.verify-panel p { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; overflow-wrap: anywhere; }
+.verify-panel .form-actions { margin-top: 4px; }
+
+/* A post whose author deleted their account: the name stays, as plain text */
+.post-author--gone, .post-author--gone:hover { color: var(--text-secondary); }
+
+@media (max-width: 768px) {
+  .verify-panel { padding: 18px; }
+  .verify-panel .btn { width: 100%; }
+}
+
+/* The slot for the panel takes no room while it is empty */
+#verifySlot:empty { display: none; }
+
+/* ============================================================
+   Sizes for the sans text face. The forum was first set in a
+   wide code face, so its small text came out too small once the
+   site moved to IBM Plex Sans. Reading text is 14px or more,
+   supporting text 13px, and nothing is under 12.5px.
+   ============================================================ */
+.forum-search input { background: var(--bg-tertiary); font-size: 0.86rem; }
+.forum-search input:focus { box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.14); }
+.side-card .forum-search input { font-size: 0.82rem; }
+.side-card .forum-search .btn { font-size: 0.8rem; }
+
+.crumbs { font-size: 0.8rem; }
+.preview-banner { font-size: 0.82rem; }
+
+/* Sidebar */
+.side-card h2 { font-size: 0.95rem; margin-bottom: 8px; }
+.side-card p { font-size: 0.82rem; }
+.side-card .btn { font-size: 0.82rem; padding: 10px 16px; }
+.side-user strong { font-family: var(--font-head); font-size: 0.98rem; }
+.side-user span:not(.avatar) { font-size: 0.78rem; }
+.side-list { gap: 14px; }
+.side-list a { font-size: 0.84rem; margin-bottom: 2px; }
+.side-list span { display: block; font-size: 0.76rem; }
+.side-rules { font-size: 0.82rem; }
+
+.avatar { font-family: var(--font-head); }
+.chip { padding: 2px 9px; font-size: 0.72rem; }
+
+/* Forum index */
+.forum-cat-head { background: var(--bg-tertiary); font-size: 0.76rem; }
+.forum-cat-head h2 { font-size: 0.95rem; }
+.forum-row:hover, .thread-row:hover { background: var(--bg-glass-hover); }
+.forum-row-name { font-family: var(--font-head); font-size: 1.02rem; }
+.forum-row-desc { font-size: 0.82rem; }
+.forum-count { font-family: var(--font-head); font-size: 1rem; }
+.forum-count small { font-family: var(--font); font-size: 0.74rem; }
+.forum-latest { font-size: 0.78rem; }
+.forum-latest strong { font-size: 0.86rem; }
+.forum-stats strong { font-family: var(--font-head); font-size: 1.25rem; }
+.forum-stats span { font-size: 0.78rem; }
+
+/* Section page, profile, search */
+.toolbar-note, .load-more { font-size: 0.82rem; }
+.forum-subhead { font-family: var(--font-head); font-size: 1rem; }
+.forum-toolbar p { font-size: 0.86rem; }
+.thread-title { font-size: 0.96rem; }
+.thread-meta { font-size: 0.78rem; }
+.profile-name span { font-size: 0.8rem; }
+.profile-stats dt { font-size: 0.76rem; }
+.profile-stats dd { font-family: var(--font-head); font-size: 1.05rem; }
+.forum-empty { font-size: 0.88rem; }
+
+/* Thread page */
+.post-author { font-family: var(--font-head); font-size: 0.95rem; }
+.post-role, .post-user-stat { font-size: 0.76rem; }
+.post-meta { font-size: 0.76rem; }
+.post-body { font-size: 0.92rem; line-height: 1.7; }
+.post-body blockquote { background: var(--bg-tertiary); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 0.86rem; }
+.post-body blockquote cite { font-size: 0.76rem; }
+.post-body pre { background: #08080a; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.8rem; }
+.tool-btn { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 0.76rem; }
+.staff-tools { font-size: 0.8rem; }
+
+/* Forms */
+.forum-form h2 { font-size: 1.05rem; }
+.field label { font-size: 0.8rem; color: var(--text-secondary); }
+.field input, .field textarea { background: var(--bg-tertiary); font-size: 0.9rem; }
+.field small { font-size: 0.76rem; }
+.form-error, .form-note { font-size: 0.82rem; }
+.verify-panel strong { font-family: var(--font-head); font-size: 1rem; }
+.verify-panel p { font-size: 0.86rem; }
+
+@media (max-width: 768px) {
+  .forum-count { font-family: var(--font); font-size: 0.78rem; }
+  .forum-count small { font-size: inherit; }
+}
+
+/* Empty forum: the numbers strip waits for content, and an empty section offers its first step inside the box */
+.forum-stats[hidden] { display: none; }
+.forum-empty-action { display: block; margin-top: 16px; }
+.forum-empty-action[hidden] { display: none; }

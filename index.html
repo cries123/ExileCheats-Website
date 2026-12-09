@@ -3,562 +3,526 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Exile Cheats — Premium Game Cheats & Overlays</title>
-  <meta name="description" content="Exile Cheats — premium undetected cheats for your favorite games. ESP, Aimbot, Radar, Loot ESP. Kernel-level stealth. Multiple titles supported.">
+  <title>Exile Cheats — private game software</title>
+  <meta name="description" content="Exile Cheats makes private game software, starting with Exile RR for ROB RUN. Live status, keys saved to your account, downloads and setup guides in your dashboard, and a member forum.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/preview.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
 
   <!-- ===== HEADER ===== -->
-  <header class="header" id="header">
+  <header class="header" id="header" data-transparent>
     <div class="container">
-      <a href="/" class="logo">
-        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-          <path d="M14 15.5l2 2 4-4" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+      <a href="index.html" class="logo">
+        <img src="assets/logo-emblem.webp" alt="" width="40" height="40">
         EXILE<span>CHEATS</span>
       </a>
 
-      <nav>
-        <ul class="nav-links">
-          <li><a href="products.html">Products</a></li>
-          <li><a href="#features">Features</a></li>
-          <li><a href="#games">Games</a></li>
+      <nav aria-label="Main">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="forum.html">Forum</a></li>
+          <li><a href="products.html">Buy now</a></li>
           <li><a href="status.html">Status</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li class="nav-only-mobile" data-auth="out"><a href="account.html">Sign in</a></li>
+          <li class="nav-only-mobile" data-auth="in" hidden><a href="dashboard.html">Dashboard</a></li>
         </ul>
       </nav>
 
       <div class="nav-cta">
-        <a href="dashboard.html" class="btn btn-ghost btn-sm">Dashboard</a>
-        <a href="products.html" class="btn btn-primary btn-sm">Get Access</a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+        <a href="account.html" class="btn btn-primary btn-sm" data-auth="out">Sign in</a>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-user-name>Dashboard</span>
+        </a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ===== HERO ===== -->
-  <section class="hero" id="hero">
-    <div class="hero-bg">
-      <div class="hero-grid"></div>
-      <div class="hero-glow"></div>
-      <div class="hero-glow-secondary"></div>
-      <canvas id="heroParticles"></canvas>
-    </div>
+  <main>
+  <!-- ===== PART: hero ===== -->
+  <section class="hh" id="hero" aria-labelledby="hhTitle">
+    <div class="container hh-inner">
+      <div class="hh-copy">
+        <h1 class="hh-title" id="hhTitle" data-intro>Exile <span>Cheats</span> <small>Private game software</small></h1>
 
-    <div class="hero-content">
-      <div class="hero-badge">
-        <span class="dot"></span>
-        All Products Undetected
+        <p class="hh-lead" data-intro>Game overlays for PC: ESP, aimbot and radar, with a live status page so you can check before every session. Exile RR for ROB RUN is out now.</p>
+
+        <div class="hh-buy" data-intro>
+          <a href="#games" class="btn btn-primary btn-lg">See products</a>
+          <a href="account.html?mode=create" class="btn btn-ghost btn-lg" data-auth="out">Create account</a>
+          <a href="dashboard.html" class="btn btn-ghost btn-lg" data-auth="in" hidden>Your dashboard</a>
+        </div>
       </div>
 
-      <h1 class="hero-title">
-        DOMINATE<br>
-        <span class="accent">EVERY GAME</span>
-      </h1>
-      <p class="hero-description">
-        Kernel-level cheats built for players who refuse to lose. ESP, aimbot, loot detection — undetected across every title we support.
-      </p>
-
-      <div class="hero-actions">
-        <a href="products.html" class="btn btn-primary btn-lg">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-          Browse Products
-        </a>
-        <a href="#features" class="btn btn-ghost btn-lg">Why Exile</a>
-      </div>
-
-      <div class="hero-stats">
-        <div class="hero-stat">
-          <div class="value" id="stat-uptime">99.8%</div>
-          <div class="label">Uptime</div>
+      <div class="hh-crest" data-intro>
+        <div class="hh-sparks" aria-hidden="true">
+          <i style="left:22%;--d:6.5s;--dl:-1.2s;--x:-14px"></i>
+          <i style="left:31%;--d:5.2s;--dl:-3.8s;--x:12px"></i>
+          <i style="left:38%;--d:7.4s;--dl:-0.4s;--x:-6px"></i>
+          <i style="left:45%;--d:5.8s;--dl:-4.6s;--x:18px"></i>
+          <i style="left:51%;--d:6.9s;--dl:-2.2s;--x:-20px"></i>
+          <i style="left:57%;--d:5.4s;--dl:-5.1s;--x:8px"></i>
+          <i style="left:63%;--d:7.1s;--dl:-1.7s;--x:-10px"></i>
+          <i style="left:70%;--d:6.2s;--dl:-3.1s;--x:16px"></i>
+          <i style="left:76%;--d:5.6s;--dl:-0.9s;--x:-8px"></i>
+          <i style="left:42%;--d:8s;--dl:-6.2s;--x:4px"></i>
         </div>
-        <div class="hero-stat-divider"></div>
-        <div class="hero-stat">
-          <div class="value" id="stat-detections">0</div>
-          <div class="label">Detections</div>
-        </div>
-        <div class="hero-stat-divider"></div>
-        <div class="hero-stat">
-          <div class="value" id="stat-users">0</div>
-          <div class="label">Active Users</div>
-        </div>
-        <div class="hero-stat-divider"></div>
-        <div class="hero-stat">
-          <div class="value" id="stat-orders">0</div>
-          <div class="label">Total Orders</div>
-        </div>
+        <img src="assets/logo-full.webp" alt="Exile Cheats" width="460" height="460" fetchpriority="high">
       </div>
     </div>
 
-    <div class="scroll-indicator">
-      <span>Scroll</span>
-      <div class="line"></div>
+    <div class="hh-facts">
+      <ul class="container hh-facts-list" aria-label="How Exile Cheats works">
+        <li id="hhFactStatus">
+          <span class="hh-fact-label"><a href="status.html">Exile RR status</a></span>
+          <span class="hh-fact-value" id="hhFactStatusText">Loading…</span>
+          <span class="hh-fact-sub" id="hhFactUpdated" hidden></span>
+        </li>
+        <li>
+          <span class="hh-fact-label">Your keys</span>
+          <span class="hh-fact-value">Emailed and saved to your account</span>
+        </li>
+        <li>
+          <span class="hh-fact-label">Key time</span>
+          <span class="hh-fact-value">Starts on first use</span>
+        </li>
+        <li>
+          <span class="hh-fact-label">Changing PC</span>
+          <span class="hh-fact-value">One HWID reset every 30 days</span>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <!-- ===== TRUST BAR ===== -->
-  <section class="trust-bar">
+  <!-- ===== PART: plans ===== -->
+  <section class="section hp" id="games" aria-labelledby="hpSectionTitle">
     <div class="container">
-      <div class="trust-items">
-        <div class="trust-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Kernel-Level Stealth</span>
-        </div>
-        <div class="trust-divider"></div>
-        <div class="trust-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-          <span>Auto-Updating</span>
-        </div>
-        <div class="trust-divider"></div>
-        <div class="trust-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span>Streamer Safe</span>
-        </div>
-        <div class="trust-divider"></div>
-        <div class="trust-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          <span>Instant Delivery</span>
-        </div>
+      <div class="hp-head">
+        <h2 class="section-title" id="hpSectionTitle">Products</h2>
+        <p class="section-subtitle">Exile RR for ROB RUN is on sale now. More games are on the way.</p>
       </div>
-    </div>
-  </section>
-
-  <!-- ===== SUPPORTED GAMES ===== -->
-  <section class="section" id="games">
-    <div class="container">
-      <div class="reveal">
-        <div class="section-label">Supported Titles</div>
-        <h2 class="section-title">Choose Your Game</h2>
-        <p class="section-subtitle">Premium overlays tailored per game. Same kernel-level core, unique features for each title.</p>
-      </div>
-
-      <div class="games-grid">
-        <a href="exile-rr.html" class="game-card reveal">
-          <div class="game-card-bg">
-            <img src="assets/thumb-robrun.jpg" alt="ROB RUN" loading="lazy">
-            <div class="game-card-overlay"></div>
-          </div>
-          <div class="game-card-content">
-            <div class="game-card-status">
-              <span class="status-dot green"></span>
-              Undetected
-            </div>
-            <div class="game-card-label">ROB RUN</div>
-            <h3 class="game-card-title">Exile <span>RR</span></h3>
-            <p class="game-card-desc">Full ESP suite, humanized aimbot, loot detection, radar overlay</p>
-            <div class="game-card-meta">
-              <span class="game-card-price">From <strong>$5.99</strong></span>
-              <span class="game-card-arrow">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-              </span>
-            </div>
-          </div>
-        </a>
-
-        <a href="exile-fn.html" class="game-card game-card--coming reveal">
-          <div class="game-card-bg">
-            <img src="assets/thumb-fortnite.jpg" alt="Fortnite" loading="lazy">
-            <div class="game-card-overlay"></div>
-          </div>
-          <div class="game-card-badge">In Development</div>
-          <div class="game-card-content">
-            <div class="game-card-status">
-              <span class="status-dot yellow"></span>
-              Coming Soon
-            </div>
-            <div class="game-card-label">FORTNITE</div>
-            <h3 class="game-card-title">Exile <span>FN</span></h3>
-            <p class="game-card-desc">ESP, aimbot, and building assist — built on the same stealth architecture</p>
-            <div class="game-card-meta">
-              <span class="game-card-price">Pricing TBA</span>
-              <span class="game-card-arrow">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-              </span>
-            </div>
-          </div>
-        </a>
-
-        <a href="exile-apex.html" class="game-card game-card--coming reveal">
-          <div class="game-card-bg">
-            <img src="assets/thumb-apex.jpg" alt="Apex Legends" loading="lazy">
-            <div class="game-card-overlay"></div>
-          </div>
-          <div class="game-card-badge">Planned</div>
-          <div class="game-card-content">
-            <div class="game-card-status">
-              <span class="status-dot yellow"></span>
-              Coming Soon
-            </div>
-            <div class="game-card-label">APEX LEGENDS</div>
-            <h3 class="game-card-title">Exile <span>Apex</span></h3>
-            <p class="game-card-desc">Kernel-level ESP, aimbot, and loot detection on our roadmap</p>
-            <div class="game-card-meta">
-              <span class="game-card-price">Pricing TBA</span>
-              <span class="game-card-arrow">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-              </span>
-            </div>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== FEATURES ===== -->
-  <section class="section" id="features" style="background: var(--bg-secondary);">
-    <div class="container">
-      <div class="features-header reveal">
-        <div>
-          <div class="section-label">Why Exile Cheats</div>
-          <h2 class="section-title">Built Different</h2>
-          <p class="section-subtitle">
-            Every Exile product shares the same core: kernel-level stealth, external overlays, and auto-updating architecture.
-          </p>
-        </div>
-        <a href="products.html" class="btn btn-ghost btn-sm features-cta">View All Products</a>
-      </div>
-
-      <div class="features-grid">
-        <div class="feature-card glass-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg>
-          </div>
-          <h3>Kernel-Level Stealth</h3>
-          <p>Kernel driver for memory reading — completely external, never touching the game process.</p>
-          <ul class="feature-list">
-            <li>Kernel memory driver</li>
-            <li>DComp overlay (external)</li>
-            <li>String encryption</li>
-            <li>Anti-debug protection</li>
-          </ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-          </div>
-          <h3>Full ESP Suites</h3>
-          <p>Boxes, skeletons, health bars, distance labels — tuned per game with configurable everything.</p>
-          <ul class="feature-list">
-            <li>Bounding boxes & skeletons</li>
-            <li>Health & armor indicators</li>
-            <li>Loot & item ESP</li>
-            <li>Vehicle & object markers</li>
-          </ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg>
-          </div>
-          <h3>Humanized Aimbots</h3>
-          <p>Bezier curve movement, random jitter, velocity prediction — aim that looks natural.</p>
-          <ul class="feature-list">
-            <li>Bezier humanization</li>
-            <li>Configurable smoothing & FOV</li>
-            <li>Silent aim options</li>
-            <li>Team & visibility filters</li>
-          </ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-          </div>
-          <h3>Auto-Updating</h3>
-          <p>Offsets update automatically when games patch. No waiting — just launch and play.</p>
-          <ul class="feature-list">
-            <li>Auto offset scanning</li>
-            <li>Version check on launch</li>
-            <li>Silent background updates</li>
-            <li>Instant patch-day recovery</li>
-          </ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          </div>
-          <h3>Streamer Safe</h3>
-          <p>Windows capture exclusion on all overlays — invisible to OBS, Discord, and screen capture.</p>
-          <ul class="feature-list">
-            <li>DWM capture exclusion</li>
-            <li>OBS & Discord safe</li>
-            <li>No window in taskbar</li>
-            <li>Stealth window class names</li>
-          </ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </div>
-          <h3>Full Customization</h3>
-          <p>Config profiles, color slots, in-game menus — every setting dialed to your playstyle.</p>
-          <ul class="feature-list">
-            <li>Named config profiles</li>
-            <li>Customizable color slots</li>
-            <li>WebView2 in-game menu</li>
-            <li>Per-game settings</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== HOW IT WORKS ===== -->
-  <section class="section">
-    <div class="container">
-      <div class="reveal" style="text-align: center;">
-        <div class="section-label" style="justify-content: center;">
-          <span style="display: none;"></span>
-          Getting Started
-        </div>
-        <h2 class="section-title">Up and Running in Minutes</h2>
-        <p class="section-subtitle" style="margin: 0 auto;">No complex setup. No manual updates. Just three steps and you're in.</p>
-      </div>
-
-      <div class="steps-grid">
-        <div class="step-card reveal">
-          <div class="step-number">01</div>
-          <div class="step-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          </div>
-          <h3>Choose & Purchase</h3>
-          <p>Pick your game, select a plan, and receive your license key instantly via email.</p>
-        </div>
-
-        <div class="step-connector reveal">
-          <svg viewBox="0 0 48 24" fill="none"><path d="M0 12h40M36 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-
-        <div class="step-card reveal">
-          <div class="step-number">02</div>
-          <div class="step-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </div>
-          <h3>Download & Activate</h3>
-          <p>Download the loader from your dashboard, enter your key, and your HWID binds automatically.</p>
-        </div>
-
-        <div class="step-connector reveal">
-          <svg viewBox="0 0 48 24" fill="none"><path d="M0 12h40M36 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-
-        <div class="step-card reveal">
-          <div class="step-number">03</div>
-          <div class="step-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          </div>
-          <h3>Launch & Dominate</h3>
-          <p>Open the loader, launch your game, and configure your overlay. Auto-updates keep you patched.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== TESTIMONIALS ===== -->
-  <section class="section" style="background: var(--bg-secondary);">
-    <div class="container">
-      <div class="reveal" style="text-align: center;">
-        <div class="section-label" style="justify-content: center;">
-          <span style="display: none;"></span>
-          Community
-        </div>
-        <h2 class="section-title">Trusted by Thousands</h2>
-        <p class="section-subtitle" style="margin: 0 auto;">Real feedback from active users across our supported games.</p>
-      </div>
-
-      <div class="testimonials-grid">
-        <div class="testimonial-card glass-card">
-          <div class="testimonial-stars">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          </div>
-          <blockquote>"Been using Exile RR for two months. The ESP is buttery smooth and the skeleton rendering is the best I've seen. Zero detections."</blockquote>
-          <div class="testimonial-author">
-            <div class="testimonial-avatar">RX</div>
-            <div>
-              <div class="testimonial-name">R4z0rX</div>
-              <div class="testimonial-tag">Exile RR — 30-day</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="testimonial-card glass-card">
-          <div class="testimonial-stars">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          </div>
-          <blockquote>"The silent aim is insane. Humanization feels completely natural — my K/D went up without anyone suspecting a thing. Worth every penny."</blockquote>
-          <div class="testimonial-author">
-            <div class="testimonial-avatar">NK</div>
-            <div>
-              <div class="testimonial-name">NightKing_</div>
-              <div class="testimonial-tag">Exile RR — 7-day</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="testimonial-card glass-card">
-          <div class="testimonial-stars">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          </div>
-          <blockquote>"Streamer mode actually works — tested with OBS and Discord screen share. My overlay is completely invisible. The loot ESP alone saves hours."</blockquote>
-          <div class="testimonial-author">
-            <div class="testimonial-avatar">SV</div>
-            <div>
-              <div class="testimonial-name">ShadowVault</div>
-              <div class="testimonial-tag">Exile RR — 30-day</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== FAQ ===== -->
-  <section class="section" id="faq">
-    <div class="container">
-      <div class="faq-layout">
-        <div class="faq-left reveal">
-          <div class="section-label">Support</div>
-          <h2 class="section-title">Frequently<br>Asked</h2>
-          <p class="section-subtitle">
-            Common questions about Exile Cheats products. Can't find your answer?
-          </p>
-          <a href="#" class="btn btn-ghost btn-sm" style="margin-top: 24px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Join Discord
+      <article class="hp-card" data-hp-product="exile-rr">
+        <div class="hp-media">
+          <img src="assets/thumb-robrun.jpg" alt="ROB RUN key art" loading="lazy" width="616" height="353">
+          <a href="status.html" class="status-badge hp-status" id="hpStatus" hidden>
+            <span class="dot"></span><span id="hpStatusText"></span>
           </a>
         </div>
 
+        <div class="hp-body">
+          <p class="hp-game">For ROB RUN</p>
+          <h3 class="hp-title" id="hpTitle">Exile RR</h3>
+          <p class="hp-lead">ESP, aimbot, loot ESP and a radar overlay for ROB RUN. Every key unlocks the same product; the only difference is how long it lasts.</p>
+
+          <ul class="hp-plans" id="hpPlans" aria-label="Exile RR keys">
+            <li class="hp-plan">
+              <span class="hp-len">1 day</span>
+              <span class="hp-price">$5.99</span>
+              <span class="hp-per">24 hours from first use</span>
+              <a class="btn btn-ghost btn-sm" href="products.html?plan=1d#exile-rr">Buy 1 day</a>
+            </li>
+            <li class="hp-plan is-featured">
+              <span class="hp-len">7 days</span>
+              <span class="hp-price">$14.99</span>
+              <span class="hp-per">$2.14 per day</span>
+              <a class="btn btn-primary btn-sm" href="products.html?plan=7d#exile-rr">Buy 7 days</a>
+            </li>
+            <li class="hp-plan">
+              <span class="hp-len">30 days</span>
+              <span class="hp-price">$29.99</span>
+              <span class="hp-per">$1.00 per day</span>
+              <a class="btn btn-ghost btn-sm" href="products.html?plan=30d#exile-rr">Buy 30 days</a>
+            </li>
+          </ul>
+
+          <p class="hp-note">The time on a key starts the first time you use it in the loader. <a href="exile-rr.html" class="text-link">Details and setup guide</a></p>
+        </div>
+      </article>
+
+      <p class="hp-later" id="hpLater">
+        Not released yet:
+        <a href="exile-fn.html">Exile FN</a> for Fortnite (<span data-hp-stage="exile-fn">In development</span>)
+        and <a href="exile-apex.html">Exile Apex</a> for Apex Legends (<span data-hp-stage="exile-apex">Planned</span>).
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== PART: features ===== -->
+  <!-- Features showcase: picking a tab switches the menu preview to match (js/menu-demo.js) -->
+  <section class="section hf" id="features" aria-labelledby="hfTitle">
+    <div class="container">
+      <div class="hf-head">
+        <div>
+          <div class="section-label">Exile RR</div>
+          <h2 class="section-title" id="hfTitle">See what it draws</h2>
+          <p class="section-subtitle">Pick a part to see it on the preview, then flip the switches in the menu yourself.</p>
+        </div>
+        <a href="exile-rr.html#features" class="btn btn-ghost btn-sm">See every feature</a>
+      </div>
+
+      <div class="hf-grid">
+        <div class="hf-info">
+          <div class="hf-tabs" role="tablist" aria-label="Exile RR features">
+            <button type="button" class="hf-tab" role="tab" id="hfTabEsp" aria-controls="hfEsp" aria-selected="true" data-show="esp">Player ESP</button>
+            <button type="button" class="hf-tab" role="tab" id="hfTabAim" aria-controls="hfAim" aria-selected="false" tabindex="-1" data-show="aim">Aimbot</button>
+            <button type="button" class="hf-tab" role="tab" id="hfTabRadar" aria-controls="hfRadar" aria-selected="false" tabindex="-1" data-show="radar">Radar</button>
+            <button type="button" class="hf-tab" role="tab" id="hfTabLoot" aria-controls="hfLoot" aria-selected="false" tabindex="-1" data-show="loot">Loot ESP</button>
+          </div>
+
+          <div class="hf-panel" id="hfEsp" role="tabpanel" aria-labelledby="hfTabEsp" tabindex="0">
+            <h3>Player ESP</h3>
+            <p>Corner boxes, skeletons, health bars and role-based colors for every player, each with its own switch.</p>
+            <ul class="hf-list">
+              <li>Corner-style bounding boxes</li>
+              <li>Skeleton wireframe</li>
+              <li>Health bars and armor badges</li>
+              <li>Distance and weapon labels</li>
+              <li>Role badges: cop, robber, citizen</li>
+              <li>Head markers and snaplines</li>
+              <li>Vehicles and their occupants</li>
+            </ul>
+          </div>
+
+          <div class="hf-panel" id="hfAim" role="tabpanel" aria-labelledby="hfTabAim" tabindex="0" hidden>
+            <h3>Aimbot</h3>
+            <p>Bezier-curve aiming with prediction, and smoothing and FOV you set yourself. It only locks on to a target inside the FOV circle.</p>
+            <ul class="hf-list">
+              <li>Bezier curve humanization (1 to 10)</li>
+              <li>Velocity-based prediction</li>
+              <li>Adjustable FOV and smoothing</li>
+              <li>Silent aim</li>
+              <li>Team and visibility filters</li>
+              <li>Targets: head, chest, pelvis or closest</li>
+            </ul>
+          </div>
+
+          <div class="hf-panel" id="hfRadar" role="tabpanel" aria-labelledby="hfTabRadar" tabindex="0" hidden>
+            <h3>Radar</h3>
+            <p>A top-down minimap centered on you, with a range you choose and world markers.</p>
+            <ul class="hf-list">
+              <li>Range from 25 to 500 m</li>
+              <li>Rotates with your view</li>
+              <li>Color-coded by role</li>
+              <li>Loot and vehicle markers</li>
+              <li>Container and door markers</li>
+            </ul>
+          </div>
+
+          <div class="hf-panel" id="hfLoot" role="tabpanel" aria-labelledby="hfTabLoot" tabindex="0" hidden>
+            <h3>Loot ESP</h3>
+            <p>Item markers you can filter by rarity, so only the gear you care about is drawn.</p>
+            <ul class="hf-list">
+              <li>Seven rarity tiers, common to exotic</li>
+              <li>Loose items and containers</li>
+              <li>Vehicle loot and inventory contents</li>
+              <li>Dropped loot</li>
+              <li>Door and node markers</li>
+            </ul>
+          </div>
+
+          <dl class="hf-also">
+            <div>
+              <dt>How it runs</dt>
+              <dd>A kernel memory driver and an overlay drawn in its own window. Streamer mode leaves the overlay out of screen capture.</dd>
+            </div>
+            <div>
+              <dt>Menu and configs</dt>
+              <dd>An in-game menu on the <kbd>INSERT</kbd> key, named config profiles and 15 color slots. Offsets are scanned automatically.</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hf-demo">
+          <!-- Interactive menu preview: an illustration driven by js/menu-demo.js. The tabs on the left drive it too. -->
+          <div class="menu-demo on-box on-health on-label on-loot on-radar" id="menuDemo">
+            <div class="demo-scene">
+              <svg viewBox="0 0 640 400" role="img" aria-label="Illustrated game view showing what the Exile RR overlay draws: boxes, health bars and labels on three players, loot markers and a radar.">
+                <defs>
+                  <linearGradient id="demoSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#0d0d10"/>
+                    <stop offset="1" stop-color="#151417"/>
+                  </linearGradient>
+                  <linearGradient id="demoGround" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#0f0f12"/>
+                    <stop offset="1" stop-color="#09090b"/>
+                  </linearGradient>
+                  <radialGradient id="demoHaze" cx="0.5" cy="0.42" r="0.5">
+                    <stop offset="0" stop-color="rgba(240,68,56,0.16)"/>
+                    <stop offset="1" stop-color="rgba(240,68,56,0)"/>
+                  </radialGradient>
+                  <g id="demoFigBody" fill="#232328" stroke="#232328" stroke-linecap="round">
+                    <circle cx="0" cy="-90" r="9" stroke="none"/>
+                    <rect x="-11" y="-80" width="22" height="38" rx="5" stroke="none"/>
+                    <path d="M-12,-75 L-17,-48 M12,-75 L17,-48" stroke-width="6" fill="none"/>
+                    <path d="M-5,-42 L-8,-3 M5,-42 L8,-3" stroke-width="8" fill="none"/>
+                  </g>
+                  <g id="demoFigBox" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path vector-effect="non-scaling-stroke" d="M-20,-93 V-102 H-11 M11,-102 H20 V-93 M20,-7 V2 H11 M-11,2 H-20 V-7"/>
+                  </g>
+                  <g id="demoFigSkel" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+                    <circle vector-effect="non-scaling-stroke" cx="0" cy="-90" r="5"/>
+                    <path vector-effect="non-scaling-stroke" d="M0,-85 V-44 M-11,-76 H11 M-11,-76 L-17,-48 M11,-76 L17,-48 M0,-44 L-8,-3 M0,-44 L8,-3"/>
+                  </g>
+                </defs>
+
+                <!-- Backdrop -->
+                <rect width="640" height="400" fill="url(#demoSky)"/>
+                <rect width="640" height="400" fill="url(#demoHaze)"/>
+                <g fill="#121215" stroke="rgba(255,255,255,0.05)">
+                  <rect x="-2" y="66" width="112" height="106"/>
+                  <rect x="116" y="108" width="70" height="64"/>
+                  <rect x="392" y="92" width="92" height="80"/>
+                  <rect x="498" y="126" width="64" height="46"/>
+                  <rect x="598" y="58" width="44" height="114"/>
+                </g>
+                <g fill="rgba(240,68,56,0.22)">
+                  <rect x="18" y="88" width="8" height="10"/><rect x="60" y="112" width="8" height="10"/><rect x="134" y="124" width="7" height="8"/>
+                  <rect x="410" y="108" width="8" height="10"/><rect x="452" y="132" width="8" height="10"/><rect x="612" y="80" width="8" height="10"/>
+                </g>
+                <rect y="170" width="640" height="230" fill="url(#demoGround)"/>
+                <g stroke="rgba(240,68,56,0.09)" stroke-width="1" fill="none">
+                  <path d="M320,170 L-520,400 M320,170 L-240,400 M320,170 L-40,400 M320,170 L140,400 M320,170 L320,400 M320,170 L500,400 M320,170 L680,400 M320,170 L880,400 M320,170 L1160,400"/>
+                  <path d="M0,178 H640 M0,190 H640 M0,208 H640 M0,236 H640 M0,280 H640 M0,346 H640"/>
+                </g>
+                <line x1="0" y1="170" x2="640" y2="170" stroke="rgba(255,255,255,0.06)"/>
+
+                <!-- Snaplines -->
+                <g class="ov ov-snap" fill="none" stroke-width="1" opacity="0.7">
+                  <line x1="320" y1="400" x2="486" y2="372" stroke="#3B82F6"/>
+                  <line x1="320" y1="400" x2="286" y2="228" stroke="#f04438"/>
+                  <line x1="320" y1="400" x2="560" y2="176" stroke="#cbd5e1"/>
+                </g>
+
+                <!-- Loot markers, coloured by rarity tier -->
+                <g class="ov ov-loot" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="600">
+                  <g data-tier="1" fill="#9ca3af"><path d="M150,222 l6,6 -6,6 -6,-6z"/><text x="162" y="231">T1 · 18 m</text></g>
+                  <g data-tier="3" fill="#60a5fa"><path d="M360,312 l6,6 -6,6 -6,-6z"/><text x="372" y="321">T3 · 26 m</text></g>
+                  <g data-tier="5" fill="#EAB308"><path d="M178,184 l5,5 -5,5 -5,-5z"/><text x="189" y="192">T5 · 61 m</text></g>
+                  <g data-tier="7" fill="#F472B6"><path d="M600,238 l6,6 -6,6 -6,-6z"/><text x="536" y="264">Exotic · 44 m</text></g>
+                </g>
+
+                <!-- Player: cop, close -->
+                <g transform="translate(486 372) scale(1.75)" color="#3B82F6">
+                  <use href="#demoFigBody"/>
+                  <use href="#demoFigSkel" class="ov ov-skel"/>
+                  <use href="#demoFigBox" class="ov ov-box"/>
+                  <g class="ov ov-health"><rect x="-27" y="-102" width="3" height="104" fill="rgba(0,0,0,0.65)"/><rect x="-27" y="-81" width="3" height="83" fill="#22C55E"/></g>
+                </g>
+                <!-- Player: robber, mid range (the aimbot target) -->
+                <g transform="translate(286 228) scale(0.98)" color="#f04438">
+                  <use href="#demoFigBody"/>
+                  <use href="#demoFigSkel" class="ov ov-skel"/>
+                  <use href="#demoFigBox" class="ov ov-box"/>
+                  <g class="ov ov-health"><rect x="-27" y="-102" width="3" height="104" fill="rgba(0,0,0,0.65)"/><rect x="-27" y="-45" width="3" height="47" fill="#EAB308"/></g>
+                </g>
+                <!-- Player: citizen, far -->
+                <g transform="translate(560 176) scale(0.5)" color="#cbd5e1">
+                  <use href="#demoFigBody"/>
+                  <use href="#demoFigSkel" class="ov ov-skel"/>
+                  <use href="#demoFigBox" class="ov ov-box"/>
+                  <g class="ov ov-health"><rect x="-29" y="-102" width="5" height="104" fill="rgba(0,0,0,0.65)"/><rect x="-29" y="-102" width="5" height="104" fill="#22C55E"/></g>
+                </g>
+
+                <!-- Labels -->
+                <g class="ov ov-label" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="rgba(11,11,13,0.85)" stroke-width="3">
+                  <text x="486" y="174" fill="#60a5fa">COP</text>
+                  <text x="486" y="187" fill="#f0f0f5" font-weight="500">12 m · Rifle</text>
+                  <text x="286" y="108" fill="#f87171">ROBBER</text>
+                  <text x="286" y="121" fill="#f0f0f5" font-weight="500">48 m · Pistol</text>
+                  <text x="560" y="107" fill="#cbd5e1">CITIZEN</text>
+                  <text x="560" y="119" fill="#f0f0f5" font-weight="500">131 m</text>
+                </g>
+
+                <!-- Aimbot: FOV circle and target lock -->
+                <g class="ov ov-aim">
+                  <circle id="demoFovRing" cx="320" cy="196" r="80" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1" stroke-dasharray="4 4"/>
+                  <g class="ov ov-lock">
+                    <line id="demoLockLine" x1="320" y1="196" x2="286" y2="139" stroke="#f04438" stroke-width="1.2"/>
+                    <circle id="demoLockDot" cx="286" cy="139" r="3.5" fill="#f04438" stroke="#fff" stroke-width="1"/>
+                  </g>
+                </g>
+                <path d="M312,196 H317 M323,196 H328 M320,188 V193 M320,199 V204" stroke="#f0f0f5" stroke-width="1.4" stroke-linecap="round"/>
+
+                <!-- Radar -->
+                <g class="ov ov-radar">
+                  <circle cx="56" cy="56" r="40" fill="rgba(11,11,13,0.78)" stroke="rgba(255,255,255,0.16)"/>
+                  <circle cx="56" cy="56" r="20" fill="none" stroke="rgba(255,255,255,0.07)"/>
+                  <path d="M16,56 H96 M56,16 V96" stroke="rgba(255,255,255,0.07)"/>
+                  <path d="M56,50 l4,10 -4,-2.5 -4,2.5z" fill="#f0f0f5"/>
+                  <circle data-m="12" data-a="62" r="3" fill="#3B82F6"/>
+                  <circle data-m="48" data-a="-14" r="3" fill="#f04438"/>
+                  <circle data-m="131" data-a="42" r="3" fill="#cbd5e1"/>
+                </g>
+              </svg>
+              <span class="demo-chip">Preview</span>
+            </div>
+
+            <div class="demo-menu">
+              <div class="demo-menu-bar">
+                <span>EXILE<b>RR</b></span>
+                <kbd>INSERT</kbd>
+              </div>
+              <div class="demo-tabs" role="tablist" aria-label="Menu preview">
+                <button class="demo-tab" role="tab" id="demoTabVisuals" aria-controls="demoVisuals" aria-selected="true">Visuals</button>
+                <button class="demo-tab" role="tab" id="demoTabAim" aria-controls="demoAim" aria-selected="false" tabindex="-1">Aimbot</button>
+                <button class="demo-tab" role="tab" id="demoTabLoot" aria-controls="demoLoot" aria-selected="false" tabindex="-1">Loot</button>
+                <button class="demo-tab" role="tab" id="demoTabRadar" aria-controls="demoRadar" aria-selected="false" tabindex="-1">Radar</button>
+              </div>
+
+              <div class="demo-panel" id="demoVisuals" role="tabpanel" aria-labelledby="demoTabVisuals">
+                <div class="demo-row"><span id="dl1">Corner boxes</span><button class="demo-switch" role="switch" aria-checked="true" aria-labelledby="dl1" data-layer="box"></button></div>
+                <div class="demo-row"><span id="dl2">Skeleton</span><button class="demo-switch" role="switch" aria-checked="false" aria-labelledby="dl2" data-layer="skel"></button></div>
+                <div class="demo-row"><span id="dl3">Health bars</span><button class="demo-switch" role="switch" aria-checked="true" aria-labelledby="dl3" data-layer="health"></button></div>
+                <div class="demo-row"><span id="dl4">Role and distance labels</span><button class="demo-switch" role="switch" aria-checked="true" aria-labelledby="dl4" data-layer="label"></button></div>
+                <div class="demo-row"><span id="dl5">Snaplines</span><button class="demo-switch" role="switch" aria-checked="false" aria-labelledby="dl5" data-layer="snap"></button></div>
+              </div>
+
+              <div class="demo-panel" id="demoAim" role="tabpanel" aria-labelledby="demoTabAim" hidden>
+                <div class="demo-row"><span id="dl6">Aimbot</span><button class="demo-switch" role="switch" aria-checked="false" aria-labelledby="dl6" data-layer="aim"></button></div>
+                <div class="demo-row"><label for="demoFov">FOV</label><input type="range" id="demoFov" min="30" max="120" value="80"><output id="demoFovOut" for="demoFov">80 px</output></div>
+                <div class="demo-row"><label for="demoBone">Target</label>
+                  <select id="demoBone"><option value="head">Head</option><option value="chest">Chest</option></select>
+                </div>
+              </div>
+
+              <div class="demo-panel" id="demoLoot" role="tabpanel" aria-labelledby="demoTabLoot" hidden>
+                <div class="demo-row"><span id="dl7">Loot ESP</span><button class="demo-switch" role="switch" aria-checked="true" aria-labelledby="dl7" data-layer="loot"></button></div>
+                <div class="demo-row"><label for="demoRarity">Minimum rarity</label>
+                  <select id="demoRarity"><option value="1">All tiers</option><option value="3">Tier 3 and up</option><option value="5">Tier 5 and up</option><option value="7">Exotic only</option></select>
+                </div>
+              </div>
+
+              <div class="demo-panel" id="demoRadar" role="tabpanel" aria-labelledby="demoTabRadar" hidden>
+                <div class="demo-row"><span id="dl8">Radar</span><button class="demo-switch" role="switch" aria-checked="true" aria-labelledby="dl8" data-layer="radar"></button></div>
+                <div class="demo-row"><label for="demoRange">Range</label><input type="range" id="demoRange" min="25" max="500" step="25" value="150"><output id="demoRangeOut" for="demoRange">150 m</output></div>
+              </div>
+            </div>
+
+            <p class="demo-note">Flip the switches to see what each option draws. Illustration, not in-game footage.</p>
+          </div>        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PART: finish ===== -->
+  <!-- Replaces the "How it works", "Before you buy" and closing CTA sections of index.html -->
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section class="hz-steps" aria-labelledby="hzStepsTitle">
+    <div class="container">
+      <div class="hz-head">
+        <h2 id="hzStepsTitle" class="hz-title">How it works</h2>
+        <p class="hz-lead">From a new account to the game, in four steps.</p>
+      </div>
+
+      <ol class="hz-track">
+        <li class="hz-step">
+          <span class="hz-num" aria-hidden="true">1</span>
+          <h3>Create an account</h3>
+          <p><a href="account.html?mode=create" class="text-link">Sign up</a> with your email and open the link we send to confirm it. The same account is used for the forum and your dashboard.</p>
+        </li>
+        <li class="hz-step">
+          <span class="hz-num" aria-hidden="true">2</span>
+          <h3>Buy a key</h3>
+          <p>Pick how long you want it for on the <a href="products.html" class="text-link">Buy now</a> page. Your key is emailed to you and saved in your dashboard. Bought one from a reseller? Link it to your account instead.</p>
+        </li>
+        <li class="hz-step">
+          <span class="hz-num" aria-hidden="true">3</span>
+          <h3>Download the loader</h3>
+          <p>Get the latest build from your <a href="dashboard.html" class="text-link">dashboard</a> and follow the <a href="exile-rr.html#setup" class="text-link">setup guide</a> to prepare Windows.</p>
+        </li>
+        <li class="hz-step">
+          <span class="hz-num" aria-hidden="true">4</span>
+          <h3>Start the loader</h3>
+          <p>Run it as administrator and enter your key the first time it asks. The time on your key starts from this first use.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== CLOSING: questions and the way in ===== -->
+  <section class="hz-end" id="faq" aria-labelledby="hzEndTitle">
+    <div class="container hz-end-inner">
+      <div class="hz-cta">
+        <div class="hz-crest">
+          <img src="assets/logo-full.webp" alt="" width="260" height="260" loading="lazy">
+        </div>
+        <h2 id="hzEndTitle" class="hz-title">Ready when you are</h2>
+        <p class="hz-lead">
+          Check the status, then pick how long you want Exile RR for.<span data-price-wrap> Keys start from <span data-from-price="exile-rr"></span>.</span>
+        </p>
+        <div class="hz-actions">
+          <a href="products.html" class="btn btn-primary btn-lg">Buy now</a>
+          <a href="status.html" class="btn btn-ghost btn-lg">Check status</a>
+        </div>
+      </div>
+
+      <div class="hz-faq">
+        <h3 class="hz-faq-title">Before you buy</h3>
         <div class="faq-list">
           <div class="faq-item glass-card">
             <button class="faq-question">
-              Are your products currently undetected?
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Is it detected right now?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
             <div class="faq-answer">
-              <div class="faq-answer-inner">Yes — all current products are undetected. We use kernel-level drivers for memory reading, external DComp overlays, and string encryption. We monitor detection status 24/7 per product and notify all users immediately if anything changes. Check our <a href="status.html" style="color:var(--red);">status page</a> for real-time per-game updates.</div>
+              <div class="faq-answer-inner">The <a href="status.html">status page</a> shows the current state, set by the Exile team. Check it before every session and only play while Exile RR is marked Undetected. Undetected means there is no known detection. It is not a guarantee: using game-modifying software can get your game account banned, and that risk is yours.</div>
             </div>
           </div>
 
           <div class="faq-item glass-card">
             <button class="faq-question">
-              What are the system requirements?
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              What do I need to run it?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
             <div class="faq-answer">
-              <div class="faq-answer-inner">Windows 10/11 x64. Each product has specific requirements listed on its page, but generally you'll need HVCI/VBS disabled, Vulnerable Driver Blocklist disabled, and to run as Administrator. Setup guides are included with every download.</div>
+              <div class="faq-answer-inner">Windows 10 or 11 (64-bit), an administrator account and the Microsoft Edge WebView2 Runtime. You also have to turn off Memory integrity (virtualization-based security) and the Microsoft Vulnerable Driver Blocklist in Windows Security. The <a href="exile-rr.html#setup">setup guide</a> walks through each step, so read it before you buy.</div>
             </div>
           </div>
 
           <div class="faq-item glass-card">
             <button class="faq-question">
-              How does the license system work?
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              How does a key work?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
             <div class="faq-answer">
-              <div class="faq-answer-inner">After purchase you receive a license key for the specific product you bought. Enter it in the launcher on first run — it binds to your hardware ID automatically. Keys are time-based (1, 7, or 30 days). Each product requires its own key.</div>
-            </div>
-          </div>
-
-          <div class="faq-item glass-card">
-            <button class="faq-question">
-              Can I use your products while streaming?
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">Yes! All Exile Cheats products include Streamer Mode using Windows DWM capture exclusion (WDA_EXCLUDEFROMCAPTURE). The overlay and menu are completely invisible to OBS, Discord screen share, and any other screen capture software.</div>
-            </div>
-          </div>
-
-          <div class="faq-item glass-card">
-            <button class="faq-question">
-              What if my HWID changes?
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">If your hardware changes (new motherboard, reinstalled Windows, etc.), request a HWID reset through the customer dashboard. Resets are processed within 24 hours. Each key gets one free reset per subscription period.</div>
-            </div>
-          </div>
-
-          <div class="faq-item glass-card">
-            <button class="faq-question">
-              Do you offer bundles for multiple games?
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">Not yet, but multi-game bundles are on our roadmap. Right now each product is purchased separately with its own key. Join our Discord to stay updated on bundle announcements and new product launches.</div>
+              <div class="faq-answer-inner">A key gives you one product for a set length of time. After you buy, it is emailed to you and shows in your dashboard. You enter it in the loader; the time starts on that first use, and the key binds to that PC.</div>
             </div>
           </div>
         </div>
+        <a href="faq.html" class="hz-more text-link">Read the full FAQ</a>
       </div>
     </div>
   </section>
+  </main>
 
-  <!-- ===== CTA ===== -->
-  <section class="section cta-section">
-    <div class="cta-bg">
-      <div class="cta-glow"></div>
-      <div class="cta-grid-lines"></div>
-    </div>
-    <div class="container" style="position: relative; z-index: 1;">
-      <div class="cta-content reveal">
-        <div class="cta-badge">
-          <span class="dot"></span>
-          Instant Delivery
-        </div>
-        <h2 class="section-title" style="text-align: center;">Ready to Dominate?</h2>
-        <p class="section-subtitle" style="margin: 0 auto 40px; text-align: center; max-width: 480px;">
-          Join 1,800+ players who trust Exile Cheats. Kernel stealth, zero detections — across every game we support.
-        </p>
-        <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
-          <a href="products.html" class="btn btn-primary btn-lg">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            Get Started Now
-          </a>
-          <a href="status.html" class="btn btn-ghost btn-lg">View Status</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== FOOTER ===== -->
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="/" class="logo">
-            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
-              <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-            </svg>
+          <a href="index.html" class="logo">
+            <img src="assets/logo-emblem.webp" alt="" width="34" height="34">
             EXILE<span>CHEATS</span>
           </a>
-          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
         </div>
 
         <div class="footer-col">
-          <h4>Products</h4>
+          <h4>Store</h4>
           <ul>
-            <li><a href="products.html">All Products</a></li>
+            <li><a href="products.html">Buy now</a></li>
             <li><a href="exile-rr.html">Exile RR</a></li>
             <li><a href="exile-fn.html">Exile FN</a></li>
             <li><a href="exile-apex.html">Exile Apex</a></li>
@@ -566,54 +530,44 @@
         </div>
 
         <div class="footer-col">
-          <h4>Account</h4>
+          <h4>Support</h4>
           <ul>
+            <li><a href="status.html">Status</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="forum.html">Forum</a></li>
             <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="#">Download</a></li>
-            <li><a href="#">Discord</a></li>
-            <li><a href="#">Support</a></li>
+            <li><a href="account.html">Account</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h4>Legal</h4>
           <ul>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Refund Policy</a></li>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2025 Exile Cheats. All rights reserved.</span>
-        <span>For educational purposes only.</span>
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
+        <span>Not affiliated with any game publisher.</span>
       </div>
     </div>
   </footer>
 
+  <!-- Back to top -->
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
   <!-- ===== SCRIPTS ===== -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="js/main.js"></script>
-  <script type="module">
-    import { onStatsChange } from './js/firebase.js';
-
-    function formatNumber(n) {
-      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K+';
-      return String(n);
-    }
-
-    onStatsChange((stats) => {
-      const uptime = document.getElementById('stat-uptime');
-      const detections = document.getElementById('stat-detections');
-      const users = document.getElementById('stat-users');
-      const orders = document.getElementById('stat-orders');
-      if (uptime && stats.uptime != null) uptime.textContent = stats.uptime + '%';
-      if (detections && stats.detections != null) detections.textContent = stats.detections;
-      if (users && stats.activeUsers != null) users.textContent = formatNumber(stats.activeUsers);
-      if (orders && stats.totalOrders != null) orders.textContent = formatNumber(stats.totalOrders);
-    });
-  </script>
+  <script src="js/menu-demo.js"></script>
+  <script type="module" src="js/product-page.js"></script>
+  <script type="module" src="js/home-hero.js"></script>
+  <script type="module" src="js/home-plans.js"></script>
+  <script src="js/site.js"></script>
 </body>
 </html>

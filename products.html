@@ -3,157 +3,161 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Products — Exile Cheats</title>
-  <meta name="description" content="Browse all Exile Cheats products. Premium undetected cheats for ROB RUN, Fortnite, Apex Legends, and more.">
+  <title>Buy now — Exile Cheats</title>
+  <meta name="description" content="Buy a key for Exile RR. Pick how long you want it for. Your key is emailed to you and shows in your dashboard.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/preview.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
 
-  <header class="header scrolled">
+  <header class="header scrolled" id="header">
     <div class="container">
       <a href="index.html" class="logo">
-        <svg viewBox="0 0 32 32" fill="none"><path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/><path d="M14 15.5l2 2 4-4" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <img src="assets/logo-emblem.webp" alt="" width="40" height="40">
         EXILE<span>CHEATS</span>
       </a>
-      <nav><ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="products.html" style="color:var(--text-primary);">Products</a></li>
-        <li><a href="status.html">Status</a></li>
-        <li><a href="dashboard.html">Dashboard</a></li>
-      </ul></nav>
+
+      <nav aria-label="Main">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="forum.html">Forum</a></li>
+          <li><a href="products.html" aria-current="page">Buy now</a></li>
+          <li><a href="status.html">Status</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li class="nav-only-mobile" data-auth="out"><a href="account.html">Sign in</a></li>
+          <li class="nav-only-mobile" data-auth="in" hidden><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+      </nav>
+
       <div class="nav-cta">
-        <a href="dashboard.html" class="btn btn-ghost btn-sm">Dashboard</a>
+        <a href="account.html" class="btn btn-primary btn-sm" data-auth="out">Sign in</a>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-user-name>Dashboard</span>
+        </a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero -->
-  <section class="product-hero" style="padding-bottom:40px;">
-    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%, rgba(239,68,68,0.06) 0%, transparent 60%);"></div>
-    <div class="container product-hero-content" style="text-align:center;">
-      <div class="product-hero-game">Exile Cheats</div>
-      <h1 class="product-hero-title" style="margin:0 auto;">Our Products</h1>
-      <p class="product-hero-desc" style="margin:0 auto 0;max-width:480px;">
-        Each product is built from the ground up for its game. Kernel-level drivers, auto-updating offsets, and dedicated support per title.
-      </p>
-    </div>
-  </section>
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <h1>Buy now</h1>
+        <p>Pick how long you want Exile RR for. You need an account with a confirmed email to buy.</p>
+      </div>
+    </section>
 
-  <!-- Products Grid -->
-  <section class="section" style="padding-top:40px;">
-    <div class="container">
-      <div class="products-showcase">
+    <section class="page-body">
+      <div class="container">
 
-        <!-- Exile RR — ROB RUN -->
-        <a href="exile-rr.html" class="product-card glass-card reveal">
-          <div class="product-thumb">
-            <img src="assets/thumb-robrun.jpg" alt="ROB RUN" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
-            <div class="thumb-overlay"></div>
-            <div class="thumb-content">
-              <div class="game-title">ROB RUN</div>
-              <div class="product-name">EXILE<span style="color:var(--red);">RR</span></div>
-            </div>
-            <span class="status-badge undetected" style="position:absolute;top:12px;right:12px;z-index:2;font-size:0.6rem;padding:4px 10px;">
-              <span class="dot" style="width:5px;height:5px;"></span>Undetected
-            </span>
+        <!-- Terms: must be ticked before any purchase -->
+        <div class="buy-terms glass-card" id="buyTerms">
+          <label class="buy-check">
+            <input type="checkbox" id="acceptTerms">
+            <span>I have read and accept the <a href="tos.html">Terms of Service</a> and the <a href="refund.html">Refund Policy</a>.</span>
+          </label>
+          <span class="buy-aside">Already have a key? <a href="dashboard.html">Link it in your dashboard</a></span>
+        </div>
+
+        <!-- Exile RR: on sale. Plans, prices and the total are filled in by js/store.js from the catalog. -->
+        <article class="buy-card glass-card" id="exile-rr">
+          <div class="buy-media">
+            <img src="assets/thumb-robrun.jpg" alt="ROB RUN" width="616" height="353">
+            <span class="status-badge" id="rrStatus" hidden><span class="dot"></span><span id="rrStatusText"></span></span>
+            <span class="buy-media-label">ROB RUN</span>
           </div>
-          <div class="product-body">
-            <p class="product-desc">Full external overlay with ESP, Aimbot, Radar, Loot ESP, and Streamer Mode. Kernel driver with auto offset scanning for ROB RUN.</p>
+
+          <div class="buy-body">
+            <h2 class="buy-name">EXILE<span>RR</span></h2>
+            <p class="buy-desc">An overlay for ROB RUN with ESP, aimbot, radar, loot ESP and streamer mode. Every key unlocks the same product; the only difference is how long it lasts.</p>
             <div class="product-tags">
               <span class="product-tag">ESP</span>
               <span class="product-tag">Aimbot</span>
               <span class="product-tag">Radar</span>
               <span class="product-tag">Loot</span>
-              <span class="product-tag">Streamer Mode</span>
+              <span class="product-tag">Streamer mode</span>
             </div>
-            <div class="product-footer">
-              <span class="product-price">From <strong>$5.99</strong></span>
-              <span class="btn btn-primary btn-sm">View Product</span>
-            </div>
-          </div>
-        </a>
 
-        <!-- Exile FN — Fortnite -->
-        <a href="exile-fn.html" class="product-card glass-card reveal">
-          <div class="product-thumb">
-            <img src="assets/thumb-fortnite.jpg" alt="Fortnite" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
-            <div class="thumb-overlay"></div>
-            <div class="thumb-content">
-              <div class="game-title">FORTNITE</div>
-              <div class="product-name">EXILE<span style="color:var(--purple);">FN</span></div>
-            </div>
-            <span class="status-badge updating" style="position:absolute;top:12px;right:12px;z-index:2;font-size:0.6rem;padding:4px 10px;">
-              <span class="dot" style="width:5px;height:5px;"></span>Updating
-            </span>
-          </div>
-          <div class="product-body">
-            <p class="product-desc">External overlay for Fortnite. Same kernel-level architecture and stealth tech — built specifically for Fortnite's anti-cheat. Currently updating.</p>
-            <div class="product-tags">
-              <span class="product-tag">ESP</span>
-              <span class="product-tag">Aimbot</span>
-              <span class="product-tag">Radar</span>
-              <span class="product-tag">Loot</span>
-              <span class="product-tag">Streamer Mode</span>
-            </div>
-            <div class="product-footer">
-              <span class="product-price">From <strong>$5.99</strong></span>
-              <span class="btn btn-primary btn-sm">View Product</span>
-            </div>
-          </div>
-        </a>
+            <form class="buy-form" id="rrForm" novalidate>
+              <div class="buy-field">
+                <label for="rrPlan">Key length</label>
+                <select class="buy-select" id="rrPlan" name="plan"></select>
+              </div>
+              <div class="buy-total">
+                <span><span class="buy-price" id="rrPrice"></span><s class="buy-was" id="rrWas" hidden></s></span>
+                <span class="buy-per" id="rrPer"></span>
+              </div>
 
-        <!-- Exile Apex — Apex Legends -->
-        <a href="exile-apex.html" class="product-card glass-card reveal">
-          <div class="product-thumb">
-            <img src="assets/thumb-apex.jpg" alt="Apex Legends" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
-            <div class="thumb-overlay"></div>
-            <div class="thumb-content">
-              <div class="game-title">APEX LEGENDS</div>
-              <div class="product-name">EXILE<span style="color:var(--red);">APEX</span></div>
-            </div>
-            <span class="status-badge updating" style="position:absolute;top:12px;right:12px;z-index:2;font-size:0.6rem;padding:4px 10px;">
-              <span class="dot" style="width:5px;height:5px;"></span>Updating
-            </span>
+              <!-- Shown once the buyer is signed in with a confirmed email -->
+              <div class="buy-code" id="rrCode" hidden>
+                <button type="button" class="link-btn" id="rrCodeToggle" aria-expanded="false" aria-controls="rrCodeBox">Have a code?</button>
+                <div class="buy-code-box" id="rrCodeBox" hidden>
+                  <label class="sr-only" for="rrCodeInput">Discount code</label>
+                  <input type="text" id="rrCodeInput" name="code" placeholder="Discount code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40">
+                  <button type="button" class="btn btn-ghost btn-sm" id="rrCodeApply">Apply</button>
+                  <button type="button" class="link-btn" id="rrCodeRemove" hidden>Remove the code</button>
+                </div>
+                <p class="buy-code-msg" id="rrCodeMsg" role="status" hidden></p>
+              </div>
+
+              <a class="btn btn-primary btn-lg" id="rrAuthLink" href="account.html?next=products.html">Sign in to buy</a>
+              <button type="submit" class="btn btn-primary btn-lg" id="rrBuy" hidden>Buy now</button>
+              <p class="buy-after">Your key is emailed to you and shows in your dashboard under Order history. The time on a key starts the first time you use it in the loader.</p>
+              <div class="buy-notice" id="rrNotice" role="status" hidden></div>
+              <a href="exile-rr.html" class="text-link buy-more">See every feature and the setup guide</a>
+            </form>
           </div>
-          <div class="product-body">
-            <p class="product-desc">External overlay for Apex Legends. Kernel-level ESP, aimbot, and loot detection built on the same proven engine that powers Exile RR. Currently updating.</p>
-            <div class="product-tags">
-              <span class="product-tag">ESP</span>
-              <span class="product-tag">Aimbot</span>
-              <span class="product-tag">Radar</span>
-              <span class="product-tag">Loot</span>
-              <span class="product-tag">Streamer Mode</span>
+        </article>
+
+        <!-- Not on sale -->
+        <h2 class="buy-next-title">Not released yet</h2>
+        <div class="buy-next">
+          <a href="exile-fn.html" class="buy-next-card glass-card">
+            <div class="thumb"><img src="assets/thumb-fortnite.jpg" alt="" width="1920" height="1080" loading="lazy"></div>
+            <div class="body">
+              <span class="stage-badge" data-stage="exile-fn">In development</span>
+              <h3>Exile FN</h3>
+              <p>For Fortnite. Not released and not on sale.</p>
             </div>
-            <div class="product-footer">
-              <span class="product-price">From <strong>$5.99</strong></span>
-              <span class="btn btn-primary btn-sm">View Product</span>
+          </a>
+          <a href="exile-apex.html" class="buy-next-card glass-card">
+            <div class="thumb"><img src="assets/thumb-apex.jpg" alt="" width="736" height="736" loading="lazy"></div>
+            <div class="body">
+              <span class="stage-badge" data-stage="exile-apex">Planned</span>
+              <h3>Exile Apex</h3>
+              <p>For Apex Legends. Not released and not on sale.</p>
             </div>
-          </div>
-        </a>
+          </a>
+        </div>
 
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="logo">
-            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
-              <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-            </svg>
+            <img src="assets/logo-emblem.webp" alt="" width="34" height="34">
             EXILE<span>CHEATS</span>
           </a>
-          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
         </div>
 
         <div class="footer-col">
-          <h4>Products</h4>
+          <h4>Store</h4>
           <ul>
-            <li><a href="products.html">All Products</a></li>
+            <li><a href="products.html">Buy now</a></li>
             <li><a href="exile-rr.html">Exile RR</a></li>
             <li><a href="exile-fn.html">Exile FN</a></li>
             <li><a href="exile-apex.html">Exile Apex</a></li>
@@ -161,39 +165,35 @@
         </div>
 
         <div class="footer-col">
-          <h4>Account</h4>
+          <h4>Support</h4>
           <ul>
+            <li><a href="status.html">Status</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="forum.html">Forum</a></li>
             <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="#">Download</a></li>
-            <li><a href="#">Discord</a></li>
-            <li><a href="#">Support</a></li>
+            <li><a href="account.html">Account</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h4>Legal</h4>
           <ul>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Refund Policy</a></li>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2025 Exile Cheats. All rights reserved.</span>
-        <span>For educational purposes only.</span>
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
+        <span>Not affiliated with any game publisher.</span>
       </div>
     </div>
   </footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script>
-    gsap.registerPlugin(ScrollTrigger);
-    document.querySelectorAll('.product-card').forEach((el, i) => {
-      gsap.from(el, { scrollTrigger: { trigger: el, start: 'top 85%' }, opacity: 0, y: 40, duration: 0.6, delay: i * 0.12, ease: 'power2.out' });
-    });
-  </script>
+  <script type="module" src="js/store.js"></script>
+  <script type="module" src="js/product-page.js"></script>
+  <script src="js/site.js"></script>
 </body>
 </html>

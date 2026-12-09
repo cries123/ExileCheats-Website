@@ -4,260 +4,991 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard — Exile Cheats</title>
+  <meta name="description" content="Your Exile Cheats dashboard: license keys, downloads, setup guide, HWID resets and order history.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Dashboard — Exile Cheats">
+  <meta property="og:description" content="Your Exile Cheats license keys, downloads, setup guide and orders.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/preview.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="stylesheet" href="css/admin-extra.css">
+  <link rel="stylesheet" href="css/account.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
-<body>
+<body data-page="dashboard" class="app-body">
 
-  <!-- ===== HEADER ===== -->
-  <header class="header scrolled">
-    <div class="container">
-      <a href="index.html" class="logo">
-        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-          <path d="M14 15.5l2 2 4-4" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        EXILE<span>CHEATS</span>
-      </a>
-      <nav>
-        <ul class="nav-links">
-          <li><a href="index.html">Home</a></li>
-          <li><a href="products.html">Products</a></li>
-          <li><a href="index.html#pricing">Pricing</a></li>
-          <li><a href="status.html">Status</a></li>
-        </ul>
-      </nav>
-      <div class="nav-cta">
-        <a href="dashboard.html" class="btn btn-primary btn-sm" style="pointer-events:none;opacity:0.7;">Dashboard</a>
+  <!-- ===== Until we know who is signed in, and when the dashboard can't be opened yet ===== -->
+  <div class="app-gate" id="gateWrap">
+    <a href="index.html" class="logo app-gate-logo">
+      <img src="assets/logo-emblem.webp" alt="" width="40" height="40">
+      EXILE<span>CHEATS</span>
+    </a>
+    <div class="preview-banner" data-preview-banner hidden>Preview mode. Everything here is sample data kept in this browser tab. Nothing is sent anywhere, and no file is downloaded.</div>
+      <div class="account-panel glass-card" id="gate">
+        <section id="gateLoading">
+          <h1>Dashboard</h1>
+          <p>Loading your account…</p>
+        </section>
+
+        <section id="gateSignedOut" hidden>
+          <h1>Dashboard</h1>
+          <p>Your keys, downloads, setup guide and orders are here once you’re signed in.</p>
+          <a href="account.html?next=dashboard.html" class="btn btn-primary">Sign in</a>
+          <a href="account.html?mode=create&amp;next=dashboard.html" class="btn btn-ghost">Create an account</a>
+        </section>
+
+        <section id="gateNoName" hidden>
+          <h1>Finish setting up your account</h1>
+          <p>Your account still needs a username. Choose one on the account page, then come back here.</p>
+          <a href="account.html?next=dashboard.html" class="btn btn-primary">Go to your account</a>
+          <button type="button" class="link-btn" data-sign-out>Sign out</button>
+        </section>
+
+        <section id="gateUnverified" hidden>
+          <h1>Confirm your email first</h1>
+          <p>The dashboard opens once the email address <strong class="acct-strong" id="gateEmail"></strong> is confirmed. Open the link we emailed you, or get a new one on the account page.</p>
+          <a href="account.html?next=dashboard.html" class="btn btn-primary">Confirm your email</a>
+          <button type="button" class="link-btn" data-sign-out>Sign out</button>
+        </section>
       </div>
-    </div>
-  </header>
+    <a href="index.html" class="app-gate-back">Back to the site</a>
+  </div>
 
-  <main class="dash-container">
-    <div class="container">
+  <!-- ===== The dashboard ===== -->
+  <div class="admin-layout app-layout" id="dash" hidden>
 
-      <!-- Auth Panel (shown when not logged in) -->
-      <div id="authPanel" class="auth-panel glass-card">
-        <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:56px;height:56px;margin:0 auto 24px;display:block;filter:drop-shadow(0 0 30px rgba(239,68,68,0.3));">
-          <path d="M40 4L8 18v18c0 17.4 11.52 33.64 27 37.72C51.48 69.64 72 53.4 72 36V18L40 4z" fill="#EF4444" fill-opacity="0.08" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M40 16L20 24v10c0 11.6 7.68 22.44 18 25.16C48.32 56.44 60 45.6 60 34V24L40 16z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-          <rect x="32" y="30" width="16" height="14" rx="2" stroke="#EF4444" stroke-width="1.5" fill="none"/>
-          <path d="M35 30v-4a5 5 0 0 1 10 0v4" stroke="#EF4444" stroke-width="1.5" fill="none"/>
-          <circle cx="40" cy="37" r="1.5" fill="#EF4444"/>
-        </svg>
-
-        <h2>Authenticate</h2>
-        <p>Enter your Exile Cheats license key to access your dashboard.</p>
-
-        <div class="auth-error" id="authError"></div>
-
-        <div class="input-group">
-          <label for="licenseKey">License Key</label>
-          <input type="text" id="licenseKey" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" spellcheck="false" autocomplete="off">
-        </div>
-
-        <button class="btn btn-primary" style="width:100%;" id="authBtn" onclick="authenticate()">
-          <span id="authBtnText">Validate Key</span>
-          <div class="spinner" id="authSpinner" style="display:none;"></div>
-        </button>
-
-        <p style="font-size:0.72rem;color:var(--text-tertiary);margin-top:20px;">
-          Don't have a key? <a href="index.html#pricing" style="color:var(--red);">Purchase access</a>
-        </p>
+    <aside class="admin-sidebar" id="appSidebar" aria-label="Dashboard menu">
+      <div class="sidebar-logo">
+        <a href="index.html" class="logo">
+          <img src="assets/logo-emblem.webp" alt="" width="28" height="28">
+          EXILE<span class="logo-word">CHEATS</span>
+        </a>
       </div>
 
-      <!-- Dashboard (shown after auth) -->
-      <div id="dashContent" style="display:none;">
-        <div class="dash-header">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
-            <div>
-              <h1>Dashboard</h1>
-              <p>Welcome back. Your license is active.</p>
-            </div>
-            <button class="btn btn-ghost btn-sm" onclick="logout()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-              Sign Out
-            </button>
-          </div>
+      <div class="app-user">
+        <span class="panel-avatar" id="dashAvatar" aria-hidden="true"></span>
+        <div class="panel-user-text">
+          <span class="app-user-line"><strong id="dashName"></strong><span class="admin-tag app-role" id="rolePill" hidden></span></span>
+          <span id="dashEmail"></span>
         </div>
-
-        <div class="dash-grid">
-
-          <!-- Subscription Status -->
-          <div class="dash-card glass-card">
-            <h3>Subscription</h3>
-            <div id="subStatus"></div>
-            <div class="dash-info">
-              <div class="dash-info-row">
-                <span class="label">Plan</span>
-                <span class="value" id="subPlan">—</span>
-              </div>
-              <div class="dash-info-row">
-                <span class="label">Expires</span>
-                <span class="value" id="subExpiry">—</span>
-              </div>
-              <div class="dash-info-row">
-                <span class="label">Days Left</span>
-                <span class="value" id="subDays">—</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Cheat Status -->
-          <div class="dash-card glass-card">
-            <h3>Cheat Status</h3>
-            <div style="margin-bottom:16px;">
-              <span class="status-badge undetected" id="cheatStatus">
-                <span class="dot"></span>
-                Undetected
-              </span>
-            </div>
-            <div class="dash-info">
-              <div class="dash-info-row">
-                <span class="label">Game</span>
-                <span class="value">ROB RUN</span>
-              </div>
-              <div class="dash-info-row">
-                <span class="label">Last Updated</span>
-                <span class="value" id="lastUpdated">Dec 5, 2024</span>
-              </div>
-              <div class="dash-info-row">
-                <span class="label">Version</span>
-                <span class="value">1.0</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- HWID Info -->
-          <div class="dash-card glass-card">
-            <h3>Hardware ID</h3>
-            <div class="dash-info">
-              <div class="dash-info-row">
-                <span class="label">Bound HWID</span>
-                <span class="value" id="hwidValue" style="font-size:0.72rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span>
-              </div>
-              <div class="dash-info-row">
-                <span class="label">Status</span>
-                <span class="value" id="hwidStatus">—</span>
-              </div>
-            </div>
-            <button class="btn btn-ghost btn-sm" style="margin-top:20px;width:100%;" id="hwidResetBtn" onclick="requestHwidReset()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-              Request HWID Reset
-            </button>
-          </div>
-
-          <!-- Download -->
-          <div class="dash-card glass-card">
-            <h3>Download</h3>
-            <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:20px;line-height:1.6;">
-              Download the latest build of Exile RR. Includes ExileRR.exe, WebView2Loader.dll, read.sys, and README.
-            </p>
-            <a href="#" class="btn btn-primary" style="width:100%;" id="downloadBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Download Exile RR v1.0
-            </a>
-            <div style="margin-top:16px;padding:12px 16px;background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.1);border-radius:var(--radius-sm);">
-              <p style="font-size:0.7rem;color:var(--text-tertiary);line-height:1.6;">
-                <strong style="color:var(--red);">Note:</strong> Run as Administrator. Disable HVCI/VBS before use. Map driver before launching the game.
-              </p>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Quick Setup -->
-        <div class="dash-card glass-card" style="margin-top:20px;padding:32px;">
-          <h3>Quick Setup Guide</h3>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-top:16px;">
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">1</div>
-              <div>
-                <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Disable HVCI</div>
-                <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;">Run: <code style="color:var(--red);font-size:0.68rem;">bcdedit /set hypervisorlaunchtype off</code></div>
-              </div>
-            </div>
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">2</div>
-              <div>
-                <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Map Driver</div>
-                <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;"><code style="color:var(--red);font-size:0.68rem;">kdmapper.exe --indPages read.sys</code></div>
-              </div>
-            </div>
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">3</div>
-              <div>
-                <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Launch Exile RR</div>
-                <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;">Run as Administrator, enter key</div>
-              </div>
-            </div>
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-              <div style="width:28px;height:28px;border-radius:50%;background:var(--red-subtle);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:var(--red);flex-shrink:0;">4</div>
-              <div>
-                <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">Start Game</div>
-                <div style="font-size:0.72rem;color:var(--text-tertiary);line-height:1.5;">Open ROB RUN — INSERT for menu</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
       </div>
-    </div>
-  </main>
 
-  <!-- ===== FOOTER ===== -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="index.html" class="logo">
-            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
-              <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-            </svg>
-            EXILE<span>CHEATS</span>
+      <nav class="sidebar-nav" aria-label="Dashboard">
+        <div class="sidebar-nav-label">Your account</div>
+          <a class="sidebar-nav-item" href="#overview" data-route="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+            <span>Overview</span>
           </a>
-          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+          <a class="sidebar-nav-item" href="#keys" data-route="keys">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/></svg>
+            <span>Licenses</span>
+            <span class="app-count" id="navKeys" hidden></span>
+          </a>
+          <a class="sidebar-nav-item" href="#downloads" data-route="downloads">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span>Downloads</span>
+          </a>
+          <a class="sidebar-nav-item" href="#setup" data-route="setup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Setup guide</span>
+          </a>
+          <a class="sidebar-nav-item" href="#orders" data-route="orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            <span>Order history</span>
+            <span class="app-count" id="navOrders" hidden></span>
+          </a>
+          <a class="sidebar-nav-item" href="account.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Account settings</span>
+          </a>
+
+        <div class="app-nav-group" data-nav-group hidden>
+          <div class="sidebar-nav-label">Shop</div>
+          <a class="sidebar-nav-item" href="#sales" data-route="sales">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Sales</span>
+          </a>
+          <a class="sidebar-nav-item" href="#customers" data-route="customers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Customers</span>
+          </a>
+          <a class="sidebar-nav-item" href="#chats" data-route="chats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Live chats</span>
+          </a>
+          <a class="sidebar-nav-item" href="#all-orders" data-route="all-orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span>Orders</span>
+            <span class="nav-badge" id="pendingBadge" hidden>0</span>
+          </a>
+          <a class="sidebar-nav-item" href="#products" data-route="products">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span>Products</span>
+          </a>
+          <a class="sidebar-nav-item" href="#stock" data-route="stock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2"/><path d="M16 7l3 3"/><path d="M19 4l2 2"/></svg>
+            <span>Key stock</span>
+          </a>
+          <a class="sidebar-nav-item" href="#codes" data-route="codes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <span>Discount codes</span>
+          </a>
         </div>
 
-        <div class="footer-col">
-          <h4>Products</h4>
-          <ul>
-            <li><a href="products.html">All Products</a></li>
-            <li><a href="exile-rr.html">Exile RR</a></li>
-            <li><a href="exile-fn.html">Exile FN</a></li>
-            <li><a href="exile-apex.html">Exile Apex</a></li>
-          </ul>
+        <div class="app-nav-group" data-nav-group hidden>
+          <div class="sidebar-nav-label">Site</div>
+          <a class="sidebar-nav-item" href="#site-status" data-route="site-status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>Status</span>
+          </a>
+          <a class="sidebar-nav-item" href="#emails" data-route="emails">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>
+            <span>Emails</span>
+          </a>
         </div>
 
-        <div class="footer-col">
-          <h4>Account</h4>
-          <ul>
-            <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="#">Download</a></li>
-            <li><a href="#">Discord</a></li>
-            <li><a href="#">Support</a></li>
-          </ul>
+        <div class="app-nav-group" data-nav-group hidden>
+          <div class="sidebar-nav-label">Team</div>
+          <a class="sidebar-nav-item" href="#approvals" data-route="approvals">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Approvals</span>
+            <span class="nav-badge" id="approvalsBadge" hidden>0</span>
+          </a>
+          <a class="sidebar-nav-item" href="#staff" data-route="staff">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Staff</span>
+          </a>
         </div>
+      </nav>
 
-        <div class="footer-col">
-          <h4>Legal</h4>
-          <ul>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Refund Policy</a></li>
-          </ul>
-        </div>
+      <div class="sidebar-foot">
+        <a class="sidebar-nav-item" href="index.html" title="Back to site" aria-label="Back to site">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Back to site</span>
+        </a>
+        <button type="button" class="sidebar-nav-item" data-sign-out>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="admin-main app-main">
+
+      <div class="admin-mobile-header">
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open the menu" aria-controls="appSidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a href="index.html" class="mobile-logo">EXILE <em>CHEATS</em></a>
+        <span class="admin-tag" id="rolePillMobile" hidden></span>
+        <a href="index.html" class="mobile-home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Back to site</span>
+        </a>
       </div>
 
-      <div class="footer-bottom">
-        <span>&copy; 2025 Exile Cheats. All rights reserved.</span>
-        <span>For educational purposes only.</span>
+      <div class="preview-banner" data-preview-banner hidden>Preview mode. Everything here is sample data kept in this browser tab. Nothing is sent anywhere, and no file is downloaded.</div>
+
+      <!-- ===== Your account (every signed-in customer) ===== -->
+      <div class="app-customer" id="customerArea">
+      <div class="dash-loading" id="dashLoading" role="status">
+        <p>Loading your account…</p>
+        <div class="dash-skeleton" aria-hidden="true"></div>
+        <div class="dash-skeleton" aria-hidden="true"></div>
+      </div>
+
+      <div class="forum-empty dash-failed" id="dashFailed" role="alert" hidden>
+        <strong id="dashFailedTitle"></strong>
+        <span id="dashFailedText"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="dashRetry">Try again</button>
+      </div>
+
+      <div class="dash-body" id="dashBody" hidden>
+
+        <section class="dash-section" id="overview" aria-labelledby="overviewTitle">
+          <div class="dash-section-head">
+            <h1 id="overviewTitle">Dashboard</h1>
+            <p id="overviewLead"></p>
+          </div>
+          <div class="dash-status glass-card" id="dashStatus" hidden></div>
+          <div id="overviewBody"></div>
+        </section>
+
+        <section class="dash-section" id="keys" aria-labelledby="keysTitle" hidden>
+          <div class="dash-section-head">
+            <h2 id="keysTitle">Licenses</h2>
+            <p>Every license key on this account. Paste a key into the loader the first time it asks.</p>
+          </div>
+          <div class="key-list" id="keyList"></div>
+
+          <form class="dash-panel glass-card" id="linkForm" novalidate>
+            <h3>Link a key</h3>
+            <p>Bought a key from a reseller? Add it here to get the download and HWID resets.</p>
+            <div class="inline-form">
+              <label class="sr-only" for="linkKey">License key</label>
+              <input type="text" id="linkKey" placeholder="Paste your license key" spellcheck="false" autocomplete="off" autocapitalize="off">
+              <button type="submit" class="btn btn-primary btn-sm" id="linkBtn">Link key</button>
+            </div>
+            <span class="form-note" id="linkNote" role="status" hidden></span>
+            <span class="form-error" id="linkError" role="alert" hidden></span>
+          </form>
+        </section>
+
+        <section class="dash-section" id="downloads" aria-labelledby="downloadsTitle" hidden>
+          <div class="dash-section-head">
+            <h2 id="downloadsTitle">Downloads</h2>
+            <p>The latest build of each product you have a key for.</p>
+          </div>
+          <div id="downloadList"></div>
+        </section>
+
+        <section class="dash-section" id="setup" aria-labelledby="setupTitle" hidden>
+          <div class="dash-section-head">
+            <h2 id="setupTitle">Setup guide</h2>
+            <p>Follow the steps in order the first time you set up.</p>
+          </div>
+          <div class="guide-list" id="guideList"></div>
+        </section>
+
+        <section class="dash-section" id="orders" aria-labelledby="ordersTitle" hidden>
+          <div class="dash-section-head">
+            <h2 id="ordersTitle">Order history</h2>
+            <p>What you bought on this site, newest first.</p>
+          </div>
+          <div id="orderList"></div>
+        </section>
+
+        <p class="dash-help">Stuck? Post in the forum’s <a href="forum-section.html?s=support" class="text-link">Support section</a> or email <a href="mailto:support@exilecheats.net" class="text-link">support@exilecheats.net</a>. Never post your license key on the forum.</p>
+
+      </div>
+      </div>
+
+      <!-- ===== Staff tools: each page shows only with the permission it needs ===== -->
+        <!-- ===== Sales (orders.view) ===== -->
+        <div class="admin-page" id="page-sales" data-page-route="sales">
+          <div class="admin-topbar">
+            <h1>Sales</h1>
+            <div class="admin-topbar-actions">
+              <span class="admin-date" id="overviewDate"></span>
+              <button type="button" class="btn btn-ghost btn-sm" id="overviewRefreshBtn">Refresh</button>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card glass-card">
+              <div class="stat-label">Orders, last 7 days</div>
+              <div class="stat-value" id="statOrders7">—</div>
+              <div class="stat-sub" id="statOrders7Sub"></div>
+            </div>
+            <div class="stat-card glass-card">
+              <div class="stat-label">Orders, last 30 days</div>
+              <div class="stat-value" id="statOrders30">—</div>
+              <div class="stat-sub" id="statOrders30Sub"></div>
+            </div>
+            <div class="stat-card glass-card" data-needs="stock.manage">
+              <div class="stat-label">Keys available</div>
+              <div class="stat-value" id="statKeysAvail">—</div>
+              <div class="stat-sub" id="statKeysSub"></div>
+            </div>
+            <div class="stat-card glass-card">
+              <div class="stat-label">Exile RR status</div>
+              <div class="stat-value stat-value--badge" id="statStatus">—</div>
+              <div class="stat-sub" id="statStatusSub"></div>
+            </div>
+          </div>
+
+          <div class="admin-note admin-note--warn" id="lowStockNote" hidden></div>
+
+          <div class="admin-section" data-needs="stock.manage">
+            <div class="admin-section-header">
+              <h2>Keys in stock</h2>
+              <a class="btn btn-ghost btn-sm" href="#stock" data-needs="stock.manage">Manage stock</a>
+            </div>
+            <div class="glass-card admin-card--flush">
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr><th>Product</th><th>Plan</th><th>Available</th><th>Assigned</th></tr>
+                  </thead>
+                  <tbody id="stockSummaryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-section">
+            <div class="admin-section-header">
+              <h2>Recent orders</h2>
+              <a class="btn btn-ghost btn-sm" href="#all-orders">View all</a>
+            </div>
+            <div class="glass-card admin-card--flush">
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr><th>Order</th><th>Date</th><th>Email</th><th>Product</th><th>Price</th><th>Status</th></tr>
+                  </thead>
+                  <tbody id="recentOrdersBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Customers: look up a key, change it in KeyAuth ===== -->
+        <div class="admin-page" id="page-customers" data-page-route="customers">
+          <div class="admin-topbar">
+            <h1>Customers</h1>
+          </div>
+
+          <div class="admin-note admin-note--warn" id="keyauthNotice" hidden>KeyAuth isn’t connected yet. These tools start working once the seller key is added in Netlify (KEYAUTH_SELLER_KEY).</div>
+
+          <form class="glass-card admin-card" id="custSearchForm" role="search" novalidate>
+            <h2>Search customers</h2>
+            <p class="admin-help">Search by email, username, key or order number. You get their account (even if they never bought anything) and their keys. Key changes go straight to KeyAuth. The customer sees what changed on their dashboard, but never the reason.</p>
+            <div class="admin-actions">
+              <label class="sr-only" for="custQuery">Order number, email, key or username</label>
+              <input type="search" id="custQuery" class="admin-input admin-input--grow" placeholder="Order number, email, key or username" autocomplete="off" spellcheck="false" maxlength="120">
+              <button type="submit" class="btn btn-primary btn-sm" id="custSearchBtn">Search</button>
+            </div>
+            <p class="admin-msg" id="custMsg" role="status"></p>
+          </form>
+
+          <div class="cust-accounts" id="custAccounts" aria-live="polite"></div>
+          <div class="acct-profile" id="acctPanel" hidden></div>
+          <div class="cust-results" id="custResults" aria-live="polite"></div>
+
+          <section class="glass-card admin-card" id="acctAllCard" aria-labelledby="acctTitle">
+            <div class="admin-card-head">
+              <h2 id="acctTitle">All accounts</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="acctRefresh">Refresh</button>
+            </div>
+            <p class="admin-help">Everyone who has signed up, newest first. Open shows their account, orders and keys.</p>
+            <div class="admin-actions">
+              <label class="sr-only" for="acctFilter">Filter by username or email</label>
+              <input type="search" id="acctFilter" class="admin-input admin-input--grow" placeholder="Filter by username or email" autocomplete="off" spellcheck="false" maxlength="120">
+            </div>
+            <p class="admin-msg" id="acctSummary" role="status"></p>
+            <div class="admin-note admin-note--error" id="acctNote" role="alert" hidden></div>
+            <div class="admin-table-wrap">
+              <table class="admin-table acct-table">
+                <thead><tr><th>Account</th><th>Joined</th><th>Last signed in</th><th>Keys</th><th>Orders</th><th></th></tr></thead>
+                <tbody id="acctBody"></tbody>
+              </table>
+            </div>
+            <div class="admin-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="acctMore" hidden>Show more</button>
+            </div>
+            <p class="admin-help" id="acctTruncated" hidden>Only the first 5,000 accounts are listed. Use the search above to find anyone else.</p>
+          </section>
+
+          <form class="glass-card admin-card admin-card--narrow" id="addAllForm" data-needs="keys.time-all" novalidate>
+            <h2>Add time to every active key</h2>
+            <p class="admin-help">When a product was Detected or Updating, add the lost time to everyone at once. Keys that haven’t been started yet, have run out or are banned are left alone.</p>
+            <div class="admin-fields">
+              <div class="input-group">
+                <label for="addAllDays">Days to add</label>
+                <input type="number" id="addAllDays" min="1" max="30" step="1" inputmode="numeric" value="1">
+                <span class="field-hint">1 to 30.</span>
+              </div>
+              <div class="input-group">
+                <label for="addAllReason">Reason</label>
+                <input type="text" id="addAllReason" maxlength="300" autocomplete="off" placeholder="Exile RR was Updating for 2 days">
+                <span class="field-hint">Only staff see this.</span>
+              </div>
+            </div>
+            <div class="admin-actions" id="addAllAsk">
+              <button type="submit" class="btn btn-primary btn-sm" id="addAllBtn">Add time to every active key</button>
+            </div>
+            <div class="cust-confirm" id="addAllConfirm" role="group" aria-labelledby="addAllConfirmText" hidden>
+              <p id="addAllConfirmText"></p>
+              <div class="admin-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="addAllGoBtn">Yes, add the time</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="addAllCancelBtn">Cancel</button>
+              </div>
+            </div>
+            <p class="admin-msg" id="addAllMsg" role="status"></p>
+          </form>
+        </div>
+
+        <!-- ===== Products ===== -->
+        <div class="admin-page" id="page-chats" data-page-route="chats">
+          <div class="admin-topbar">
+            <h1>Live chats</h1>
+            <button type="button" class="btn btn-ghost btn-sm" id="chatsRefresh">Refresh</button>
+          </div>
+          <p class="admin-help">Every customer chat, newest first. Replies are written in the customer’s thread in the staff chat channel; this page is for reading back.</p>
+          <div class="admin-note admin-note--error" id="chatsNote" role="alert" hidden></div>
+          <div class="chats-layout">
+            <section class="glass-card admin-card chats-list-card" aria-label="Chats" id="chatsList"></section>
+            <section class="glass-card admin-card" id="chatsView" aria-live="polite" hidden></section>
+          </div>
+        </div>
+
+        <div class="admin-page" id="page-products" data-page-route="products">
+          <div class="admin-topbar">
+            <h1>Products</h1>
+            <div class="admin-topbar-actions">
+              <span class="dirty-flag" id="productDirty" hidden>Unsaved changes</span>
+              <button type="button" class="btn btn-primary btn-sm" data-action="save-product">Save product</button>
+            </div>
+          </div>
+
+          <div class="admin-tabs" id="productTabs" role="tablist" aria-label="Product"></div>
+
+          <div class="admin-note admin-note--error" id="catalogError" hidden></div>
+          <div class="admin-note" id="productNotice" hidden></div>
+          <div class="admin-note admin-note--error" id="productError" role="alert" hidden></div>
+
+          <div class="glass-card admin-card">
+            <h2>Details</h2>
+            <p class="admin-help">What is saved here is what every page of the site shows for this product.</p>
+            <div class="admin-fields">
+              <div class="input-group">
+                <label for="prodName">Product name</label>
+                <input type="text" id="prodName" maxlength="60">
+              </div>
+              <div class="input-group">
+                <label for="prodGame">Game</label>
+                <input type="text" id="prodGame" maxlength="60">
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label" id="prodReleasedLabel">Released</div>
+                <div class="toggle-desc">On: the product can be bought and downloaded. Off: it is shown as not released yet.</div>
+              </div>
+              <button type="button" class="toggle-switch" id="prodReleased" role="switch" aria-checked="false" aria-labelledby="prodReleasedLabel" data-toggle></button>
+            </div>
+            <div class="input-group" id="prodStageGroup">
+              <label for="prodStage">Stage shown while it is not released</label>
+              <input type="text" id="prodStage" maxlength="40" placeholder="In development">
+            </div>
+          </div>
+
+          <div class="glass-card admin-card">
+            <div class="admin-card-head">
+              <h2>Plans</h2>
+              <div class="admin-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="importPricesBtn" hidden>Import current prices</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="addPlanBtn">Add plan</button>
+              </div>
+            </div>
+            <p class="admin-help">One row per key length. Keys in stock are filed under a plan by its length, so a 7 day key belongs to the 7 day plan.</p>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Length in days</th><th>Price in USD</th><th>Featured</th><th></th></tr>
+                </thead>
+                <tbody id="plansBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-card admin-card">
+            <h2>Requirements</h2>
+            <div class="input-group">
+              <label for="prodRequirements">One per line</label>
+              <textarea id="prodRequirements" rows="5"></textarea>
+            </div>
+          </div>
+
+          <div class="glass-card admin-card">
+            <div class="admin-card-head">
+              <h2>Setup steps</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="addStepBtn">Add step</button>
+            </div>
+            <p class="admin-help">Shown in this order on the product page and in the customer's dashboard. These steps belong to this product only, and the pages show whatever is saved here. A step needs a title; the command is optional and is shown in a box the customer can copy.</p>
+            <ol class="step-list" id="stepsList"></ol>
+          </div>
+
+          <div class="glass-card admin-card" id="downloadCard">
+            <h2>Download</h2>
+            <p class="admin-help">One .zip per product, 300 MB at most. It is kept private; customers get it from their dashboard when their account has a key for this product. Uploading saves the file to the product straight away, separately from the Save product button.</p>
+            <div id="downloadCurrent"></div>
+            <div class="admin-fields">
+              <div class="input-group">
+                <label for="dlFile">New file</label>
+                <input type="file" id="dlFile" class="file-input" accept=".zip,application/zip,application/x-zip-compressed">
+              </div>
+              <div class="input-group">
+                <label for="dlVersion">Version</label>
+                <input type="text" id="dlVersion" maxlength="30" placeholder="1.0.0">
+              </div>
+            </div>
+            <div class="admin-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="dlSaveBtn">Upload file</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="dlCancelBtn" hidden>Cancel upload</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="dlRemoveBtn" hidden>Remove file</button>
+            </div>
+            <div class="upload-progress" id="dlProgressWrap" hidden>
+              <progress id="dlProgress" max="100" value="0"></progress>
+              <span id="dlProgressText"></span>
+            </div>
+            <p class="admin-msg" id="dlMsg" role="status"></p>
+          </div>
+
+          <div class="admin-actions admin-actions--end">
+            <button type="button" class="btn btn-primary btn-sm" data-action="save-product">Save product</button>
+          </div>
+        </div>
+
+        <!-- ===== Key stock ===== -->
+        <div class="admin-page" id="page-stock" data-page-route="stock">
+          <div class="admin-topbar">
+            <h1>Key stock</h1>
+          </div>
+
+          <div class="glass-card admin-card" data-needs="keys.generate">
+            <div class="admin-card-head">
+              <h2>Generate keys in KeyAuth</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="genOpenBtn">Generate keys</button>
+            </div>
+            <p class="admin-help">Make new keys in KeyAuth without leaving the panel. They go into stock here, or straight to a customer as an order. Each key lasts as long as the plan you pick.</p>
+          </div>
+
+          <div class="glass-card admin-card">
+            <h2>Add keys</h2>
+            <p class="admin-help">Create the keys in KeyAuth with the right length, then paste them here. When an order is fulfilled, one available key for that product and plan is taken from this list and sent to the customer.</p>
+            <div class="admin-fields">
+              <div class="input-group">
+                <label for="stockProduct">Product</label>
+                <select id="stockProduct"></select>
+              </div>
+              <div class="input-group">
+                <label for="stockPlan">Plan</label>
+                <select id="stockPlan"></select>
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="stockKeys">Keys, one per line</label>
+              <textarea id="stockKeys" class="is-keys" spellcheck="false" autocomplete="off"></textarea>
+            </div>
+            <div class="admin-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="stockAddBtn">Add keys</button>
+            </div>
+            <p class="admin-msg" id="stockAddMsg" role="status"></p>
+          </div>
+
+          <div class="admin-section">
+            <div class="admin-section-header">
+              <h2>Keys</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="stockExportBtn">Export available keys</button>
+            </div>
+            <div class="filter-bar">
+              <label for="stockFilterProduct">Product</label>
+              <select id="stockFilterProduct" class="admin-select"></select>
+              <label for="stockFilterPlan">Plan</label>
+              <select id="stockFilterPlan" class="admin-select"></select>
+              <label for="stockFilterStatus">Status</label>
+              <select id="stockFilterStatus" class="admin-select">
+                <option value="all">All</option>
+                <option value="available">Available</option>
+                <option value="assigned">Assigned</option>
+              </select>
+              <span class="filter-count" id="stockCount"></span>
+            </div>
+            <div class="glass-card admin-card--flush">
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr><th>Key</th><th>Product</th><th>Plan</th><th>Status</th><th>Added</th><th>Order</th><th>Assigned</th><th></th></tr>
+                  </thead>
+                  <tbody id="stockBody"></tbody>
+                </table>
+              </div>
+              <div class="table-foot" id="stockFoot" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Orders ===== -->
+        <div class="admin-page" id="page-all-orders" data-page-route="all-orders">
+          <div class="admin-topbar">
+            <h1>Orders</h1>
+            <div class="admin-topbar-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="ordersRefreshBtn">Refresh</button>
+              <button type="button" class="btn btn-primary btn-sm" id="orderOpenBtn" data-needs="orders.manage">Create order</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <label for="orderFilterStatus">Status</label>
+            <select id="orderFilterStatus" class="admin-select">
+              <option value="all">All</option>
+              <option value="delivered">Delivered</option>
+              <option value="pending">Pending</option>
+            </select>
+            <label for="orderSearch">Search</label>
+            <input type="search" id="orderSearch" class="admin-input admin-input--grow" placeholder="Email, key or order id" autocomplete="off">
+            <span class="filter-count" id="orderCount"></span>
+          </div>
+
+          <div class="glass-card admin-card--flush">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Order</th><th>Date</th><th>Email</th><th>Product</th><th>Price</th><th>Code</th><th>Key</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody id="ordersBody"></tbody>
+              </table>
+            </div>
+            <div class="table-foot" id="ordersFoot" hidden>
+              <span id="ordersFootText"></span>
+              <button type="button" class="btn btn-ghost btn-sm" id="ordersMoreBtn">Load older orders</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Discount codes ===== -->
+        <div class="admin-page" id="page-codes" data-page-route="codes">
+          <div class="admin-topbar">
+            <h1>Discount codes</h1>
+          </div>
+
+          <div class="glass-card admin-card">
+            <h2 id="codeFormTitle">New code</h2>
+            <p class="admin-help">A reseller is just a discount code used at the normal checkout. Give each one their own code and put their name in the label, so the uses column tells you who sold what.</p>
+            <div class="admin-fields">
+              <div class="input-group">
+                <label for="codeCode">Code</label>
+                <input type="text" id="codeCode" maxlength="24" placeholder="SUMMER10" autocomplete="off" spellcheck="false">
+                <span class="field-hint">3 to 24 characters: letters, numbers, dash or underscore.</span>
+              </div>
+              <div class="input-group">
+                <label for="codePercent">Percent off</label>
+                <input type="number" id="codePercent" min="1" max="90" step="1" placeholder="10">
+                <span class="field-hint">1 to 90.</span>
+              </div>
+              <div class="input-group">
+                <label for="codeLabel">Label</label>
+                <input type="text" id="codeLabel" maxlength="80" placeholder="Who it belongs to">
+              </div>
+              <div class="input-group">
+                <label for="codeMaxUses">Maximum uses</label>
+                <input type="number" id="codeMaxUses" min="0" step="1" value="0">
+                <span class="field-hint">0 means unlimited.</span>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label" id="codeActiveLabel">Active</div>
+                <div class="toggle-desc">Off: the code is kept but can't be used.</div>
+              </div>
+              <button type="button" class="toggle-switch on" id="codeActive" role="switch" aria-checked="true" aria-labelledby="codeActiveLabel" data-toggle></button>
+            </div>
+            <div class="admin-actions admin-actions--top">
+              <button type="button" class="btn btn-primary btn-sm" id="codeSaveBtn">Create code</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="codeCancelBtn" hidden>Cancel</button>
+            </div>
+            <p class="admin-msg" id="codeMsg" role="status"></p>
+          </div>
+
+          <div class="glass-card admin-card--flush">
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Code</th><th>Percent off</th><th>Label</th><th>Uses</th><th>Active</th><th>Created</th><th></th></tr>
+                </thead>
+                <tbody id="codesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Status ===== -->
+        <div class="admin-page" id="page-site-status" data-page-route="site-status">
+          <div class="admin-topbar">
+            <h1>Status</h1>
+          </div>
+
+          <div class="admin-note" id="statusNotice" hidden></div>
+
+          <div class="admin-grid-2">
+            <div class="glass-card admin-card">
+              <h2>Exile RR detection status</h2>
+              <p class="admin-help">Shown on the home page, the product page and the status page as soon as you save.</p>
+              <div class="input-group">
+                <label for="cheatStatusSelect">Current status</label>
+                <select id="cheatStatusSelect">
+                  <option value="">Choose a status</option>
+                  <option value="undetected">Undetected</option>
+                  <option value="updating">Updating</option>
+                  <option value="detected">Detected</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="gameVersion">Game version supported</label>
+                <input type="text" id="gameVersion" maxlength="40">
+              </div>
+              <div class="input-group">
+                <label for="daysUd">Days undetected</label>
+                <input type="number" id="daysUd" min="0" step="1">
+                <span class="field-hint">Counts up on its own from the day you save. Only used while the status is Undetected.</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="saveStatusBtn">Save status</button>
+              <p class="admin-msg" id="statusMsg" role="status"></p>
+            </div>
+
+            <div class="glass-card admin-card">
+              <h2>Post an update</h2>
+              <p class="admin-help">Appears in the update log on the status page, newest first.</p>
+              <div class="input-group">
+                <label for="incidentTitle">Title</label>
+                <input type="text" id="incidentTitle" maxlength="120" placeholder="Game patch: offsets updated">
+              </div>
+              <div class="input-group">
+                <label for="incidentDesc">Description</label>
+                <textarea id="incidentDesc" maxlength="2000" placeholder="What happened and what customers should do."></textarea>
+              </div>
+              <div class="input-group">
+                <label for="incidentSeverity">Severity</label>
+                <select id="incidentSeverity">
+                  <option value="resolved">Resolved</option>
+                  <option value="partial">Partial outage</option>
+                  <option value="major">Major outage</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="addIncidentBtn">Post update</button>
+              <p class="admin-msg" id="incidentMsg" role="status"></p>
+            </div>
+          </div>
+
+          <div class="admin-section">
+            <div class="admin-section-header">
+              <h2>Update log</h2>
+            </div>
+            <div class="glass-card admin-card--flush">
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr><th>Date</th><th>Update</th><th>Severity</th><th></th></tr>
+                  </thead>
+                  <tbody id="incidentsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Emails ===== -->
+        <div class="admin-page" id="page-emails" data-page-route="emails">
+          <div class="admin-topbar">
+            <h1>Emails</h1>
+          </div>
+
+          <div class="glass-card admin-card admin-card--narrow">
+            <h2>Send me a test</h2>
+            <p class="admin-help">Emails are sent through Resend from the server, so their wording lives in the server code, not here. Each button sends that email, filled with sample data, to <strong id="emailsTo">your email address</strong>.</p>
+            <div class="admin-actions" id="emailTests">
+              <button type="button" class="btn btn-ghost btn-sm" data-template="verify">Confirmation</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-template="reset">Password reset</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-template="delivery">Key delivery</button>
+            </div>
+            <p class="admin-msg" id="emailMsg" role="status"></p>
+          </div>
+        </div>
+
+        <!-- ===== Staff (owner only) ===== -->
+        <!-- ===== Approvals: requests from staff that need an owner or manager ===== -->
+        <div class="admin-page" id="page-approvals" data-page-route="approvals">
+          <div class="admin-topbar">
+            <h1>Approvals</h1>
+            <div class="admin-topbar-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="apprRefresh">Refresh</button>
+            </div>
+          </div>
+          <p class="admin-help" id="apprIntro"></p>
+          <div class="admin-note admin-note--error" id="apprNote" role="alert" hidden></div>
+          <section class="glass-card admin-card" id="apprPendingCard" aria-labelledby="apprPendingTitle" hidden>
+            <h2 id="apprPendingTitle">Waiting for a decision</h2>
+            <div class="appr-list" id="apprPending"></div>
+          </section>
+          <section class="glass-card admin-card" aria-labelledby="apprMineTitle">
+            <h2 id="apprMineTitle">Your requests</h2>
+            <div class="appr-list" id="apprMine"></div>
+          </section>
+          <section class="glass-card admin-card" id="apprDecidedCard" aria-labelledby="apprDecidedTitle" hidden>
+            <h2 id="apprDecidedTitle">Decided recently</h2>
+            <div class="appr-list" id="apprDecided"></div>
+          </section>
+        </div>
+
+        <div class="admin-page" id="page-staff" data-page-route="staff">
+          <div class="admin-topbar">
+            <h1>Staff</h1>
+          </div>
+          <p class="admin-help staff-intro">Staff use the same dashboard as customers. They see the tools their role allows. Only you can change the team.</p>
+          <div class="admin-note admin-note--error" id="teamError" role="alert" hidden></div>
+          <div id="teamBody"></div>
+        </div>
+
+    </main>
+  </div>
+
+  <!-- ===== Create order ===== -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+      <h2 id="orderModalTitle">Create order</h2>
+
+      <form id="orderForm" novalidate>
+        <p class="admin-help">Use this when a customer has paid you directly. The customer needs an account on the site with this email. One key is taken from stock, linked to their account and emailed to them.</p>
+        <div class="auth-error" id="orderError" role="alert"></div>
+        <div class="input-group">
+          <label for="orderEmail">Customer email</label>
+          <input type="email" id="orderEmail" autocomplete="off" placeholder="customer@example.com">
+        </div>
+        <div class="input-group">
+          <label for="orderProduct">Product</label>
+          <select id="orderProduct"></select>
+        </div>
+        <div class="input-group">
+          <label for="orderPlan">Plan</label>
+          <select id="orderPlan"></select>
+        </div>
+        <div class="input-group">
+          <label for="orderCode">Discount code (optional)</label>
+          <input type="text" id="orderCode" maxlength="24" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="input-group">
+          <label for="orderPrice">Price actually paid in USD (optional)</label>
+          <input type="number" id="orderPrice" min="0" step="0.01">
+          <span class="field-hint">Leave empty to record the plan price, less the discount code.</span>
+        </div>
+        <div class="input-group">
+          <label for="orderNote">Note (optional)</label>
+          <input type="text" id="orderNote" maxlength="200" placeholder="Paid by bank transfer">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="orderModal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="orderSubmitBtn">Create order</button>
+        </div>
+      </form>
+
+      <div class="result-box" id="orderResult" hidden>
+        <div class="admin-note admin-note--ok" id="orderResultText"></div>
+        <div>
+          <div class="admin-help">Key, click to copy</div>
+          <button type="button" class="key-copy" id="orderResultKey"></button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="orderAnotherBtn">Create another</button>
+          <button type="button" class="btn btn-primary btn-sm" data-close-modal="orderModal">Done</button>
+        </div>
       </div>
     </div>
-  </footer>
+  </div>
 
-  <script src="js/dashboard.js"></script>
+  <div class="modal-overlay" id="acctActModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acctActTitle">
+      <h2 id="acctActTitle">Ban account</h2>
+      <form id="acctActForm" novalidate>
+        <p class="admin-help" id="acctActText"></p>
+        <div class="auth-error" id="acctActError" role="alert"></div>
+        <div class="input-group">
+          <label for="acctActReason">Reason</label>
+          <input type="text" id="acctActReason" maxlength="300" autocomplete="off" placeholder="Chargeback on EX-XXXXXXXX">
+          <span class="field-hint">Required. Staff see it; the customer doesn’t.</span>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="acctActModal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="acctActBtn">Ban account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="genModal">
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="genTitle">
+      <h2 id="genTitle">Generate keys</h2>
+      <form id="genForm" novalidate>
+        <div class="auth-error" id="genError" role="alert"></div>
+        <fieldset class="gen-dest">
+          <legend>Where the keys go</legend>
+          <label class="gen-radio" for="genDestStock"><input type="radio" id="genDestStock" name="genDest" value="stock" checked> Into stock, ready to sell</label>
+          <label class="gen-radio" for="genDestCustomer"><input type="radio" id="genDestCustomer" name="genDest" value="customer"> To a customer, as an order they’re emailed</label>
+        </fieldset>
+        <div class="input-group" id="genEmailGroup" hidden>
+          <label for="genEmail">Customer email</label>
+          <input type="email" id="genEmail" autocomplete="off" placeholder="customer@example.com">
+          <span class="field-hint">They need an account on the site. Each key becomes its own free order.</span>
+        </div>
+        <div class="admin-fields">
+          <div class="input-group">
+            <label for="genProduct">Product</label>
+            <select id="genProduct"></select>
+          </div>
+          <div class="input-group">
+            <label for="genPlan">Plan</label>
+            <select id="genPlan"></select>
+            <span class="field-hint" id="genLength"></span>
+          </div>
+          <div class="input-group">
+            <label for="genAmount">How many keys</label>
+            <input type="number" id="genAmount" min="1" max="100" step="1" inputmode="numeric" value="1">
+            <span class="field-hint" id="genAmountHint">1 to 100.</span>
+          </div>
+          <div class="input-group">
+            <label for="genCase">Letters</label>
+            <select id="genCase">
+              <option value="2">Uppercase</option>
+              <option value="3">Lowercase</option>
+              <option value="1">Upper and lowercase</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="genMask">Key mask</label>
+          <input type="text" id="genMask" maxlength="60" autocomplete="off" spellcheck="false" value="******-******-******-******-******-******">
+          <span class="field-hint">Each * becomes a random character. Letters, numbers and dashes stay as typed, for example EXILE-****-****-****. At least 8 *.</span>
+        </div>
+        <div class="admin-fields">
+          <div class="input-group">
+            <label for="genLevel">Level</label>
+            <input type="number" id="genLevel" min="1" max="1000" step="1" inputmode="numeric" value="1">
+            <span class="field-hint">The KeyAuth subscription level. Leave it at 1 unless your app uses levels.</span>
+          </div>
+          <div class="input-group">
+            <label for="genNote">Note in KeyAuth (optional)</label>
+            <input type="text" id="genNote" maxlength="100" autocomplete="off">
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="genReason">Reason</label>
+          <input type="text" id="genReason" maxlength="300" autocomplete="off" placeholder="Stock ran out">
+          <span class="field-hint">Required, for the staff log and whoever approves it.</span>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="genModal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="genSubmitBtn">Generate keys</button>
+        </div>
+      </form>
+      <div class="result-box" id="genResult" hidden>
+        <div class="admin-note admin-note--ok" id="genResultText" role="status"></div>
+        <div class="input-group" id="genKeysGroup">
+          <label for="genKeys">The new keys</label>
+          <textarea id="genKeys" class="is-keys" readonly spellcheck="false"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="genCopyBtn">Copy keys</button>
+          <button type="button" class="btn btn-primary btn-sm" data-close-modal="genModal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-loading" id="adminLoading" hidden>
+    <div class="spinner"></div>
+    <div>Loading…</div>
+  </div>
+  <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="js/site.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
 </body>
 </html>

@@ -1,0 +1,86 @@
+/* ============================================================
+   Exile Cheats — the product catalog as the server sees it.
+   Prices and plan lengths come from the `catalog/{productId}` docs
+   the admin panel saves. The defaults below (the same numbers as
+   js/catalog.js) are used only when a product has no saved doc, or its
+   doc has no `plans` list at all. A saved list is used exactly as it
+   is: a plan the owner removed in the admin panel is not for sale.
+   ============================================================ */
+import { toIso } from './config.mjs';
+
+export const DEFAULT_PRODUCTS = Object.freeze({
+  'exile-rr': {
+    name: 'Exile RR',
+    released: true,
+    plans: [
+      { id: '1d', days: 1, price: 5.99 },
+      { id: '7d', days: 7, price: 14.99 },
+      { id: '30d', days: 30, price: 29.99 }
+    ]
+  },
+  'exile-fn': { name: 'Exile FN', released: false, plans: [] },
+  'exile-apex': { name: 'Exile Apex', released: false, plans: [] }
+});
+
+function cleanPlans(plans) {
+  if (!Array.isArray(plans)) return [];
+  return plans
+    .filter(p => p && typeof p === 'object')
+    .map(p => ({ id: String(p.id || p.days + 'd'), days: Number(p.days), price: Number(p.price) }))
+    .filter(p => Number.isFinite(p.days) && p.days > 0 && Number.isFinite(p.price) && p.price > 0);
+}
+
+function cleanDownload(download) {
+  if (!download || typeof download !== 'object') return null;
+  const path = typeof download.path === 'string' ? download.path.trim() : '';
+  const fileName = typeof download.fileName === 'string' ? download.fileName.trim() : '';
+  if (!path || !fileName) return null;
+  const size = Number(download.size);
+  return {
+    path,
+    fileName,
+    version: download.version === undefined || download.version === null ? '' : String(download.version),
+    size: Number.isFinite(size) && size >= 0 ? size : 0,
+    updatedAt: toIso(download.updatedAt)
+  };
+}
+
+/* Merges a saved catalog doc (or nothing) with the defaults for that id.
+   Returns null for an id that is neither saved nor a default. */
+export function buildProduct(productId, data) {
+  const fallback = DEFAULT_PRODUCTS[productId] || null;
+  if (!data && !fallback) return null;
+  const saved = data && typeof data === 'object' ? data : {};
+
+  const plans = Array.isArray(saved.plans)
+    ? cleanPlans(saved.plans)
+    : (fallback ? fallback.plans.map(plan => ({ ...plan })) : []);
+  plans.sort((a, b) => a.days - b.days);
+
+  return {
+    id: productId,
+    name: typeof saved.name === 'string' && saved.name.trim() ? saved.name.trim() : (fallback ? fallback.name : productId),
+    released: typeof saved.released === 'boolean' ? saved.released : Boolean(fallback && fallback.released),
+    plans,
+    download: cleanDownload(saved.download)
+  };
+}
+
+export async function getProduct(db, productId) {
+  const snap = await db.collection('catalog').doc(productId).get();
+  return buildProduct(productId, snap.exists ? snap.data() : null);
+}
+
+export async function getAllProducts(db) {
+  const snap = await db.collection('catalog').get();
+  const products = {};
+  for (const id of Object.keys(DEFAULT_PRODUCTS)) products[id] = buildProduct(id, null);
+  snap.forEach(doc => {
+    const product = buildProduct(doc.id, doc.data());
+    if (product) products[doc.id] = product;
+  });
+  return products;
+}
+
+export const findPlan = (product, planId) =>
+  (product && product.plans.find(p => p.id === planId)) || null;

@@ -1,0 +1,14 @@
+{
+  "name": "exilecheats-chat-bot",
+  "private": true,
+  "type": "module",
+  "description": "Exile Cheats Discord bot: live chat relay, reviews, moderation.",
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test \"*.test.mjs\""
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "discord.js": "^14.16.0"
+  }
+}

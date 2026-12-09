@@ -3,179 +3,115 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Exile FN — Fortnite Cheat | Exile Cheats</title>
-  <meta name="description" content="Exile FN — advanced external ESP overlay for Fortnite. ESP, Aimbot, Radar, Loot ESP, Streamer Mode. Currently updating.">
+  <title>Exile FN for Fortnite (in development) — Exile Cheats</title>
+  <meta name="description" content="Exile FN for Fortnite is in development. It is not released and not on sale. See what is planned.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/thumb-fortnite.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body>
 
-  <header class="header scrolled">
+  <header class="header scrolled" id="header">
     <div class="container">
       <a href="index.html" class="logo">
-        <svg viewBox="0 0 32 32" fill="none"><path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/><path d="M14 15.5l2 2 4-4" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <img src="assets/logo-emblem.webp" alt="" width="40" height="40">
         EXILE<span>CHEATS</span>
       </a>
-      <nav><ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="products.html">Products</a></li>
-        <li><a href="status.html">Status</a></li>
-        <li><a href="dashboard.html">Dashboard</a></li>
-      </ul></nav>
-      <div class="nav-cta"><a href="#pricing" class="btn btn-primary btn-sm">Get Access</a></div>
+
+      <nav aria-label="Main">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="forum.html">Forum</a></li>
+          <li><a href="products.html" aria-current="page">Buy now</a></li>
+          <li><a href="status.html">Status</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li class="nav-only-mobile" data-auth="out"><a href="account.html">Sign in</a></li>
+          <li class="nav-only-mobile" data-auth="in" hidden><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-cta">
+        <a href="account.html" class="btn btn-primary btn-sm" data-auth="out">Sign in</a>
+        <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-user-name>Dashboard</span>
+        </a>
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Hero -->
-  <section class="product-hero">
-    <img src="assets/thumb-fortnite.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;">
-    <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(6,6,11,0.3) 0%, var(--bg-primary) 85%);"></div>
-    <div class="container product-hero-content">
-      <div class="breadcrumb">
-        <a href="index.html">Home</a> <span>/</span> <a href="products.html">Products</a> <span>/</span> <span style="color:var(--text-secondary);">Exile FN</span>
-      </div>
-      <div class="product-hero-game">FORTNITE</div>
-      <h1 class="product-hero-title">EXILE<span style="color:var(--purple);">FN</span></h1>
-      <p class="product-hero-desc">Advanced external overlay for Fortnite. Same kernel-level architecture and stealth technology that powers Exile RR — built specifically for Fortnite's anti-cheat system.</p>
-      <div class="product-hero-actions">
-        <a href="#pricing" class="btn btn-primary">View Pricing</a>
-        <span class="status-badge updating" style="font-size:0.72rem;padding:6px 14px;"><span class="dot"></span>Updating</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features -->
-  <section class="section" id="features">
-    <div class="container">
-      <div class="section-label">Features</div>
-      <h2 class="section-title">Full Feature Breakdown</h2>
-      <div class="features-grid" style="margin-top:40px;">
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
-          <h3>Player ESP</h3>
-          <p>Full player awareness with bounding boxes, skeleton rendering, health bars, and distance tracking.</p>
-          <ul class="feature-list"><li>Corner-style bounding boxes</li><li>Full skeleton wireframe</li><li>Health & shield bars</li><li>Distance & weapon labels</li><li>Head markers & snaplines</li><li>Vehicle rendering</li></ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg></div>
-          <h3>Precision Aimbot</h3>
-          <p>Human-like aiming with Bezier curves, prediction, and configurable smoothing.</p>
-          <ul class="feature-list"><li>Bezier curve humanization</li><li>Velocity-based prediction</li><li>Adjustable FOV & smoothing</li><li>Silent aim</li><li>Team & visibility filters</li><li>No recoil & no spread</li></ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
-          <h3>Loot ESP</h3>
-          <p>Find the best loot instantly with rarity-filtered item detection across the map.</p>
-          <ul class="feature-list"><li>Rarity-based filtering</li><li>Chest & supply drop markers</li><li>Weapon & ammo detection</li><li>Distance labels</li><li>Dropped loot tracking</li></ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/><path d="M12 2a10 10 0 0 0 0 20"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div>
-          <h3>Live Radar</h3>
-          <p>Top-down minimap centered on you, with configurable range and world markers.</p>
-          <ul class="feature-list"><li>Configurable range</li><li>Auto-rotating orientation</li><li>Loot & vehicle markers</li><li>Storm circle overlay</li></ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg></div>
-          <h3>Stealth & Security</h3>
-          <p>External architecture with kernel driver, encryption, and anti-debug protection.</p>
-          <ul class="feature-list"><li>Kernel memory driver</li><li>DComp overlay (external)</li><li>XOR string encryption</li><li>Anti-debug checks</li><li>Streamer mode</li><li>Stealth window class</li></ul>
-        </div>
-
-        <div class="feature-card glass-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
-          <h3>Customization</h3>
-          <p>Config profiles, color slots, in-game menu, and auto-updating offsets.</p>
-          <ul class="feature-list"><li>Named config profiles</li><li>Color customization slots</li><li>In-game menu</li><li>Auto-updating offsets</li><li>Auto version checker</li></ul>
+  <main data-product="exile-fn">
+    <!-- Hero -->
+    <section class="product-hero">
+      <img class="product-hero-art product-hero-art--strong" src="assets/thumb-fortnite.jpg" alt="" width="1920" height="1080">
+      <div class="product-hero-fade"></div>
+      <div class="container product-hero-content">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span>/</span> <a href="products.html">Buy now</a> <span>/</span> <span aria-current="page">Exile FN</span>
+        </nav>
+        <div class="product-hero-game">Fortnite</div>
+        <h1 class="product-hero-title">EXILE<span>FN</span></h1>
+        <p class="product-hero-desc">Exile FN is not released yet. There is no download and it is not on sale.</p>
+        <div class="product-hero-actions">
+          <span class="stage-badge" data-stage="exile-fn">In development</span>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Pricing -->
-  <section class="section" id="pricing" style="background:var(--bg-secondary);">
-    <div class="container">
-      <div style="text-align:center;">
-        <div class="section-label" style="justify-content:center;"><span style="display:none;"></span>Pricing</div>
-        <h2 class="section-title">Exile FN Plans</h2>
-        <p class="section-subtitle" style="margin:0 auto;">Full feature access on every plan. No restrictions. Instant key delivery.</p>
-      </div>
-
-      <div class="pricing-grid" style="margin-top:48px;">
-        <div class="price-card glass-card">
-          <div class="duration">1 Day Pass</div>
-          <div class="price"><span class="currency">$</span>5.99</div>
-          <div class="period">24-hour access</div>
-          <div class="divider"></div>
-          <ul class="price-features">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Full ESP Suite</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Precision Aimbot</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Live Radar</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Loot ESP</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Auto Updates</li>
-          </ul>
-          <a href="#" class="btn btn-ghost">Select Plan</a>
-        </div>
-
-        <div class="price-card glass-card featured">
-          <div class="price-badge">Most Popular</div>
-          <div class="duration">7 Day Pass</div>
-          <div class="price"><span class="currency">$</span>14.99</div>
-          <div class="period">7-day access — save 64%</div>
-          <div class="divider"></div>
-          <ul class="price-features">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Full ESP Suite</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Precision Aimbot</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Live Radar</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Loot ESP</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Auto Updates</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Priority Support</li>
-          </ul>
-          <a href="#" class="btn btn-primary">Select Plan</a>
-        </div>
-
-        <div class="price-card glass-card">
-          <div class="duration">30 Day Pass</div>
-          <div class="price"><span class="currency">$</span>29.99</div>
-          <div class="period">30-day access — save 83%</div>
-          <div class="divider"></div>
-          <ul class="price-features">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Full ESP Suite</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Precision Aimbot</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Live Radar</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Loot ESP</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Auto Updates</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Priority Support</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Config Sharing</li>
-          </ul>
-          <a href="#" class="btn btn-ghost">Select Plan</a>
+    <section class="page-body">
+      <div class="container planned-wrap">
+        <div class="planned-card glass-card">
+          <div>
+            <h2>What is planned</h2>
+            <p>This is what we intend to build for Fortnite. None of it exists as a product you can use yet, and the list can change before release.</p>
+            <ul class="req-list">
+              <li>Player ESP: boxes, skeletons, health and shield bars, distance and weapon labels</li>
+              <li>Aimbot with adjustable smoothing and FOV</li>
+              <li>Loot ESP with a rarity filter, including chests and supply drops</li>
+              <li>Radar with the storm circle</li>
+              <li>Streamer mode</li>
+            </ul>
+          </div>
+          <div>
+            <h2>Price and release date</h2>
+            <p>Neither is set. Prices will be listed on the <a href="products.html">Buy now</a> page when Exile FN goes on sale, and the release will be announced in the forum's <a href="forum-section.html?s=news">News section</a>.</p>
+          </div>
+          <div>
+            <h2>Available now</h2>
+            <p>Exile RR for ROB RUN is the one product that is released.</p>
+          </div>
+          <div class="planned-actions">
+            <a href="exile-rr.html" class="btn btn-primary btn-sm">See Exile RR</a>
+            <a href="forum-section.html?s=news" class="btn btn-ghost btn-sm">Read the news</a>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="index.html" class="logo">
-            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
-              <path d="M16 2L4 8v8c0 7.73 5.12 14.95 12 16.73C22.88 30.95 28 23.73 28 16V8L16 2z" fill="#EF4444" fill-opacity="0.15" stroke="#EF4444" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M16 8l-6 3v4c0 3.87 2.56 7.47 6 8.37 3.44-.9 6-4.5 6-8.37v-4l-6-3z" fill="#EF4444" fill-opacity="0.3" stroke="#EF4444" stroke-width="1" stroke-linejoin="round"/>
-            </svg>
+            <img src="assets/logo-emblem.webp" alt="" width="34" height="34">
             EXILE<span>CHEATS</span>
           </a>
-          <p>Premium undetected cheats for your favorite games. Kernel-level stealth, full feature suites, zero compromises.</p>
+          <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
         </div>
 
         <div class="footer-col">
-          <h4>Products</h4>
+          <h4>Store</h4>
           <ul>
-            <li><a href="products.html">All Products</a></li>
+            <li><a href="products.html">Buy now</a></li>
             <li><a href="exile-rr.html">Exile RR</a></li>
             <li><a href="exile-fn.html">Exile FN</a></li>
             <li><a href="exile-apex.html">Exile Apex</a></li>
@@ -183,30 +119,34 @@
         </div>
 
         <div class="footer-col">
-          <h4>Account</h4>
+          <h4>Support</h4>
           <ul>
+            <li><a href="status.html">Status</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="forum.html">Forum</a></li>
             <li><a href="dashboard.html">Dashboard</a></li>
-            <li><a href="#">Download</a></li>
-            <li><a href="#">Discord</a></li>
-            <li><a href="#">Support</a></li>
+            <li><a href="account.html">Account</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h4>Legal</h4>
           <ul>
-            <li><a href="#">Terms of Service</a></li>
-            <li><a href="#">Privacy Policy</a></li>
-            <li><a href="#">Refund Policy</a></li>
+            <li><a href="tos.html">Terms of Service</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="refund.html">Refund Policy</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2025 Exile Cheats. All rights reserved.</span>
-        <span>For educational purposes only.</span>
+        <span>&copy; <script>document.write(new Date().getFullYear())</script> Exile Cheats. All rights reserved.</span>
+        <span>Not affiliated with any game publisher.</span>
       </div>
     </div>
   </footer>
+
+  <script type="module" src="js/product-page.js"></script>
+  <script src="js/site.js"></script>
 </body>
 </html>

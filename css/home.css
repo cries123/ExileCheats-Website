@@ -1,0 +1,585 @@
+/* ============================================================
+   Exile Cheats — home page sections. Loaded after styles.css by index.html only.
+   Prefixes: .hh- top section, .hp- prices, .hf- features, .hz- steps and closing.
+   ============================================================ */
+
+/* ==== hero (was css/home-hero.css) ==== */
+/* ============================================================
+   Home: top section (crest + product) and the facts strip.
+   Loaded after styles.css on index.html only. Prefix: .hh-
+   ============================================================ */
+.hh {
+  position: relative;
+  overflow: hidden;
+  padding-top: var(--header-height);
+}
+/* The forge mouth: a hot glow along the bottom of the top section, under the crest */
+.hh::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 220px;
+  background: radial-gradient(ellipse 60% 100% at 70% 100%, rgba(255, 92, 40, 0.18), transparent 70%);
+  pointer-events: none;
+}
+.hh-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 40px;
+  min-height: min(640px, calc(100vh - var(--header-height) - 92px));
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+.hh-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px;
+  border: 1px solid var(--border-glass-hover);
+  border-radius: 100px;
+  background: var(--bg-card);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: border-color var(--transition), color var(--transition);
+}
+.hh-status:hover { color: var(--text-primary); border-color: var(--text-tertiary); }
+.hh-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-tertiary); flex-shrink: 0; }
+.hh-status[data-state="undetected"] .dot { background: var(--green); box-shadow: 0 0 0 3px rgba(52, 194, 107, 0.18); }
+.hh-status[data-state="updating"] .dot { background: var(--yellow); }
+.hh-status[data-state="detected"] .dot { background: var(--red); }
+.hh-status[data-state="undetected"] { color: var(--text-primary); }
+
+.hh-title {
+  margin-top: 0;
+  font-family: var(--font-head);
+  font-size: clamp(3.4rem, 7.4vw, 6.4rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+/* "CHEATS" in red, as in the logo in the menu */
+.hh-title > span { color: var(--red); }
+.hh-title small {
+  display: block;
+  margin-top: 14px;
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+}
+
+.hh-lead {
+  margin-top: 22px;
+  max-width: 34rem;
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.hh-buy {
+  margin-top: 32px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+}
+.hh-price {
+  margin-left: 6px;
+  font-size: 0.95rem;
+  color: var(--text-tertiary);
+}
+.hh-price strong {
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-left: 3px;
+}
+.hh-price[hidden] { display: none; }
+
+.hh-crest { position: relative; display: flex; justify-content: center; }
+.hh-crest img {
+  position: relative;
+  width: min(100%, 460px);
+  height: auto;
+}
+/* Sparks rising off the crest. Decoration only; off when the visitor asks for less motion. */
+.hh-sparks { position: absolute; inset: 0; pointer-events: none; }
+.hh-sparks i {
+  position: absolute;
+  bottom: 20%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffa060;
+  box-shadow: 0 0 8px 2px rgba(255, 110, 50, 0.9);
+  opacity: 0;
+  animation: hh-rise var(--d, 6s) linear var(--dl, 0s) infinite;
+}
+.hh-sparks i:nth-child(3n) { width: 3px; height: 3px; }
+@keyframes hh-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translate(var(--x, 10px), -300px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hh-sparks { display: none; } }
+
+/* ---- Facts strip ---- */
+.hh-facts {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid rgba(255, 110, 60, 0.25);
+  border-bottom: 1px solid var(--border-glass);
+  background: rgba(10, 6, 6, 0.6);
+}
+.hh-facts-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+}
+.hh-facts-list li {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 18px 24px;
+  border-left: 1px solid var(--border-glass);
+}
+.hh-facts-list li:first-child { border-left: 0; padding-left: 0; }
+.hh-facts-list li[hidden] { display: none; }
+.hh-fact-label { font-size: 0.84rem; color: var(--text-tertiary); }
+.hh-fact-value { font-size: 0.98rem; font-weight: 600; color: var(--text-primary); }
+.hh-fact-sub { font-size: 0.84rem; color: var(--text-tertiary); }
+.hh-fact-sub[hidden] { display: none; }
+.hh-fact-value[data-state="undetected"] { color: var(--green); }
+.hh-fact-value[data-state="updating"] { color: var(--yellow); }
+.hh-fact-value[data-state="detected"] { color: var(--red); }
+
+@media (max-width: 900px) {
+  .hh-inner {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    min-height: 0;
+    padding-top: 28px;
+    padding-bottom: 40px;
+  }
+  .hh-crest { order: -1; justify-content: flex-start; }
+  .hh-crest img { width: 150px; }
+  .hh-title { margin-top: 8px; }
+  .hh-facts-list { padding-top: 6px; padding-bottom: 6px; }
+  .hh-facts-list li { flex: 1 1 50%; padding: 12px 16px 12px 0; border-left: 0; }
+}
+@media (max-width: 480px) {
+  .hh-buy { flex-direction: column; align-items: stretch; }
+  .hh-buy .btn { width: 100%; }
+  .hh-price { flex-basis: 100%; margin-left: 0; }
+  .hh-facts-list li { flex-basis: 100%; padding: 10px 0; border-top: 1px solid var(--border-glass); }
+  .hh-facts-list li:first-child { border-top: 0; }
+}
+
+/* ==== plans (was css/home-plans.css) ==== */
+/* ============================================================
+   Home page: Exile RR across the full width, with its keys.
+   Loaded after styles.css by index.html only. Prefix: .hp-
+   ============================================================ */
+.hp-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+/* The artwork is wide (616x353). It is shown whole, at its own shape, over a
+   blurred and darkened copy of itself that fills the rest of the column. */
+.hp-media {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100%;
+  overflow: hidden;
+  border-right: 1px solid var(--border-glass);
+  background: #0b0707;
+}
+.hp-media::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  background: url("../assets/thumb-robrun.jpg") center / cover no-repeat;
+  filter: blur(30px) brightness(0.42) saturate(1.15);
+}
+.hp-media img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 616 / 353;
+  object-fit: cover;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+/* A solid chip so the status reads on any part of the artwork. */
+.status-badge.hp-status { position: absolute; top: 16px; left: 16px; background: #0b0b0d; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+.hp-status:focus-visible { outline-offset: 3px; }
+
+.hp-body { display: grid; align-content: center; gap: 14px; padding: 40px 40px 36px; min-width: 0; }
+.hp-game { font-size: 0.95rem; color: var(--text-tertiary); }
+.hp-title { font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1.05; margin-top: -6px; }
+.hp-lead { max-width: 52ch; font-size: 1rem; line-height: 1.65; color: var(--text-secondary); }
+
+.hp-plans {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.hp-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  min-width: 0;
+}
+.hp-plan.is-featured { border-color: var(--ember-line); }
+.hp-len { font-size: 0.92rem; color: var(--text-secondary); }
+.hp-price { font-family: var(--font-head); font-size: 1.85rem; font-weight: 700; line-height: 1.15; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.hp-per { font-size: 0.84rem; color: var(--text-tertiary); margin-bottom: 12px; }
+.hp-plan .btn { width: 100%; margin-top: auto; }
+.hp-empty { padding: 18px; border: 1px dashed var(--border-glass-hover); border-radius: var(--radius-md); font-size: 0.95rem; color: var(--text-secondary); }
+
+.hp-note { font-size: 0.9rem; line-height: 1.6; color: var(--text-tertiary); }
+
+.hp-later {
+  margin-top: 20px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-tertiary);
+}
+.hp-later a { color: var(--text-secondary); text-decoration: underline; text-decoration-color: var(--border-glass-hover); text-underline-offset: 3px; }
+.hp-later a:hover { color: var(--text-primary); text-decoration-color: var(--red); }
+
+@media (max-width: 900px) {
+  .hp-card { grid-template-columns: 1fr; }
+  .hp-media { border-right: 0; border-bottom: 1px solid var(--border-glass); }
+  .hp-media::before { display: none; }
+  /* the game title sits along the top of the art, so the badge goes to the bottom */
+  .status-badge.hp-status { top: auto; bottom: 12px; left: 12px; }
+  .hp-media img { box-shadow: none; }
+  .hp-body { padding: 26px 22px 24px; }
+}
+@media (max-width: 520px) {
+  .hp-plans { grid-template-columns: 1fr; }
+  .hp-plan { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "len btn" "price btn" "per btn"; column-gap: 14px; padding: 14px 14px; }
+  .hp-len { grid-area: len; }
+  .hp-price { grid-area: price; font-size: 1.5rem; }
+  .hp-per { grid-area: per; margin-bottom: 0; }
+  .hp-plan .btn { grid-area: btn; width: auto; margin-top: 0; align-self: center; }
+}
+
+/* ==== features (was css/home-features.css) ==== */
+/* ============================================================
+   Exile Cheats — home page: features showcase.
+   Tabs on the left, the interactive menu preview on the right.
+   Picking a tab switches the preview to match (js/menu-demo.js).
+   Loaded after styles.css by index.html only.
+   ============================================================ */
+
+.hf-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+  margin-bottom: 44px;
+}
+.hf-head .section-title { margin-bottom: 12px; }
+.hf-head .btn { flex-shrink: 0; }
+
+.hf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 56px;
+  align-items: start;
+}
+.hf-info { display: grid; gap: 28px; min-width: 0; }
+
+/* ---- Tabs ---- */
+.hf-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+.hf-tab {
+  flex: 1 1 0;
+  min-width: max-content;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-family: var(--font-head);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--transition), background-color var(--transition);
+}
+.hf-tab:hover { color: var(--text-primary); }
+.hf-tab[aria-selected="true"] {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  box-shadow: inset 0 -2px 0 var(--red);
+}
+
+/* ---- The open tab ---- */
+.hf-panel { display: grid; gap: 12px; min-width: 0; }
+.hf-panel[hidden] { display: none; }
+.hf-panel:focus-visible { outline-offset: 6px; border-radius: var(--radius-sm); }
+.hf-panel h3 { font-size: 1.6rem; }
+.hf-panel > p { font-size: 1rem; line-height: 1.65; color: var(--text-secondary); max-width: 46ch; }
+.hf-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+  margin-top: 6px;
+}
+.hf-list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.hf-list li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.5em;
+  width: 6px;
+  height: 6px;
+  background: var(--ember);
+  transform: rotate(45deg);
+}
+
+/* ---- Also included ---- */
+.hf-also {
+  display: grid;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-glass);
+}
+.hf-also dt { font-family: var(--font-head); font-size: 1rem; font-weight: 600; margin-bottom: 3px; }
+.hf-also dd { font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary); }
+.hf-also kbd {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  padding: 1px 6px;
+  border: 1px solid var(--border-glass-hover);
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+/* ---- The preview, in the flat look ---- */
+.hf-demo { min-width: 0; }
+.hf .demo-scene {
+  background: #0d0d10;
+  border-color: var(--border-glass);
+  box-shadow: none;
+}
+.hf .demo-chip { font-size: 0.75rem; background: rgba(11, 11, 13, 0.85); }
+.hf .demo-menu {
+  width: min(340px, 92%);
+  margin: -120px 0 0 auto;
+  margin-right: -20px;
+  background: var(--bg-card);
+  border-color: var(--border-glass-hover);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.hf .demo-menu-bar { font-family: var(--font-head); font-size: 0.92rem; letter-spacing: 0.04em; }
+.hf .demo-menu-bar kbd { font-family: var(--font-mono); font-size: 0.72rem; }
+.hf .demo-tab { font-family: var(--font-head); font-size: 0.84rem; }
+.hf .demo-row { font-size: 0.86rem; min-height: 38px; }
+.hf .demo-row + .demo-row { border-top-color: var(--border-glass); }
+.hf .demo-row select { font-size: 0.82rem; background: var(--bg-tertiary); border-radius: var(--radius-sm); }
+.hf .demo-switch { background: var(--bg-tertiary); }
+.hf .demo-note { font-size: 0.82rem; text-align: right; }
+
+/* ---- Tablet and phone ---- */
+@media (max-width: 1024px) {
+  .hf-grid { grid-template-columns: 1fr; gap: 32px; }
+  .hf-demo { order: -1; }
+  .hf-info { order: 0; }
+  .hf .demo-menu { margin-right: 0; }
+}
+
+@media (max-width: 768px) {
+  .hf-head { margin-bottom: 28px; }
+  .hf-grid { gap: 24px; }
+  /* Tabs first, as a grid so every tab shows, then the picture, then the text */
+  .hf-info { display: contents; }
+  .hf-tabs {
+    order: -2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: none;
+    border: 0;
+    padding: 0;
+    gap: 8px;
+  }
+  .hf-tab {
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid var(--border-glass-hover);
+    padding: 9px 10px;
+  }
+  .hf-tab[aria-selected="true"] { box-shadow: none; border-color: rgba(240, 68, 56, 0.6); }
+  .hf-demo { order: -1; }
+  .hf-panel, .hf-also { order: 0; }
+  .hf-panel h3 { font-size: 1.35rem; }
+  .hf-list { grid-template-columns: 1fr; }
+  .hf .demo-menu { width: 100%; margin: 12px 0 0; }
+  .hf .demo-panel { min-height: 0; }
+  .hf .demo-note { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hf-tab, .hf .demo-scene .ov, .hf .ov-loot g, .hf .demo-switch, .hf .demo-switch::after { transition: none; }
+}
+
+/* ==== finish (was css/home-finish.css) ==== */
+/* ============================================================
+   Home page: "How it works" (four connected steps) and the
+   closing section (crest, Buy now, quick questions).
+   Loaded after styles.css on index.html.
+   ============================================================ */
+
+.hz-steps, .hz-end { padding: 96px 0; position: relative; }
+.hz-steps { border-top: 1px solid var(--border-glass); }
+.hz-head { max-width: 560px; margin-bottom: 48px; }
+.hz-title { font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.1; }
+.hz-lead { margin-top: 12px; font-size: 1rem; line-height: 1.65; color: var(--text-secondary); }
+
+/* ---- Four steps on one line ---- */
+.hz-track {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  position: relative;
+}
+/* The line that joins the step markers */
+.hz-track::before {
+  content: '';
+  position: absolute;
+  top: 19px;
+  left: 20px;
+  right: calc((100% - 84px) / 4 - 20px); /* ends at the last step's marker */
+  height: 1px;
+  background: var(--border-glass-hover);
+}
+.hz-step { position: relative; min-width: 0; }
+.hz-num {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 20px;
+  border: 1px solid var(--ember-line);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ember);
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.hz-step h3 { font-size: 1.15rem; margin-bottom: 8px; }
+.hz-step p { font-size: 0.95rem; line-height: 1.65; color: var(--text-secondary); }
+
+/* ---- Closing: the way in on the left, quick questions on the right ---- */
+.hz-end { border-top: 1px solid var(--border-glass); overflow: hidden; }
+.hz-end-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+}
+.hz-cta { display: grid; justify-items: start; min-width: 0; }
+.hz-crest { position: relative; margin: -12px 0 12px -14px; }
+/* The one soft light, behind the crest */
+.hz-crest::before {
+  content: '';
+  position: absolute;
+  inset: 8% 4%;
+  background: radial-gradient(closest-side, rgba(240, 68, 56, 0.22), transparent);
+  pointer-events: none;
+}
+.hz-crest img { position: relative; width: 220px; height: auto; }
+.hz-cta .hz-lead { max-width: 30rem; }
+.hz-actions .btn { white-space: nowrap; }
+.hz-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+.hz-faq { min-width: 0; }
+.hz-faq-title { font-size: 1.15rem; margin-bottom: 16px; }
+.hz-faq .faq-list { margin-top: 0; max-width: none; }
+.hz-faq .faq-question { font-family: var(--font-head); font-size: 1rem; }
+.hz-faq .faq-answer-inner { font-size: 0.94rem; }
+.hz-faq .faq-answer-inner a { color: var(--text-primary); text-decoration: underline; text-decoration-color: rgba(240, 68, 56, 0.6); text-underline-offset: 3px; }
+.hz-more { display: inline-block; margin-top: 18px; font-size: 0.95rem; }
+
+@media (max-width: 960px) {
+  .hz-track { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
+  .hz-track::before { display: none; }
+  .hz-end-inner { grid-template-columns: 1fr; gap: 48px; }
+}
+
+@media (max-width: 640px) {
+  .hz-steps, .hz-end { padding: 72px 0; }
+  .hz-head { margin-bottom: 36px; }
+  /* Steps stack, joined by a line down the side */
+  .hz-track { grid-template-columns: 1fr; gap: 0; }
+  .hz-track::before { display: none; }
+  .hz-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: 0;
+    width: 1px;
+    background: var(--border-glass-hover);
+  }
+  .hz-step { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 18px; padding-bottom: 32px; }
+  .hz-step:last-child { padding-bottom: 0; }
+  .hz-num { grid-row: span 2; margin-bottom: 0; }
+  .hz-step h3 { align-self: center; margin: 8px 0 6px; }
+  .hz-step p { grid-column: 2; }
+  .hz-crest img { width: 170px; }
+  .hz-actions .btn { flex: 1 1 0; padding-left: 16px; padding-right: 16px; }
+}
+
+/* The company leads the top section; the product on sale gets its own heading below. */
+.hh-title { letter-spacing: 0.01em; }
+.hh-fact-label a { color: inherit; text-decoration: underline; text-decoration-color: var(--border-glass-hover); text-underline-offset: 3px; }
+.hh-fact-label a:hover { color: var(--text-primary); }
+.hp-head { margin-bottom: 28px; }
+
+@media (max-width: 520px) {
+  .hf-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
