@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "url": "https://exilecheats.net/downloads/ExileRR.exe",
   "hash": "",
-  "changelog": "Better error diagnostics, driver load logging, Secure Boot/HVCI/DMA/Hypervisor detection"
+  "changelog": "Fixed auto-updater downgrade bug, driver load logging, system detection"
 }
