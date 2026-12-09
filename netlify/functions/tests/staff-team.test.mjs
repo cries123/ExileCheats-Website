@@ -194,13 +194,22 @@ test('roles made before approvals get the new permissions once, and an Owner rol
 
   await post(me, '/api/me', owner);
   const manager = w.db._read('staff_roles/manager').permissions;
-  for (const p of ['accounts.ban', 'accounts.delete', 'keys.generate', 'approve.bans', 'approve.accounts', 'approve.keys', 'keys.time']) assert.ok(manager.includes(p), p);
+  // Manager = Support's permissions plus approving bans, deletions and keys.
+  assert.deepEqual(manager, ['customers.view', 'accounts.ban', 'accounts.delete', 'keys.generate', 'approve.bans', 'approve.accounts', 'approve.keys']);
   assert.ok(!manager.includes('approve.time'));
   assert.equal(w.db._read('staff_roles/owner').name, 'Owner');
   assert.deepEqual(w.db._read('staff_roles/support').permissions, ['customers.view', 'accounts.ban', 'accounts.delete', 'keys.generate'], 'support may ask');
   const member = w.db._read('staff_members/helper-1').permissions;
   assert.ok(member.includes('approve.bans'));
   assert.ok(!member.includes('orders.view'), 'their own "never allow" still wins');
+
+  // A site already on version 2 (the first upgrade) only gets the Manager change.
+  w.db._write('staff_meta/roles', { version: 2 });
+  w.db._write('staff_roles/support', { name: 'Support', permissions: ['customers.view', 'keys.time'] });
+  w.db._write('staff_roles/manager', { name: 'Manager', permissions: ['orders.view', 'stock.manage'] });
+  await post(me, '/api/me', owner);
+  assert.deepEqual(w.db._read('staff_roles/manager').permissions, ['customers.view', 'keys.time', 'approve.bans', 'approve.accounts', 'approve.keys']);
+  assert.deepEqual(w.db._read('staff_roles/support').permissions, ['customers.view', 'keys.time']);
 
   // Once only: a later change by the owner sticks.
   w.db._write('staff_roles/manager', { name: 'Manager', permissions: ['customers.view'] });

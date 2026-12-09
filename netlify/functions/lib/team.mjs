@@ -8,12 +8,15 @@ import { DEFAULT_ROLES, cleanList, effective } from './permissions.mjs';
 const roles = (db) => db.collection('staff_roles');
 const members = (db) => db.collection('staff_members');
 
-/* Roles made before account bans and approvals existed get them once:
-   the Manager role gains everything new except approving added time; the
-   Support role may ask for bans, deletions and new keys (asking changes
-   nothing until someone approves); an Owner role with every permission is
-   added. Version 2 = done. */
-const ROLES_VERSION = 2;
+/* Changes to the starting roles, made once each on sites that already have
+   roles (staff_meta/roles.version says how far it got):
+   2  Support may ask for bans, deletions and new keys (asking changes
+      nothing until someone approves); Manager gains them and the approvals;
+      an Owner role with every permission is added.
+   3  Manager becomes exactly Support's permissions plus approving bans,
+      deletions and new keys (the owner's choice, 2026-12-08). */
+const ROLES_VERSION = 3;
+const MANAGER_EXTRAS = ['approve.bans', 'approve.accounts', 'approve.keys'];
 const ADDED_IN_2 = {
   manager: ['accounts.ban', 'accounts.delete', 'keys.generate', 'approve.bans', 'approve.accounts', 'approve.keys'],
   support: ['accounts.ban', 'accounts.delete', 'keys.generate']
@@ -21,9 +24,10 @@ const ADDED_IN_2 = {
 export async function upgradeRoles(db) {
   const metaRef = db.collection('staff_meta').doc('roles');
   const meta = await metaRef.get();
-  if (meta.exists && Number(meta.data().version) >= ROLES_VERSION) return false;
+  const version = meta.exists ? Number(meta.data().version) || 0 : 0;
+  if (version >= ROLES_VERSION) return false;
   const existing = await roles(db).get();
-  if (!existing.empty) {
+  if (!existing.empty && version < 2) {
     const now = new Date();
     for (const [id, added] of Object.entries(ADDED_IN_2)) {
       const role = existing.docs.find(d => d.id === id);
@@ -35,6 +39,15 @@ export async function upgradeRoles(db) {
     if (!existing.docs.some(d => d.id === 'owner')) {
       const owner = DEFAULT_ROLES.find(r => r.id === 'owner');
       await roles(db).doc('owner').set({ name: owner.name, permissions: [...owner.permissions], createdAt: now });
+    }
+  }
+  if (!existing.empty) {
+    const [support, manager] = await Promise.all([roles(db).doc('support').get(), roles(db).doc('manager').get()]);
+    if (manager.exists) {
+      const base = support.exists ? cleanList(support.data().permissions) : DEFAULT_ROLES.find(r => r.id === 'support').permissions;
+      const permissions = cleanList([...base, ...MANAGER_EXTRAS]);
+      await manager.ref.update({ permissions });
+      await refreshRoleMembers(db, { id: 'manager', permissions });
     }
   }
   await metaRef.set({ version: ROLES_VERSION, upgradedAt: new Date() });

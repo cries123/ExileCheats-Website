@@ -59,10 +59,12 @@ export const PERMISSION_GROUPS = Object.freeze([
 export const PERMISSIONS = Object.freeze(PERMISSION_GROUPS.flatMap(g => g.permissions.map(p => p.id)));
 
 /* The roles a new site starts with. The owner can change or delete them. */
+const SUPPORT = ['customers.view', 'keys.reset', 'keys.time', 'chat.answer', 'forum.moderate', 'accounts.ban', 'accounts.delete', 'keys.generate'];
 export const DEFAULT_ROLES = Object.freeze([
-  { id: 'support', name: 'Support', permissions: ['customers.view', 'keys.reset', 'keys.time', 'chat.answer', 'forum.moderate', 'accounts.ban', 'accounts.delete', 'keys.generate'] },
+  { id: 'support', name: 'Support', permissions: [...SUPPORT] },
   { id: 'moderator', name: 'Moderator', permissions: ['forum.moderate', 'forum.ban'] },
-  { id: 'manager', name: 'Manager', permissions: PERMISSIONS.filter(p => p !== 'approve.time') },
+  // Support's work, plus approving (and doing directly) bans, deletions and new keys.
+  { id: 'manager', name: 'Manager', permissions: [...SUPPORT, 'approve.bans', 'approve.accounts', 'approve.keys'] },
   { id: 'owner', name: 'Owner', permissions: [...PERMISSIONS] }
 ]);
 

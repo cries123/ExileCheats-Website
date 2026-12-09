@@ -303,9 +303,7 @@
 .admin-boot, .admin-loading { font-size: 0.86rem; }
 .admin-loading { background: rgba(11, 11, 13, 0.9); }
 
-/* The role ("Owner", "Support") sits under the name, lined up with the text, so it never runs past the sidebar */
-.admin-sidebar .sidebar-logo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.admin-sidebar .sidebar-logo .admin-tag { margin-left: 36px; }
+.admin-sidebar .sidebar-logo { display: flex; align-items: center; gap: 8px; }
 .admin-sidebar .sidebar-logo .logo { font-size: 1rem; font-weight: 700; letter-spacing: 0.04em; }
 .admin-sidebar .sidebar-logo .admin-tag {
   margin-left: 0;
@@ -746,6 +744,14 @@ body:has(.admin-sidebar.open) .chat-panel { display: none; }
 .appr-decide { margin-top: 12px; display: grid; gap: 8px; }
 .appr-decide .admin-actions { margin: 0; }
 .appr-decide .admin-msg.is-error { color: var(--red); }
+/* The role ("Owner", "Support") sits beside the name in the account block */
+.panel-user-text .app-user-line { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: visible; color: var(--text-primary); font-size: inherit; }
+.app-user-line strong { min-width: 0; }
+.panel-user-text .app-user-line .app-role {
+  flex-shrink: 0; overflow: visible;
+  font-family: var(--font); font-size: 0.68rem; font-weight: 600; line-height: 1.4;
+  color: var(--red); background: var(--red-subtle); padding: 1px 7px; border-radius: var(--radius-sm);
+}
 .admin-sidebar .admin-tag[hidden] { display: none !important; }
 
 /* ---- Customer profile (js/staff-account-page.js): takes over the Customers page ---- */
