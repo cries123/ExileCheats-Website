@@ -1,6 +1,6 @@
 {
-  "version": "1.0.5",
+  "version": "1.0.6",
   "url": "https://exilecheats.net/downloads/ExileRR.exe",
   "hash": "",
-  "changelog": "Fixed driver mapper file extension, improved compatibility"
+  "changelog": "Auto-setup wizard, no manual configuration needed"
 }
