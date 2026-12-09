@@ -18,7 +18,12 @@ export const DEFAULT_SETTINGS = Object.freeze({
   discountPercent: 10,
   autoRoleId: null,
   logChannelId: null,
-  defaultLockMinutes: 60
+  defaultLockMinutes: 60,
+  statusChannelId: null,        // where the live status board is
+  statusMessageId: null,        // the board itself (edited, never reposted)
+  statusWatchChannelId: null,   // where the tool and deploy webhooks post
+  deployWebhookId: null,        // only this webhook may say "Update Live"
+  toolWebhookId: null           // if set, only it (or the deploy one) may say "Game Updated"
 });
 export const MAX_LOCK_MINUTES = 28 * 24 * 60;
 

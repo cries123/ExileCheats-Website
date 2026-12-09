@@ -11,6 +11,7 @@ import { toIso } from './config.mjs';
 export const DEFAULT_PRODUCTS = Object.freeze({
   'exile-rr': {
     name: 'Exile RR',
+    game: 'ROB RUN',
     released: true,
     plans: [
       { id: '1d', days: 1, price: 5.99 },
@@ -18,8 +19,8 @@ export const DEFAULT_PRODUCTS = Object.freeze({
       { id: '30d', days: 30, price: 29.99 }
     ]
   },
-  'exile-fn': { name: 'Exile FN', released: false, plans: [] },
-  'exile-apex': { name: 'Exile Apex', released: false, plans: [] }
+  'exile-fn': { name: 'Exile FN', game: 'Fortnite', released: false, stage: 'In development', plans: [] },
+  'exile-apex': { name: 'Exile Apex', game: 'Apex Legends', released: false, stage: 'Planned', plans: [] }
 });
 
 function cleanPlans(plans) {
@@ -61,6 +62,8 @@ export function buildProduct(productId, data) {
     id: productId,
     name: typeof saved.name === 'string' && saved.name.trim() ? saved.name.trim() : (fallback ? fallback.name : productId),
     released: typeof saved.released === 'boolean' ? saved.released : Boolean(fallback && fallback.released),
+    game: typeof saved.game === 'string' && saved.game.trim() ? saved.game.trim() : (fallback && fallback.game) || '',
+    stage: typeof saved.stage === 'string' && saved.stage.trim() ? saved.stage.trim() : (fallback && fallback.stage) || '',
     plans,
     download: cleanDownload(saved.download)
   };

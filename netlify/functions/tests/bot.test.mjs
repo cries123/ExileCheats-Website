@@ -2,6 +2,7 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import review, { config as reviewConfig } from '../bot-review.mjs';
 import settings, { config as settingsConfig } from '../bot-settings.mjs';
+import botStatus, { config as statusConfig } from '../bot-status.mjs';
 import { world, call } from '../lib/testing/fakes.mjs';
 
 let w;
@@ -126,7 +127,8 @@ test('settings: defaults, validated saves, clearing', async () => {
   setUp();
   const get = async () => (await post(settings, '/api/bot-settings', { action: 'get', guildId: GUILD })).data;
   assert.deepEqual((await get()).settings, {
-    reviewChannelId: null, panelMessageId: null, discountPercent: 10, autoRoleId: null, logChannelId: null, defaultLockMinutes: 60
+    reviewChannelId: null, panelMessageId: null, discountPercent: 10, autoRoleId: null, logChannelId: null, defaultLockMinutes: 60,
+    statusChannelId: null, statusMessageId: null, statusWatchChannelId: null, deployWebhookId: null, toolWebhookId: null
   });
   const save = (changes) => post(settings, '/api/bot-settings', { action: 'save', guildId: GUILD, changes });
   assert.equal((await save({ autoRoleId: '800000000000000008', defaultLockMinutes: 30 })).status, 200);
@@ -153,4 +155,53 @@ test('locks are saved, listed and removed', async () => {
   assert.deepEqual(data.locks[0].previous[GUILD], { send: 'neutral', threads: 'allow', publicThreads: 'neutral', privateThreads: 'deny' });
   await post(settings, '/api/bot-settings', { action: 'unlock', guildId: GUILD, channelId: '900000000000000009' });
   assert.equal((await post(settings, '/api/bot-settings', { action: 'get', guildId: GUILD })).data.locks.length, 0);
+});
+
+test('status: the bot reads and changes the one shared status', async () => {
+  setUp({ seed: { site: { status: { cheatStatus: 'undetected', undetectedSince: '2026-11-14T00:00:00.000Z', daysUndetected: 24, gameVersion: 'v1.2', updatedAt: '2026-11-14T00:00:00.000Z' } } } });
+  assert.equal(statusConfig.path, '/api/bot-status');
+  assert.equal((await post(botStatus, '/api/bot-status', { action: 'get' }, null)).status, 401);
+  assert.equal((await post(botStatus, '/api/bot-status', { action: 'get' }, 'wrong')).status, 401);
+
+  const got = (await post(botStatus, '/api/bot-status', { action: 'get' })).data;
+  assert.deepEqual(got.status, { cheatStatus: 'undetected', gameVersion: 'v1.2', since: '2026-11-14T00:00:00.000Z', updatedAt: '2026-11-14T00:00:00.000Z', changedBy: '' });
+  assert.deepEqual(got.products.map(p => [p.id, p.game, p.released, p.stage]), [
+    ['exile-rr', 'ROB RUN', true, ''], ['exile-fn', 'Fortnite', false, 'In development'], ['exile-apex', 'Apex Legends', false, 'Planned']
+  ]);
+
+  const set = (body) => post(botStatus, '/api/bot-status', { action: 'set', ...body });
+  // Game Updated: undetected → updating
+  let r = (await set({ cheatStatus: 'updating', from: 'undetected', by: 'Discord: Game Updated' })).data;
+  assert.equal(r.changed, true);
+  assert.equal(r.status.cheatStatus, 'updating');
+  assert.equal(r.status.changedBy, 'Discord: Game Updated');
+  const saved = w.db._read('site/status');
+  assert.equal(saved.cheatStatus, 'updating');
+  assert.equal(saved.undetectedSince, null);
+  assert.equal(saved.gameVersion, 'v1.2');
+  assert.equal(r.status.since, saved.statusSince);
+  // A second tool reporting the same update changes nothing.
+  assert.equal((await set({ cheatStatus: 'updating', from: 'undetected' })).data.changed, false);
+  // Update Live: updating → undetected, counting from now.
+  r = (await set({ cheatStatus: 'undetected', from: 'updating', by: 'Discord: Update Live' })).data;
+  assert.equal(r.changed, true);
+  assert.equal(w.db._read('site/status').undetectedSince, r.status.since);
+  assert.ok(Date.now() - Date.parse(r.status.since) < 5000);
+  // A webhook never overrides Detected, which staff set by hand.
+  w.db._write('site/status', { ...w.db._read('site/status'), cheatStatus: 'detected' });
+  assert.equal((await set({ cheatStatus: 'updating', from: 'undetected' })).data.changed, false);
+  assert.equal((await set({ cheatStatus: 'undetected', from: 'updating' })).data.changed, false);
+  assert.equal(w.db._read('site/status').cheatStatus, 'detected');
+
+  for (const bad of [{ cheatStatus: 'broken' }, { cheatStatus: 'updating', from: 'nope' }]) assert.equal((await set(bad)).status, 400);
+  assert.equal((await post(botStatus, '/api/bot-status', { action: 'nope' })).status, 400);
+});
+
+test('status settings: board, watched channel and webhook IDs are saved', async () => {
+  setUp();
+  const save = (changes) => post(settings, '/api/bot-settings', { action: 'save', guildId: GUILD, changes });
+  const ids = { statusChannelId: '900000000000000001', statusWatchChannelId: '900000000000000002', deployWebhookId: '900000000000000003', toolWebhookId: '900000000000000004', statusMessageId: '900000000000000005' };
+  const { data } = await save(ids);
+  for (const [k, v] of Object.entries(ids)) assert.equal(data.settings[k], v);
+  assert.equal((await save({ deployWebhookId: 'https://discord.com/api/webhooks/1/x' })).status, 400);
 });

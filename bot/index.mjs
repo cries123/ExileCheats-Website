@@ -5,6 +5,8 @@
    - Reviews: the panel and /feedback; the website checks the order and
      makes the reviewer's discount code.
    - Moderation: /mute, /unmute, /kick, /lock, /unlock, auto role, a log.
+   - Live status board: kept in sync with the website's status; the tool's
+     "Game Updated" and the deploy's "Update Live" webhooks change it.
    - /setup and /help.
 
    Environment (set on the bot host by the owner, never in the repo):
@@ -20,6 +22,7 @@ import { createState } from './features/state.mjs';
 import { createReviews } from './features/reviews.mjs';
 import { createModeration } from './features/moderation.mjs';
 import { createSetup } from './features/setup.mjs';
+import { createStatus } from './features/status.mjs';
 
 const { DISCORD_BOT_TOKEN, DISCORD_CHAT_CHANNEL_ID, CHAT_BOT_SECRET } = process.env;
 const SITE_URL = process.env.SITE_URL || 'https://exilecheats.net';
@@ -39,7 +42,8 @@ const client = new Client({
 const state = createState({ siteUrl: SITE_URL, secret: CHAT_BOT_SECRET });
 const reviews = createReviews(state);
 const moderation = createModeration(state);
-const setup = createSetup(state, reviews);
+const status = createStatus(state);
+const setup = createSetup(state, reviews, status);
 
 /* Commands, settings and saved locks for one server. */
 async function prepare(guild) {
@@ -60,6 +64,7 @@ async function loadSettings(guild, attempt = 1) {
     if (attempt > 1) console.log(`[bot] loaded the settings for ${guild.name} on try ${attempt}.`);
     await reviews.check(guild, { startup: true });
     await moderation.sweep(client);
+    await status.refresh(guild);
   } catch (e) {
     // Only an unreachable site gets better by waiting; a wrong secret needs the owner.
     if (!e || e.code !== 'unreachable') {
@@ -77,6 +82,7 @@ client.once(Events.ClientReady, async (ready) => {
   await moderation.sweep(ready);
   moderation.startTimer(ready);
   reviews.startTimer(ready);
+  status.startTimer(ready);
 });
 client.on(Events.GuildCreate, (guild) => { prepare(guild); });
 client.on(Events.GuildMemberAdd, (member) => { moderation.autoRole(member); });
@@ -104,6 +110,14 @@ client.on(Events.InteractionCreate, async (interaction) => {
 });
 
 client.on(Events.MessageCreate, async (message) => {
+  if (message.webhookId) {
+    try {
+      if (await status.onMessage(message, client)) return;
+    } catch (e) {
+      console.error('[bot] could not handle a status webhook:', e && e.message ? e.message : e);
+      return;
+    }
+  }
   const channel = message.channel;
   const event = eventFor({
     authorIsBot: message.author.bot,

@@ -1569,7 +1569,8 @@ function renderStatus() {
   setMsg($('statusMsg'), s && s.updatedAt ? 'Last saved ' + fmtDateTime(s.updatedAt) + '.' : '');
 }
 
-/* Same shape js/status.js reads: cheatStatus, gameVersion, daysUndetected, undetectedSince, updatedAt. */
+/* Same shape js/status.js reads: cheatStatus, gameVersion, daysUndetected, undetectedSince, updatedAt
+   (plus statusSince and changedBy, which the bot's status board shows). */
 async function saveStatus() {
   const msg = $('statusMsg');
   const cheatStatus = $('cheatStatusSelect').value;
@@ -1588,12 +1589,18 @@ async function saveStatus() {
     undetectedSince = keep ? prev.undetectedSince : new Date(Date.now() - days * DAY).toISOString();
   }
 
+  const now = new Date().toISOString();
+  const prevStatus = state.status;
   const data = {
     cheatStatus,
     gameVersion: $('gameVersion').value.trim(),
     daysUndetected: days,
     undetectedSince,
-    updatedAt: new Date().toISOString()
+    // When this status began (the bot's status board shows "since"): kept
+    // when only the game version or the days were changed.
+    statusSince: prevStatus && prevStatus.cheatStatus === cheatStatus && prevStatus.statusSince ? prevStatus.statusSince : now,
+    changedBy: 'Dashboard',
+    updatedAt: now
   };
   try {
     await setDoc(doc(db, 'site', 'status'), data, { merge: true });

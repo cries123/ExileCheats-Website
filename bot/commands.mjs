@@ -59,6 +59,15 @@ export const COMMANDS = [
       },
       { type: SUB, name: 'autorole', description: 'Role every new member gets (leave blank to turn off)', options: [{ type: ROLE, name: 'role', description: 'The role' }] },
       { type: SUB, name: 'log', description: 'Channel for moderation logs (leave blank to turn off)', options: [{ type: CHANNEL, name: 'channel', description: 'The log channel', channel_types: TEXT_CHANNELS }] },
+      {
+        type: SUB, name: 'status', description: 'The live status board and the webhooks that change it',
+        options: [
+          { type: CHANNEL, name: 'channel', description: 'Where the status board goes', required: true, channel_types: TEXT_CHANNELS },
+          { type: CHANNEL, name: 'webhooks', description: 'The channel the tool and deploy webhooks post in', channel_types: TEXT_CHANNELS },
+          { type: STRING, name: 'deploy-webhook', description: 'The deploy (GitHub Actions) webhook: its link or ID. Only it can say Update Live', max_length: 200 },
+          { type: STRING, name: 'tool-webhook', description: "Optional: the tool's webhook link or ID. If set, only it can say Game Updated", max_length: 200 }
+        ]
+      },
       { type: SUB, name: 'lock-time', description: 'Default /lock time', options: [{ type: STRING, name: 'duration', description: 'Like 30m, 2h, 1d', required: true, max_length: 20 }] }
     ]
   }

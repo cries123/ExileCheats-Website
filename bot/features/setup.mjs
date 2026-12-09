@@ -1,11 +1,12 @@
 /* /setup and /help. Settings are kept on the website (/api/bot-settings). */
 import { helpMessage } from '../lib/help.mjs';
 import { parseDuration, formatDuration, MINUTE } from '../lib/duration.mjs';
+import { webhookIdFrom } from '../lib/status.mjs';
 
 const EPHEMERAL = 64;
 const ALL_PERMS = ['Administrator', 'ModerateMembers', 'KickMembers', 'ManageChannels', 'ManageMessages', 'ManageGuild'];
 
-export function createSetup(state, reviews) {
+export function createSetup(state, reviews, status) {
   function show(settings) {
     const ch = (id) => (id ? `<#${id}>` : 'not set');
     return [
@@ -13,7 +14,11 @@ export function createSetup(state, reviews) {
       `**Reviewer discount:** ${settings.discountPercent}%`,
       `**Auto role:** ${settings.autoRoleId ? `<@&${settings.autoRoleId}>` : 'off'}`,
       `**Log channel:** ${ch(settings.logChannelId)}`,
-      `**Default lock time:** ${formatDuration(settings.defaultLockMinutes * MINUTE)}`
+      `**Default lock time:** ${formatDuration(settings.defaultLockMinutes * MINUTE)}`,
+      `**Status board:** ${ch(settings.statusChannelId)}`,
+      `**Status webhooks post in:** ${ch(settings.statusWatchChannelId)}`,
+      `**Deploy webhook:** ${settings.deployWebhookId ? '`' + settings.deployWebhookId + '`' : 'not set (Update Live is ignored)'}`,
+      `**Tool webhook:** ${settings.toolWebhookId ? '`' + settings.toolWebhookId + '`' : 'any webhook in that channel'}`
     ].join('\n');
   }
 
@@ -58,6 +63,37 @@ export function createSetup(state, reviews) {
       const channel = interaction.options.getChannel('channel');
       changes = { logChannelId: channel ? channel.id : null };
     }
+    if (sub === 'status') {
+      const channel = interaction.options.getChannel('channel', true);
+      const perms = channel.permissionsFor(guild.members.me);
+      if (!perms || !perms.has(['ViewChannel', 'SendMessages', 'EmbedLinks', 'ReadMessageHistory'])) {
+        return interaction.editReply(`I can't post in <#${channel.id}>. Give me View Channel, Send Messages, Embed Links and Read Message History there, then try again.`);
+      }
+      const watch = interaction.options.getChannel('webhooks');
+      if (watch) {
+        const wp = watch.permissionsFor(guild.members.me);
+        if (!wp || !wp.has(['ViewChannel', 'ReadMessageHistory'])) {
+          return interaction.editReply(`I can't read <#${watch.id}>. Give me View Channel and Read Message History there, then try again.`);
+        }
+      }
+      changes = { statusChannelId: channel.id };
+      if (watch) changes.statusWatchChannelId = watch.id;
+      for (const [option, field] of [['deploy-webhook', 'deployWebhookId'], ['tool-webhook', 'toolWebhookId']]) {
+        const raw = interaction.options.getString(option);
+        if (raw === null) continue;
+        const id = webhookIdFrom(raw);
+        if (!id) return interaction.editReply(`The ${option} isn't a webhook link or ID. Copy it from the channel's Integrations → Webhooks.`);
+        changes[field] = id;
+      }
+      const before = state.get(guild.id);
+      if (before?.statusMessageId && before.statusChannelId && before.statusChannelId !== channel.id) {
+        const old = await guild.channels.fetch(before.statusChannelId).catch(() => null);
+        const board = old ? await old.messages.fetch(before.statusMessageId).catch(() => null) : null;
+        if (board) await board.delete().catch(() => {});
+        changes.statusMessageId = null;
+      }
+      note = ' The board is posted there and keeps itself up to date. Make that channel read-only for members.';
+    }
     if (sub === 'lock-time') {
       const ms = parseDuration(interaction.options.getString('duration', true));
       if (!ms) return interaction.editReply('Write the time like 30m, 2h or 1d (from 1 minute to 28 days).');
@@ -65,6 +101,7 @@ export function createSetup(state, reviews) {
     }
     const settings = await state.save(guild.id, changes);
     if (sub === 'reviews') await reviews.refreshPanel(guild);
+    if (sub === 'status') { await status.fetchStatus(); await status.refresh(guild, { force: true }); }
     return interaction.editReply({ content: `Saved.${note}\n\n${show(settings)}`, allowedMentions: { parse: [] } });
   }
 
