@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "url": "https://exilecheats.net/downloads/ExileRR.exe",
   "hash": "",
-  "changelog": "Fixed auto-updater downgrade bug, driver load logging, system detection"
+  "changelog": "Manual mapper fallback, better error logging, updater fix"
 }
