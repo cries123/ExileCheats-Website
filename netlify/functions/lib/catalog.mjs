@@ -46,6 +46,25 @@ function cleanDownload(download) {
   };
 }
 
+/* The program update the dashboard published (catalog/{id}.update), for the
+   auto-updater: { path, fileName, version, hash, size, changelog, updatedAt }. */
+export const UPDATE_VERSION = /^[0-9A-Za-z][0-9A-Za-z.+-]{0,30}$/;
+function cleanUpdate(update) {
+  if (!update || typeof update !== 'object') return null;
+  const path = typeof update.path === 'string' ? update.path.trim() : '';
+  const fileName = typeof update.fileName === 'string' ? update.fileName.trim() : '';
+  const version = typeof update.version === 'string' ? update.version.trim() : '';
+  const hash = typeof update.hash === 'string' ? update.hash.trim().toLowerCase() : '';
+  if (!path || !/.exe$/i.test(fileName) || !UPDATE_VERSION.test(version) || !/^[0-9a-f]{64}$/.test(hash)) return null;
+  const size = Number(update.size);
+  return {
+    path, fileName, version, hash,
+    size: Number.isFinite(size) && size >= 0 ? size : 0,
+    changelog: typeof update.changelog === 'string' ? update.changelog.slice(0, 500) : '',
+    updatedAt: toIso(update.updatedAt)
+  };
+}
+
 /* Merges a saved catalog doc (or nothing) with the defaults for that id.
    Returns null for an id that is neither saved nor a default. */
 export function buildProduct(productId, data) {
@@ -65,7 +84,8 @@ export function buildProduct(productId, data) {
     game: typeof saved.game === 'string' && saved.game.trim() ? saved.game.trim() : (fallback && fallback.game) || '',
     stage: typeof saved.stage === 'string' && saved.stage.trim() ? saved.stage.trim() : (fallback && fallback.stage) || '',
     plans,
-    download: cleanDownload(saved.download)
+    download: cleanDownload(saved.download),
+    update: cleanUpdate(saved.update)
   };
 }
 

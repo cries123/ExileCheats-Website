@@ -533,6 +533,36 @@
             <p class="admin-msg" id="dlMsg" role="status"></p>
           </div>
 
+          <div class="glass-card admin-card" id="updateCard">
+            <h2>Program updates (auto-updater)</h2>
+            <p class="admin-help">The .exe the program updates itself to. Customers' programs see a new version on their next launch and download it with their key; the file is never public. Publishing saves it to the product straight away, separately from the Save product button.</p>
+            <div id="updateCurrent"></div>
+            <div class="admin-fields">
+              <div class="input-group">
+                <label for="upFile">New program (.exe)</label>
+                <input type="file" id="upFile" class="file-input" accept=".exe,application/vnd.microsoft.portable-executable,application/x-msdownload">
+              </div>
+              <div class="input-group">
+                <label for="upVersion">Version</label>
+                <input type="text" id="upVersion" maxlength="31" placeholder="1.1.0">
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="upChangelog">What changed</label>
+              <textarea id="upChangelog" rows="3" maxlength="500" placeholder="Fixed offsets for the latest game patch"></textarea>
+            </div>
+            <div class="admin-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="upSaveBtn">Publish update</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="upCancelBtn" hidden>Cancel upload</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="upRemoveBtn" hidden>Remove update</button>
+            </div>
+            <div class="upload-progress" id="upProgressWrap" hidden>
+              <progress id="upProgress" max="100" value="0"></progress>
+              <span id="upProgressText"></span>
+            </div>
+            <p class="admin-msg" id="upMsg" role="status"></p>
+          </div>
+
           <div class="admin-actions admin-actions--end">
             <button type="button" class="btn btn-primary btn-sm" data-action="save-product">Save product</button>
           </div>
