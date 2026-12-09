@@ -73,6 +73,13 @@ async function load() {
   }
 }
 
+/* Reads the list again (after a ban, unban or delete), if it was ever shown. */
+export function reloadAccounts() {
+  if (!loading) return null;
+  loading = load();
+  return loading;
+}
+
 let wired = false;
 export function openAccounts() {
   if (!wired) {

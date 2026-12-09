@@ -54,7 +54,7 @@ function badges(a) {
 
 export function showAccounts(accounts, query) {
   found = Array.isArray(accounts) ? accounts : [];
-  closePanel(false);
+  if (current || !$('acctPanel').hidden) closePanel();
   const box = $('custAccounts');
   box.hidden = !found.length;
   if (!found.length) { box.innerHTML = ''; return; }
@@ -82,97 +82,129 @@ export function showAccounts(accounts, query) {
 // ---- One account ----
 export async function openAccount(uid) {
   const panel = $('acctPanel');
-  panel.hidden = false;
-  $('custAccounts').hidden = true;
-  panel.innerHTML = '<p class="admin-help">Loading the account…</p>';
-  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showProfile(true);
+  panel.innerHTML = `${backBar()}<div class="glass-card admin-card"><p class="admin-help">Loading the account…</p></div>`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  ui.clearKeys();
   const res = await ui.api('staff-account', { uid });
   if (!res.ok) {
-    panel.innerHTML = `<div class="admin-note admin-note--error" role="alert">${ui.esc(res.message)}</div>
-      <div class="admin-actions"><button type="button" class="btn btn-ghost btn-sm" data-panel="close">Close</button></div>`;
+    panel.innerHTML = `${backBar()}<div class="admin-note admin-note--error" role="alert">${ui.esc(res.message)}</div>`;
     return;
   }
   current = { account: res.account, orders: res.orders || [], keys: res.keys || [] };
   renderPanel();
-  // Their keys, with the key tools, go in the usual key cards below the panel.
+  // Their keys, with the key tools, are the usual key cards, under the profile.
   if (current.account.email) await ui.showKeysFor(current.account.email);
-  else ui.clearKeys();
 }
+
+/* The profile takes over the Customers page; Back returns to the search and the list. */
+function showProfile(on) {
+  $('page-customers').classList.toggle('is-profile', on);
+  $('acctPanel').hidden = !on;
+}
+
+const backBar = () => `
+  <div class="profile-back">
+    <button type="button" class="btn btn-ghost btn-sm" data-panel="close">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to customers
+    </button>
+  </div>`;
 
 function actionButton(action, label) {
   if (!mayAct(action)) return '';
   const ask = !direct(action);
-  return `<button type="button" class="btn btn-sm ${action === 'delete' || action === 'ban' ? 'btn-danger' : 'btn-ghost'}" data-panel="${action}">${ui.esc(ask ? `Ask to ${label.toLowerCase()}` : label)}</button>`;
+  const danger = action === 'delete' || action === 'ban';
+  return `<button type="button" class="btn btn-sm ${danger ? 'btn-danger' : 'btn-ghost'}" data-panel="${action}">${ui.esc(ask ? `Ask to ${label.toLowerCase()}` : label)}</button>`;
+}
+
+function initials(a) {
+  const source = (a.name || a.email || '?').replace(/[^A-Za-z0-9 ._-]/g, '');
+  const parts = source.split(/[ ._@-]+/).filter(Boolean);
+  return ((parts[0] || '?')[0] + (parts[1] ? parts[1][0] : (parts[0] || '').slice(1, 2))).toUpperCase();
 }
 
 function renderPanel() {
   const a = current.account;
-  const protectedAccount = Boolean(a.staff);
-  const facts = [
-    ['Email', a.email || '—'],
-    ['Joined', ui.fmtDateTime(a.createdAt)],
-    ['Last signed in', ui.fmtDateTime(a.lastSignInAt)],
-    ['Email confirmed', a.verified ? 'Yes' : 'Not yet'],
-    ['Keys', String(a.keys)],
-    ['Orders', String(a.orders)],
-    ['Account ID', a.uid]
-  ];
-  const buttons = protectedAccount ? '' : [
+  const staffAccount = Boolean(a.staff);
+  const buttons = staffAccount ? '' : [
+    actionButton('generate', 'Generate keys'),
     a.banned ? actionButton('unban', 'Unban account') : actionButton('ban', 'Ban account'),
-    actionButton('delete', 'Delete account'),
-    actionButton('generate', 'Generate keys for them')
+    actionButton('delete', 'Delete account')
   ].join('');
   const orders = current.orders;
+  const stats = [
+    ['Keys', String(a.keys)],
+    ['Orders', String(a.orders)],
+    ['Joined', ui.fmtDate(a.createdAt)],
+    ['Last signed in', ui.fmtDate(a.lastSignInAt)]
+  ];
   $('acctPanel').innerHTML = `
-    <header class="cust-head">
-      <div class="cust-who">
-        <h2 id="acctPanelName">${ui.esc(a.name || a.email || 'Account')}</h2>
-        <p>${a.name ? ui.esc(a.email) : 'No username picked yet'}</p>
+    ${backBar()}
+    <section class="glass-card admin-card profile-card${a.banned ? ' is-banned' : ''}" aria-labelledby="acctPanelName">
+      <div class="profile-top">
+        <div class="profile-avatar" aria-hidden="true">${ui.esc(initials(a))}</div>
+        <div class="profile-id">
+          <h2 id="acctPanelName">${ui.esc(a.name || 'No username yet')}</h2>
+          <p class="profile-email">${ui.esc(a.email || 'No email')}</p>
+          <div class="acct-tags">${badges(a)}</div>
+        </div>
+        <div class="profile-actions" role="group" aria-label="Account actions">${buttons}</div>
       </div>
-      <div class="acct-tags">${badges(a)}</div>
-    </header>
-    ${a.ban ? `<div class="admin-note admin-note--warn" role="note">Banned ${ui.esc(ui.fmtDateTime(a.ban.at))} by ${ui.esc(a.ban.by || 'staff')}: ${ui.esc(a.ban.reason)}. They can’t sign in, and ${a.ban.keys === 1 ? 'their key was' : `their ${a.ban.keys} keys were`} banned in KeyAuth.</div>` : ''}
-    <dl class="cust-facts">${facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${ui.esc(d)}</dd></div>`).join('')}</dl>
-    ${protectedAccount ? '<p class="admin-help">Staff accounts can’t be banned or deleted here. Remove them from the staff first.</p>' : ''}
-    <div class="cust-actions" role="group" aria-label="Account actions">
-      ${buttons}
-      <button type="button" class="btn btn-ghost btn-sm" data-panel="close">Close</button>
-    </div>
-    <p class="admin-msg" id="acctPanelMsg" role="status"></p>
-    <section class="acct-orders" aria-labelledby="acctOrdersTitle">
-      <h3 id="acctOrdersTitle">Orders</h3>
-      ${orders.length ? `
-      <div class="admin-table-wrap">
-        <table class="admin-table">
-          <thead><tr><th>Order</th><th>Date</th><th>Product</th><th>Paid</th><th>Key</th></tr></thead>
-          <tbody>${orders.map(o => `
-            <tr>
-              <td data-label="Order" class="cell-strong">${ui.esc(o.id)}</td>
-              <td data-label="Date" class="cell-num">${ui.esc(ui.fmtDate(o.createdAt))}</td>
-              <td data-label="Product">${ui.esc(ui.productName(o.productId))}, ${ui.esc(ui.planText(o.planId, o.planDays))}</td>
-              <td data-label="Paid" class="cell-num">${ui.esc(ui.fmtMoney(o.price))}</td>
-              <td data-label="Key"><code class="key-text">${ui.esc(o.key || '—')}</code></td>
-            </tr>`).join('')}
-          </tbody>
-        </table>
-      </div>` : '<p class="admin-help">No orders.</p>'}
+      ${a.ban ? `<div class="admin-note admin-note--warn profile-ban" role="note"><strong>Banned</strong> ${ui.esc(ui.fmtDateTime(a.ban.at))} by ${ui.esc(a.ban.by || 'staff')}. Reason: ${ui.esc(a.ban.reason)}. They can’t sign in, and ${a.ban.keys === 1 ? 'their key was' : `their ${a.ban.keys} keys were`} banned in KeyAuth.</div>` : ''}
+      ${staffAccount ? '<p class="admin-help profile-note">This is a staff account, so it can’t be banned or deleted here. Remove them from the staff first.</p>' : ''}
+      <p class="admin-msg" id="acctPanelMsg" role="status"></p>
+      <dl class="profile-stats">${stats.map(([t, d]) => `<div><dt>${t}</dt><dd>${ui.esc(d)}</dd></div>`).join('')}</dl>
     </section>
-    <p class="admin-help">${a.keys ? 'Their keys are below, with the key tools.' : 'They have no keys.'}</p>`;
+
+    <div class="profile-grid">
+      <section class="glass-card admin-card profile-about" aria-labelledby="acctAboutTitle">
+        <h3 id="acctAboutTitle">Account</h3>
+        <dl class="profile-list">
+          <div><dt>Email</dt><dd>${ui.esc(a.email || '—')}</dd></div>
+          <div><dt>Email confirmed</dt><dd>${a.verified ? 'Yes' : 'Not yet'}</dd></div>
+          <div><dt>Joined</dt><dd>${ui.esc(ui.fmtDateTime(a.createdAt))}</dd></div>
+          <div><dt>Last signed in</dt><dd>${ui.esc(ui.fmtDateTime(a.lastSignInAt))}</dd></div>
+          <div><dt>Account ID</dt><dd class="profile-uid"><code>${ui.esc(a.uid)}</code><button type="button" class="btn btn-ghost btn-sm" data-panel="copy-uid">Copy</button></dd></div>
+        </dl>
+      </section>
+      <section class="glass-card admin-card profile-orders" aria-labelledby="acctOrdersTitle">
+        <h3 id="acctOrdersTitle">Orders</h3>
+        ${orders.length ? `
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Order</th><th>Date</th><th>Product</th><th>Paid</th></tr></thead>
+            <tbody>${orders.map(o => `
+              <tr>
+                <td data-label="Order" class="cell-strong">${ui.esc(o.id)}</td>
+                <td data-label="Date" class="cell-num">${ui.esc(ui.fmtDate(o.createdAt))}</td>
+                <td data-label="Product">${ui.esc(ui.productName(o.productId))}, ${ui.esc(ui.planText(o.planId, o.planDays))}</td>
+                <td data-label="Paid" class="cell-num">${ui.esc(ui.fmtMoney(o.price))}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : '<p class="admin-help">No orders yet.</p>'}
+      </section>
+    </div>
+
+    <h3 class="profile-keys-title">${a.keys ? `Keys (${a.keys})` : 'Keys'}</h3>
+    ${a.keys ? '' : '<p class="admin-help">No keys on this account.</p>'}`;
 }
 
-function closePanel(clear = true) {
+function closePanel() {
   current = null;
-  $('acctPanel').hidden = true;
+  showProfile(false);
   $('acctPanel').innerHTML = '';
-  if (clear) $('custAccounts').hidden = !found.length;
+  $('custAccounts').hidden = !found.length;
 }
 
 function onPanelClick(e) {
   const btn = e.target.closest('[data-panel]');
   if (!btn || btn.disabled) return;
   const what = btn.dataset.panel;
-  if (what === 'close') { closePanel(); return; }
+  if (what === 'close') { closePanel(); ui.clearKeys(); return; }
   if (!current) return;
+  if (what === 'copy-uid') { ui.copyKey(current.account.uid); return; }
   if (what === 'generate') { openGenerate({ uid: current.account.uid, email: current.account.email }); return; }
   openAction(what);
 }
@@ -228,6 +260,7 @@ async function runAction() {
     return;
   }
   ui.toast(res.message || 'Done');
+  refreshAccountsList();
   if (action === 'delete') {
     closePanel();
     found = found.filter(a => a.uid !== uid);
@@ -238,6 +271,13 @@ async function runAction() {
   }
   await openAccount(uid);
   ui.setMsg($('acctPanelMsg'), res.message || 'Done.', 'ok');
+}
+
+/* The All accounts list further down the page loads once; after a ban,
+   unban or delete it is read again so it matches. */
+function refreshAccountsList() {
+  import('./staff-accounts.js').then(mod => mod.reloadAccounts())
+    .catch(e => console.error('[account] the accounts list was not refreshed:', e));
 }
 
 // ---- Generate keys ----
