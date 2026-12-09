@@ -4,10 +4,30 @@
 # pages, css/, js/ and assets/ and nothing else, so firestore.rules, README.md,
 # package.json and the tools never reach the web.
 #
-# There are no [[redirects]] on purpose: /api/* is answered by the functions
-# in netlify/functions (each declares its own path), /products is served from
-# products.html by Netlify itself, and an unknown address gets dist/404.html
-# with a 404 status. A catch-all redirect would break all three.
+# /api/* is answered by the functions in netlify/functions (each declares its
+# own path), /products is served from products.html by Netlify itself, and an
+# unknown address gets dist/404.html with a 404 status. A catch-all redirect
+# would break all three, so the only [[redirects]] are the two exact addresses
+# below.
+
+# ---------------------------------------------------------------------------
+# The ExileRR auto-updater. The program asks exilecheats.net for these two
+# addresses; the files themselves are published to Firebase Hosting
+# (exile-d3f11.web.app) with `firebase deploy --only hosting` when a new
+# version is released. Netlify fetches them from there and answers with them
+# (status 200, not a redirect), so the program never has to follow a redirect.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/api/version.json"
+  to = "https://exile-d3f11.web.app/api/version.json"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/downloads/ExileRR.exe"
+  to = "https://exile-d3f11.web.app/downloads/ExileRR.exe"
+  status = 200
+  force = true
 
 [build]
   command = "npm run build"
@@ -77,6 +97,13 @@
     Cache-Control = "public, max-age=300"
 
 # Pages keep Netlify's default (checked with the server on every visit).
+
+# The updater's version file: checked fresh, so a release reaches every
+# program on its next launch.
+[[headers]]
+  for = "/api/version.json"
+  [headers.values]
+    Cache-Control = "no-cache"
 
 # The admin panel and the customer dashboard: never stored, never listed.
 # "/admin*" covers /admin and /admin.html.
