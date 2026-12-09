@@ -1,0 +1,55 @@
+name: Update version hash and notify
+
+on:
+  push:
+    paths:
+      - 'downloads/ExileRR.exe'
+      - 'api/version.json'
+    branches: [main, master]
+
+jobs:
+  update-hash:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute SHA256 of ExileRR.exe
+        id: hash
+        run: |
+          HASH=$(sha256sum downloads/ExileRR.exe | awk '{print $1}')
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
+          echo "Computed hash: $HASH"
+
+      - name: Read current version
+        id: version
+        run: |
+          VER=$(jq -r '.version' api/version.json)
+          CHANGELOG=$(jq -r '.changelog' api/version.json)
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "changelog=$CHANGELOG" >> "$GITHUB_OUTPUT"
+
+      - name: Update version.json with hash
+        run: |
+          jq --arg hash "${{ steps.hash.outputs.hash }}" '.hash = $hash' api/version.json > tmp.json
+          mv tmp.json api/version.json
+          cat api/version.json
+
+      - name: Commit updated hash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add api/version.json
+          git diff --cached --quiet && echo "No changes" || git commit -m "Auto-update hash for v${{ steps.version.outputs.version }}"
+          git push
+
+      - name: Notify Discord - Update Live
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          curl -s -H "Content-Type: application/json" -d '{
+            "embeds": [{
+              "title": "Update Live",
+              "description": "**Exile RR v${{ steps.version.outputs.version }}** is now available for download.\n\n**Changelog:** ${{ steps.version.outputs.changelog }}\n**Hash:** `${{ steps.hash.outputs.hash }}`",
+              "color": 65280
+            }]
+          }' "$WEBHOOK_URL"
