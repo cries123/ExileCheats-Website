@@ -1197,8 +1197,9 @@ async function publishUpdate() {
     await persistUpdate(id, update);
     let extra = '';
     if (current && current.path && current.path !== path) extra = await removeStoredFile(current.path);
+    const statusNote = id === 'exile-rr' ? await statusAfterRelease(version) : '';
     if (editor.id === id) renderUpdate();
-    setMsg(msg, `Version ${version} published. Customers' programs get it on their next launch.${extra}`, extra ? 'error' : 'ok');
+    setMsg(msg, `Version ${version} published. Customers' programs get it on their next launch.${statusNote}${extra}`, extra ? 'error' : 'ok');
   } catch (e) {
     setMsg(msg, uploaded
       ? 'The file uploaded, but it could not be published. ' + firestoreMessage(e, 'Publishing the update') + ' Press Publish update again.'
@@ -1209,6 +1210,32 @@ async function publishUpdate() {
     $('upCancelBtn').hidden = true;
     $('upProgressWrap').hidden = true;
     if (editor.id === id) $('upRemoveBtn').hidden = !state.catalog[id].update;
+  }
+}
+
+/* A published Exile RR build is what the public Status page shows: its
+   version, and "last updated" now. If the status was Updating (the game
+   patched and this is the fix), it goes back to Undetected from now.
+   Detected stays as it is: only staff clear that, on the Status page.
+   Returns a sentence for the publish message. */
+async function statusAfterRelease(version) {
+  const ref = doc(db, 'site', 'status');
+  try {
+    const snap = await getDoc(ref);
+    const prev = snap.exists() ? snap.data() : {};
+    const now = new Date().toISOString();
+    const data = { gameVersion: version, updatedAt: now, changedBy: 'Dashboard: published ' + version };
+    const fixed = prev.cheatStatus === 'updating';
+    if (fixed) Object.assign(data, { cheatStatus: 'undetected', statusSince: now, undetectedSince: now, daysUndetected: 0 });
+    await setDoc(ref, data, { merge: true });
+    state.status = { ...(state.status || prev), ...data };
+    renderStatus();
+    renderOverview();
+    return fixed
+      ? ' The status page now shows this version, and the status is back to Undetected.'
+      : ' The status page now shows this version.';
+  } catch (e) {
+    return ' The status page could not be updated (' + firestoreMessage(e, 'Saving the status') + '). Set the version on the Status page.';
   }
 }
 
