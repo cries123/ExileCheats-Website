@@ -46,16 +46,24 @@ export default handler(async ({ user }) => {
   const mayDownload = (productId) => keys.some(k =>
     k.productId === productId && (isUsable(k, { configured }) || k.state === 'unknown'));
 
-  const downloads = Object.values(products)
-    .filter(p => p.released && p.download)
-    .map(p => ({
-      productId: p.id,
-      version: p.download.version,
-      fileName: p.download.fileName,
-      size: p.download.size,
-      updatedAt: p.download.updatedAt,
-      allowed: mayDownload(p.id)
-    }));
+  // Per released product: the loader (the program update published on the
+  // dashboard, the same file the auto-updater gets) and the zip, if any.
+  const downloads = [];
+  for (const p of Object.values(products)) {
+    if (!p.released) continue;
+    for (const [kind, file] of [['loader', p.update], ['zip', p.download]]) {
+      if (!file) continue;
+      downloads.push({
+        productId: p.id,
+        kind,
+        version: file.version,
+        fileName: file.fileName,
+        size: file.size,
+        updatedAt: file.updatedAt,
+        allowed: mayDownload(p.id)
+      });
+    }
+  }
 
   return { keys, orders, downloads, staff };
 }, { auth: 'verified' });

@@ -59,7 +59,7 @@ test("me returns the caller's keys, orders (newest first) and downloads, in the 
   assert.ok(!JSON.stringify(data).includes(UNUSED), "another account's key is not shown");
 
   assert.deepEqual(data.downloads, [{
-    productId: 'exile-rr', version: '1.4', fileName: 'ExileRR-1.4.zip', size: 18874368,
+    productId: 'exile-rr', kind: 'zip', version: '1.4', fileName: 'ExileRR-1.4.zip', size: 18874368,
     updatedAt: '2026-12-01T10:00:00.000Z', allowed: true
   }]);
   assert.ok(!JSON.stringify(data).includes('downloads/exile-rr'), 'the storage path is not exposed');

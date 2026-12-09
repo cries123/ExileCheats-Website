@@ -41,7 +41,7 @@ const NO_CANONICAL = new Set(['404.html', 'forum-section.html', 'forum-thread.ht
 // Listed in sitemap.xml, in this order (left out, with a warning, if absent).
 const SITEMAP_PAGES = [
   'index.html', 'products.html', 'exile-rr.html', 'exile-fn.html', 'exile-apex.html',
-  'status.html', 'faq.html', 'forum.html', 'privacy.html', 'tos.html', 'refund.html',
+  'status.html', 'download.html', 'faq.html', 'forum.html', 'privacy.html', 'tos.html', 'refund.html',
 ];
 
 const errors = [];

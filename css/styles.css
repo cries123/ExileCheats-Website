@@ -3053,3 +3053,15 @@ body {
     linear-gradient(180deg, #170909 0, #0e0808 900px, #0b0a0b 2200px, #0a0a0c 3400px);
   background-repeat: no-repeat;
 }
+
+/* ---- Download page (download.html) ---- */
+.dlkey { max-width: 560px; padding: 28px; }
+.dlkey form { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.dlkey .field { width: 100%; }
+.dlkey .field input { font-family: var(--font-mono, monospace); letter-spacing: 0.02em; }
+.dlkey-ready { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.dlkey-ready[hidden], .dlkey form[hidden] { display: none; }
+.dlkey-ready h2 { font-size: 1.25rem; margin: 0; }
+.dlkey-facts { color: var(--text-tertiary); font-size: 0.88rem; margin: 0; }
+.dlkey-note { color: var(--text-tertiary); font-size: 0.8rem; margin: 0; }
+.dlkey-help { max-width: 560px; margin-top: 18px; color: var(--text-tertiary); font-size: 0.88rem; }

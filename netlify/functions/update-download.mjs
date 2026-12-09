@@ -1,6 +1,7 @@
 /* POST /api/update-download — public, for the ExileRR auto-updater.
      body { key }   the customer's license key (the one the program runs with)
-     → { version, url, fileName, hash, size, expiresAt }
+     → { version, url, fileName, hash, size, changelog, expiresAt }
+   Also used by the website's Download page (download.html).
    url: a link to the latest program update that works for five minutes.
    Only for a real Exile RR key that is active or not yet used:
      - a key on an Exile Cheats account (bought here, or linked on the
@@ -67,7 +68,7 @@ export default handler(async ({ body, ip }) => {
     console.error('[update-download] could not sign a link:', e);
     throw new ApiError('upstream', 'The update isn’t available right now. Try again in a minute.');
   }
-  return { version: update.version, url, fileName, hash: update.hash, size: update.size, expiresAt: new Date(expires).toISOString() };
+  return { version: update.version, url, fileName, hash: update.hash, size: update.size, changelog: update.changelog, expiresAt: new Date(expires).toISOString() };
 }, { auth: 'none' });
 
 export const config = { path: '/api/update-download' };

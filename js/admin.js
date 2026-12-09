@@ -1129,6 +1129,7 @@ function renderUpdate() {
       </dl>`
     : '<p class="admin-help">No update published yet. Customers\' programs stay on the version they have.</p>';
   $('upFile').value = '';
+  if ($('upDrop')) $('upDrop').textContent = 'Drag the .exe here, or choose it below.';
   $('upVersion').value = '';
   $('upChangelog').value = '';
   $('upRemoveBtn').hidden = !up || Boolean(updateTask);
@@ -2394,3 +2395,31 @@ function wire() {
     }
   });
 }
+
+/* Drag and drop for the program update: dropping an .exe anywhere on the
+   card puts it in the file field, as if it had been chosen there. */
+(function setUpUpdateDrop() {
+  const card = $('updateCard');
+  const zone = $('upDrop');
+  if (!card || !zone) return;
+  let depth = 0;
+  const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+  card.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; zone.classList.add('is-over'); });
+  card.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  card.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) zone.classList.remove('is-over'); });
+  card.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth = 0;
+    zone.classList.remove('is-over');
+    const file = e.dataTransfer.files[0];
+    if (!file) return;
+    if (!/.exe$/i.test(file.name)) { setMsg($('upMsg'), 'Drop the .exe file, not ' + file.name + '.', 'error'); return; }
+    const list = new DataTransfer();
+    list.items.add(file);
+    $('upFile').files = list.files;
+    $('upFile').dispatchEvent(new Event('change', { bubbles: true }));
+    zone.textContent = file.name + ' (' + fmtSize(file.size) + ') is ready. Enter the version, then Publish update.';
+    $('upVersion').focus();
+  });
+})();

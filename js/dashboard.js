@@ -76,10 +76,10 @@ let loadedFor = null;          // uid whose data is on the page
 let catalog = {};
 let data = null;               // { keys, orders, downloads } as /api/me answered
 const keyNotes = new Map();    // license key -> { text, isError } shown on its card
-const downloadNotes = new Map(); // productId -> { text, isError }
+const downloadNotes = new Map(); // productId:kind -> { text, isError }
 let confirmingKey = null;      // the key whose "Reset HWID?" question is open
 let busyKey = null;            // the key being reset right now
-let busyDownload = null;       // productId whose download is being prepared
+let busyDownload = null;       // productId:kind whose download is being prepared
 
 const productName = (id) => (catalog[id] ? catalog[id].name : id);
 const ownedProducts = () => [...new Set(data.keys.map(k => k.productId))];
@@ -642,14 +642,18 @@ async function refreshAfterLink(uid) {
 }
 
 // ---- Downloads ----
+const downloadId = (d) => `${d.productId}:${d.kind || 'zip'}`;
+
 function downloadRow(d, index) {
-  const name = productName(d.productId);
+  const product = productName(d.productId);
+  const loader = d.kind === 'loader';
+  const name = loader ? product + ' loader' : product;
   const facts = [
     d.version ? 'Version ' + d.version : '',
     fileSize(d.size),
     d.updatedAt ? 'Updated ' + dayDate(d.updatedAt) : ''
   ].filter(Boolean);
-  const busy = busyDownload === d.productId;
+  const busy = busyDownload === downloadId(d);
 
   return `
     <li class="dl-row">
@@ -659,9 +663,9 @@ function downloadRow(d, index) {
         <p class="dl-facts">${facts.map(esc).join('<span aria-hidden="true"> · </span>')}</p>
       </div>
       ${d.allowed
-        ? `<button type="button" class="btn btn-primary btn-sm" data-download="${index}"${busy ? ' disabled' : ''}>${busy ? 'Preparing…' : 'Download'}</button>`
-        : `<p class="dl-locked">You need an active key for ${esc(name)}. <a href="products.html" class="text-link">Buy now</a></p>`}
-      ${note(downloadNotes.get(d.productId))}
+        ? `<button type="button" class="btn btn-primary btn-sm" data-download="${index}"${busy ? ' disabled' : ''}>${busy ? 'Preparing…' : (loader ? 'Download loader' : 'Download')}</button>`
+        : `<p class="dl-locked">You need an active key for ${esc(product)}. <a href="products.html" class="text-link">Buy now</a></p>`}
+      ${note(downloadNotes.get(downloadId(d)))}
     </li>`;
 }
 
@@ -681,12 +685,13 @@ $('downloadList').addEventListener('click', async (e) => {
   if (!d) return;
 
   const uid = loadedFor;
-  busyDownload = d.productId;
-  downloadNotes.delete(d.productId);
+  const id = downloadId(d);
+  busyDownload = id;
+  downloadNotes.delete(id);
   renderDownloads();
   let result;
   try {
-    const answer = await api('download', { productId: d.productId });
+    const answer = await api('download', { productId: d.productId, kind: d.kind || 'zip' });
     if (!isDownloadAddress(answer.url)) throw new Error('The download link wasn’t valid. Try again.');
     result = { url: answer.url, note: { text: `Your download of ${answer.fileName} is starting.`, isError: false } };
   } catch (err) {
@@ -694,7 +699,7 @@ $('downloadList').addEventListener('click', async (e) => {
   }
   if (loadedFor !== uid) return;
   busyDownload = null;
-  downloadNotes.set(d.productId, result.note);
+  downloadNotes.set(id, result.note);
   renderDownloads();
   if (result.url) window.location.href = result.url;
 });

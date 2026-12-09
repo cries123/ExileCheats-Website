@@ -88,7 +88,8 @@ function seed() {
       }
     ],
     files: [
-      { productId: 'exile-rr', version: '1.4', fileName: 'ExileRR-1.4.zip', size: 18874368, updatedAt: iso(now - 5 * DAY) }
+      { productId: 'exile-rr', kind: 'loader', version: '1.1.0', fileName: 'ExileRR.exe', size: 1201664, updatedAt: iso(now - 2 * DAY) },
+      { productId: 'exile-rr', kind: 'zip', version: '1.4', fileName: 'ExileRR-1.4.zip', size: 18874368, updatedAt: iso(now - 5 * DAY) }
     ]
   };
 }
@@ -202,9 +203,19 @@ const handlers = {
     return { key: customerKey(found) };
   },
 
-  download({ productId }) {
+  // The Download page: a preview key that isn't expired or banned gets the loader.
+  'update-download'({ key }) {
     const state = settle(load());
-    const file = downloadsFor(state).find(f => f.productId === productId);
+    const found = state.keys.find(k => k.key === cleanKey(key) && k.productId === 'exile-rr');
+    if (!found || !usable(found)) fail('forbidden', 'That key can’t download updates. It may have expired or been banned. Check it at exilecheats.net/dashboard.');
+    const loader = state.files.find(f => f.kind === 'loader');
+    if (!loader) fail('not-found', 'No update has been published yet.');
+    return { version: loader.version, url: '#preview-download', fileName: loader.fileName, hash: '0'.repeat(64), size: loader.size, changelog: 'Preview build.', expiresAt: new Date(Date.now() + 300000).toISOString() };
+  },
+
+  download({ productId, kind }) {
+    const state = settle(load());
+    const file = downloadsFor(state).find(f => f.productId === productId && (f.kind || 'zip') === (kind || 'zip'));
     if (!file) fail('not-found', 'There is no download for that product yet.');
     if (!file.allowed) fail('forbidden', 'You need an active key for this product to download it.');
     // Preview has no file to hand out: the address only moves the page to itself.

@@ -109,3 +109,22 @@ test('update-download: limited per key, so keys can not be guessed through it', 
   assert.equal(status, 429);
   assert.match(data.message, /Too many update requests for this key/);
 });
+
+test('the Downloads page lists the loader, and its button downloads the published update', async () => {
+  const { default: me } = await import('../me.mjs');
+  const { default: download } = await import('../download.mjs');
+  w = world({ keyauth: keyauthState(), files: [EXE], seed: { catalog: withUpdate(), account_keys: { [ACTIVE]: linked('u1') } } });
+  const token = w.auth.addUser({ uid: 'u1', email: 'u1@example.test' });
+  const { data } = await call(me, '/api/me', { token });
+  assert.deepEqual(data.downloads, [{ productId: 'exile-rr', kind: 'loader', version: '1.1.0', fileName: 'ExileRR.exe', size: 1201664, updatedAt: '2026-12-08T10:00:00.000Z', allowed: true }]);
+  const res = await call(download, '/api/download', { token, body: { productId: 'exile-rr', kind: 'loader' } });
+  assert.equal(res.status, 200);
+  assert.equal(res.data.fileName, 'ExileRR.exe');
+  assert.equal(w.bucket.signed.at(-1).path, EXE);
+  // No zip uploaded: asking for the zip finds nothing.
+  assert.equal((await call(download, '/api/download', { token, body: { productId: 'exile-rr' } })).status, 404);
+  // Someone without a key sees the loader listed but can't download it.
+  const other = w.auth.addUser({ uid: 'u2', email: 'u2@example.test' });
+  assert.equal((await call(me, '/api/me', { token: other })).data.downloads[0].allowed, false);
+  assert.equal((await call(download, '/api/download', { token: other, body: { productId: 'exile-rr', kind: 'loader' } })).status, 403);
+});
