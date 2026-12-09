@@ -1,6 +1,6 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "url": "https://exilecheats.net/downloads/ExileRR.exe",
   "hash": "",
-  "changelog": "Manual mapper fallback, better error logging, updater fix"
+  "changelog": "Fixed manual mapper argument passing"
 }
