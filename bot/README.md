@@ -34,10 +34,20 @@ The bot makes no decisions. The website checks every reply: only someone whose D
 - Every action is posted in the log channel, if one is set.
 - Nobody can moderate the server owner, the bot, or someone whose highest role is at or above their own or the bot's.
 
+## Live status board
+
+One message in a channel you choose, which the bot keeps editing: the Exile logo, then each product under its game with a coloured dot (🟢 Undetected, 🟠 Updating, 🔴 Detected) and how long it has been that way. It shows the same status as exilecheats.net/status: there is one status, kept on the website.
+
+- A webhook message titled **Game Updated** (colour 16711680, red), from the tool, turns Exile RR to **Updating**, on the board and the website.
+- A webhook message titled **Update Live** (colour 65280, green), from the deploy (GitHub Actions), turns it back to **Undetected**, counting from that moment.
+- Only the deploy webhook can say Update Live, because the tool's webhook link ships to customers and could be copied. A webhook never overrides **Detected**: staff set and clear that on the dashboard.
+- Changes made on the dashboard reach the board within 2 minutes. Every change and every refused message goes to the log channel.
+
 ## Settings: `/setup` (Manage Server)
 
 - `/setup reviews channel [discount]`: the reviews channel (the panel is posted there) and the reviewer discount, 10% unless changed.
 - `/setup autorole [role]`, `/setup log [channel]`: leave the option blank to turn it off.
+- `/setup status channel [webhooks] [deploy-webhook] [tool-webhook]`: where the board goes, the channel the webhooks post in, and the deploy webhook (paste its link or ID; only the ID is kept). The tool webhook is optional: set it and only it (or the deploy one) can say Game Updated.
 - `/setup lock-time duration`: the default `/lock` time (1 hour unless changed).
 - `/setup show`.
 
@@ -64,6 +74,7 @@ The bot makes no decisions. The website checks every reply: only someone whose D
    - The log should say `Chat bot online as …`.
 6. **Staff.** On the dashboard's Staff page, give each staff member who answers chat their Discord user ID, and a role with **Answer live chat**.
 7. **Reviews and moderation.** Make the reviews channel read-only for members (the bot posts there). Then run `/setup reviews`, `/setup autorole` and `/setup log`. Turn off Dyno's auto role and lock so the two bots don't both do them.
+8. **Status board.** Make a read-only status channel and a private channel for the two webhooks (the tool's and the deploy's both post there). Run `/setup status` with both channels and the deploy webhook's link.
 
 ## Files
 

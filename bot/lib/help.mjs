@@ -7,7 +7,7 @@ const STAFF = [
   { need: 'KickMembers', lines: ['`/kick member reason`: remove someone from the server. They can rejoin with an invite.'] },
   { need: 'ManageChannels', lines: ['`/lock channel duration reason`: stop members posting. Leave the time out for the default, or type `forever` to lock until `/unlock`.', '`/unlock channel`: open it again.'] },
   { need: 'ManageMessages', lines: ['`/review remove`: take down a review by its message link or order number (for spam or abuse only, never for a low rating).'] },
-  { need: 'ManageGuild', lines: ['`/setup show`: see the current settings.', '`/setup reviews`, `/setup autorole`, `/setup log`, `/setup lock-time`: change them.'] }
+  { need: 'ManageGuild', lines: ['`/setup show`: see the current settings.', '`/setup reviews`, `/setup status`, `/setup autorole`, `/setup log`, `/setup lock-time`: change them.'] }
 ];
 
 export function helpMessage({ perms, percent, reviewChannelId }) {

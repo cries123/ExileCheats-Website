@@ -4,7 +4,8 @@
      { action: 'lock', guildId, channelId, until, reason, by, previous } → { locked: true }
      { action: 'unlock', guildId, channelId }  → { unlocked: true }
    settings: reviewChannelId, panelMessageId, discountPercent (1–90),
-   autoRoleId, logChannelId, defaultLockMinutes (1–40320). An ID set to
+   autoRoleId, logChannelId, defaultLockMinutes (1–40320), statusChannelId,
+   statusMessageId, statusWatchChannelId, deployWebhookId, toolWebhookId. An ID set to
    null clears it. `previous` is what /lock changed, so /unlock can put
    it back: { [roleId]: { send, threads, publicThreads, privateThreads } }
    with each value 'allow', 'deny' or 'neutral'. until is an ISO time or
@@ -14,7 +15,8 @@ import { getDb } from './lib/admin.mjs';
 import { toIso } from './lib/config.mjs';
 import { requireBot, discordId, DISCORD_ID, settingsRef, lockRef, readSettings, MAX_LOCK_MINUTES } from './lib/bot.mjs';
 
-const ID_FIELDS = ['reviewChannelId', 'panelMessageId', 'autoRoleId', 'logChannelId'];
+const ID_FIELDS = ['reviewChannelId', 'panelMessageId', 'autoRoleId', 'logChannelId',
+  'statusChannelId', 'statusMessageId', 'statusWatchChannelId', 'deployWebhookId', 'toolWebhookId'];
 const STATES = new Set(['allow', 'deny', 'neutral']);
 const STATE_KEYS = ['send', 'threads', 'publicThreads', 'privateThreads'];
 const MAX_ROLES = 50;

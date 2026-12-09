@@ -4,29 +4,15 @@
 # pages, css/, js/ and assets/ and nothing else, so firestore.rules, README.md,
 # package.json and the tools never reach the web.
 #
-# There are no [[redirects]] on purpose: /api/* is answered by the functions
-# in netlify/functions (each declares its own path), /products is served from
-# products.html by Netlify itself, and an unknown address gets dist/404.html
-# with a 404 status. A catch-all redirect would break all three.
-
-[build]
-  command = "npm run build"
-  publish = "dist"
-
-[build.environment]
-  NODE_VERSION = "22"
-  # The Firebase web API key in js/firebase.js is public by design (every visitor
-  # downloads it; Firestore rules protect the data). Netlify's smart secret
-  # detection flags it anyway, so it is listed here as a known false positive.
-  # Scanning stays on for everything else.
-  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyAmAXoVVg5Wzm6UW3ZEh6fh5NAOECsbQ7g"
-
-[functions]
-  directory = "netlify/functions"
-  node_bundler = "esbuild"
-  # firebase-admin loads some of its own files at run time, which a bundler
-  # cannot follow. Shipping it unbundled keeps it working.
-  external_node_modules = ["firebase-admin"]
+# /api/* is answered by the functions in netlify/functions (each declares its
+# own path), /products is served from products.html by Netlify itself, and an
+# unknown address gets dist/404.html with a 404 status. A catch-all redirect
+# would break all three.
+#
+# The ExileRR auto-updater uses two functions: /api/version.json (public:
+# the latest version, its hash and changelog) and /api/update-download (the
+# file itself, only for a valid license key). There is no public link to the
+# program.
 
 # ---------------------------------------------------------------------------
 # Headers. They apply to the files in dist/; a function sets its own.
@@ -77,6 +63,7 @@
     Cache-Control = "public, max-age=300"
 
 # Pages keep Netlify's default (checked with the server on every visit).
+
 
 # The admin panel and the customer dashboard: never stored, never listed.
 # "/admin*" covers /admin and /admin.html.

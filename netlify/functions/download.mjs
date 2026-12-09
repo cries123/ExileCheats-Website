@@ -1,4 +1,6 @@
-/* POST /api/download — verified, body { productId }.
+/* POST /api/download — verified, body { productId, kind? }.
+   kind: 'zip' (default, the product's download) or 'loader' (the program
+   update published on the dashboard, the same file the auto-updater gets).
    → { url, fileName }
    A signed link to the product's zip in Firebase Storage that works for
    five minutes. Only for an account holding a key for that product that
@@ -19,11 +21,14 @@ function headerFileName(name) {
 export default handler(async ({ body, user }) => {
   const productId = requireString(body.productId, { name: 'The product', max: 40, pattern: PRODUCT_ID });
 
+  const kind = body.kind === 'loader' ? 'loader' : 'zip';
+
   const db = getDb();
   const product = await getProduct(db, productId);
-  if (!product || !product.released || !product.download) fail('not-found', "There's no download for that product yet.");
+  const chosen = product && product.released ? (kind === 'loader' ? product.update : product.download) : null;
+  if (!chosen) fail('not-found', "There's no download for that product yet.");
 
-  const path = product.download.path;
+  const path = chosen.path;
   // Only files under downloads/ are ever handed out, whatever the catalog says.
   if (!path.startsWith('downloads/') || path.includes('..') || path.includes('//')) {
     console.error(`[download] catalog/${productId} points outside downloads/`);
@@ -44,7 +49,7 @@ export default handler(async ({ body, user }) => {
     fail('forbidden', `Your ${product.name} key has expired or been banned. You need an active key to download.`);
   }
 
-  const fileName = headerFileName(product.download.fileName);
+  const fileName = headerFileName(chosen.fileName);
   let url;
   try {
     const file = getBucket().file(path);

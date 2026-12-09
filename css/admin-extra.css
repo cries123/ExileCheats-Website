@@ -804,3 +804,7 @@ body:has(.admin-sidebar.open) .chat-panel { display: none; }
 /* .admin-card lays its children out in a wrapping row elsewhere; the profile card stacks them */
 .admin-card.profile-card { display: block; }
 .profile-card .profile-top, .profile-card .profile-stats { width: 100%; }
+
+/* Program updates: drop the .exe on the card. */
+.drop-zone { border: 1px dashed var(--border-light, rgba(255, 255, 255, 0.18)); border-radius: var(--radius-sm); padding: 18px; text-align: center; color: var(--text-tertiary); font-size: 0.85rem; margin: 12px 0; transition: border-color 0.15s, background 0.15s; }
+.drop-zone.is-over { border-color: var(--red); background: var(--red-subtle); color: var(--text-primary); }

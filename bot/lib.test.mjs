@@ -139,3 +139,56 @@ test('callSite: no retry when asked, and unwrap', async () => {
   assert.throws(() => unwrap({ ok: false, code: 'rate-limited', message: 'Too many tries.' }), (e) => e.code === 'rate-limited' && e.message === 'Too many tries.');
   assert.deepEqual(unwrap({ ok: true, x: 1 }), { ok: true, x: 1 });
 });
+
+import { boardMessage, webhookChange, webhookIdFrom, LOGO_URL } from './lib/status.mjs';
+
+const PRODUCTS = [
+  { id: 'exile-rr', name: 'Exile RR', game: 'ROB RUN', released: true, stage: '' },
+  { id: 'exile-fn', name: 'Exile FN', game: 'Fortnite', released: false, stage: 'In development' },
+  { id: 'exile-apex', name: 'Exile Apex', game: 'Apex Legends', released: false, stage: 'Planned' }
+];
+
+test('the status board: logo, a line per product under its game, the since time', () => {
+  const since = '2026-11-14T00:00:00.000Z';
+  const ok = boardMessage({ cheatStatus: 'undetected', since, updatedAt: since }, PRODUCTS).embeds[0];
+  assert.equal(ok.author.icon_url, LOGO_URL);
+  assert.equal(ok.thumbnail.url, LOGO_URL);
+  assert.equal(ok.color, 0x22c55e);
+  assert.deepEqual(ok.fields.map(f => f.name), ['ROB RUN', 'Fortnite', 'Apex Legends']);
+  assert.equal(ok.fields[0].value, `🟢 **Exile RR** - Undetected - since <t:${Date.parse(since) / 1000}:R>`);
+  assert.equal(ok.fields[1].value, '⚪ **Exile FN** - In development');
+  assert.match(ok.description, /exilecheats\.net\/status/);
+  assert.equal(ok.timestamp, since);
+
+  const upd = boardMessage({ cheatStatus: 'updating', since }, PRODUCTS).embeds[0];
+  assert.match(upd.fields[0].value, /^🟠 \*\*Exile RR\*\* - Updating - since/);
+  assert.match(upd.description, /hold off launching/);
+  assert.match(boardMessage({ cheatStatus: 'detected', since }, PRODUCTS).embeds[0].fields[0].value, /^🔴 .* Detected/);
+  const none = boardMessage(null, PRODUCTS).embeds[0];
+  assert.equal(none.fields[0].value, '⚪ **Exile RR** - No status yet');
+  assert.equal(none.timestamp, undefined);
+});
+
+test('webhook IDs come from a link or a bare ID, never keeping the token', () => {
+  assert.equal(webhookIdFrom('https://discord.com/api/webhooks/123456789012345678/abcDEF-token'), '123456789012345678');
+  assert.equal(webhookIdFrom(' 123456789012345678 '), '123456789012345678');
+  for (const bad of ['', 'hello', 'https://example.com/x', '12']) assert.equal(webhookIdFrom(bad), null, bad);
+});
+
+test('Game Updated and Update Live from the right webhooks change the status', () => {
+  const settings = { statusWatchChannelId: 'W', deployWebhookId: 'D', toolWebhookId: null };
+  const msg = (webhookId, title, color, channelId = 'W') => ({ webhookId, channelId, embeds: [{ title, color }] });
+  assert.deepEqual(webhookChange(msg('T', 'Game Updated', 16711680), settings), { cheatStatus: 'updating', from: 'undetected', kind: 'Game Updated' });
+  assert.deepEqual(webhookChange(msg('D', 'Update Live', 65280), settings), { cheatStatus: 'undetected', from: 'updating', kind: 'Update Live' });
+  // Only the deploy webhook can say Update Live.
+  assert.ok(webhookChange(msg('T', 'Update Live', 65280), settings).refused);
+  assert.ok(webhookChange(msg('D', 'Update Live', 65280), { ...settings, deployWebhookId: null }).refused);
+  // With a tool webhook set, other webhooks can't say Game Updated.
+  assert.ok(webhookChange(msg('X', 'Game Updated', 16711680), { ...settings, toolWebhookId: 'T' }).refused);
+  assert.equal(webhookChange(msg('T', 'Game Updated', 16711680), { ...settings, toolWebhookId: 'T' }).cheatStatus, 'updating');
+  // Ignored: wrong channel, wrong colour, not a webhook, nothing set up.
+  assert.equal(webhookChange(msg('T', 'Game Updated', 16711680, 'other'), settings), null);
+  assert.equal(webhookChange(msg('T', 'Game Updated', 65280), settings), null);
+  assert.equal(webhookChange({ ...msg('T', 'Game Updated', 16711680), webhookId: null }, settings), null);
+  assert.equal(webhookChange(msg('T', 'Game Updated', 16711680), {}), null);
+});

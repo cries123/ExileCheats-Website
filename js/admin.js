@@ -65,6 +65,7 @@ const state = {
 const editor = { id: null, draft: null, dirty: false };
 let codeEditing = null;      // code being edited, or null when creating
 let uploadTask = null;
+let updateTask = null;   // the program-update upload, separate from the zip's
 let panelStarted = false;
 let staffEmail = '';
 let staffCan = () => false;  // (permission) -> boolean, set by startStaffTools
@@ -552,6 +553,22 @@ function normaliseDownload(d) {
   };
 }
 
+/* The auto-updater's program: catalog/{productId}.update, which the server hands to
+   customers' programs after checking their key. */
+const UPDATE_VERSION_RE = /^[0-9A-Za-z][0-9A-Za-z.+-]{0,30}$/;
+function normaliseUpdate(u) {
+  if (!u || typeof u !== 'object' || !u.path) return null;
+  return {
+    path: String(u.path),
+    fileName: String(u.fileName || String(u.path).split('/').pop()),
+    version: String(u.version || ''),
+    hash: String(u.hash || ''),
+    size: Number(u.size) || 0,
+    changelog: String(u.changelog || ''),
+    updatedAt: isoOrNull(u.updatedAt)
+  };
+}
+
 /* Saved document (or nothing) -> the product this panel works with. A field the saved
    document lacks falls back to the built-in default, the same way js/catalog.js reads it. */
 function normaliseProduct(id, data) {
@@ -576,7 +593,8 @@ function normaliseProduct(id, data) {
     plans,
     requirements,
     setupSteps,
-    download: normaliseDownload(src.download)
+    download: normaliseDownload(src.download),
+    update: normaliseUpdate(src.update)
   };
 }
 
@@ -595,6 +613,9 @@ function toDoc(p) {
       : { title: s.title, text: s.text })),
     download: p.download
       ? { path: p.download.path, fileName: p.download.fileName, version: p.download.version, size: p.download.size, updatedAt: p.download.updatedAt }
+      : null,
+    update: p.update
+      ? { path: p.update.path, fileName: p.update.fileName, version: p.update.version, hash: p.update.hash, size: p.update.size, changelog: p.update.changelog, updatedAt: p.update.updatedAt }
       : null
   };
   if (!p.released && p.stage) out.stage = p.stage;
@@ -624,6 +645,7 @@ function openProduct(id) {
   editor.draft = toDraft(state.catalog[id]);
   showBox($('productError'), '');
   setMsg($('dlMsg'), '');
+  setMsg($('upMsg'), '');
   renderProductTabs();
   renderProductEditor();
   setDirty(false);
@@ -659,6 +681,7 @@ function renderProductEditor() {
   renderPlans();
   renderSteps();
   renderDownload();
+  renderUpdate();
   renderProductNotices();
 }
 
@@ -809,7 +832,7 @@ function addStep() {
 function onProductTabClick(e) {
   const tab = e.target.closest('button[data-product]');
   if (!tab || tab.dataset.product === editor.id) return;
-  if (uploadTask) { toast('Wait for the upload to finish, or cancel it, before switching product.', true); return; }
+  if (uploadTask || updateTask) { toast('Wait for the upload to finish, or cancel it, before switching product.', true); return; }
   if (editor.dirty && !confirm('You have unsaved changes to this product. Leave without saving them?')) return;
   openProduct(tab.dataset.product);
 }
@@ -874,7 +897,8 @@ async function saveProduct() {
     plans,
     requirements,
     setupSteps,
-    download: state.catalog[id].download   // changed only by the Download card
+    download: state.catalog[id].download,   // changed only by the Download card
+    update: state.catalog[id].update || null   // changed only by the Program updates card
   };
 
   try {
@@ -1070,6 +1094,168 @@ async function removeDownload() {
   const extra = await removeStoredFile(current.path);
   if (editor.id === id) renderDownload();
   setMsg(msg, 'File removed.' + extra, extra ? 'error' : 'ok');
+}
+
+// ---- Program updates (the auto-updater's .exe, also in Firebase Storage) ----
+const MAX_CHANGELOG = 500;
+
+function safeExeName(name) {
+  let base = String(name)
+    .replace(/\.exe$/i, '')
+    .replace(/[^A-Za-z0-9._-]+/g, '-')
+    .replace(/\.{2,}/g, '.')
+    .replace(/-{2,}/g, '-')
+    .replace(/^[-.]+|[-.]+$/g, '');
+  if (!base) base = 'program';
+  return base.slice(0, 80) + '.exe';
+}
+
+async function sha256Hex(file) {
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function renderUpdate() {
+  const id = editor.id;
+  const up = id && state.catalog[id] ? state.catalog[id].update : null;
+  $('updateCurrent').innerHTML = up
+    ? `<dl class="file-info">
+        <dt>Current version</dt><dd>${esc(up.version) || '—'}</dd>
+        <dt>File</dt><dd>${esc(up.fileName)}</dd>
+        <dt>Size</dt><dd>${esc(fmtSize(up.size))}</dd>
+        <dt>Published</dt><dd>${esc(fmtDateTime(up.updatedAt))}</dd>
+        <dt>SHA-256</dt><dd class="mono" title="${esc(up.hash)}">${esc(up.hash.slice(0, 12))}${up.hash ? '…' : '—'}</dd>
+        <dt>What changed</dt><dd>${esc(up.changelog) || '—'}</dd>
+      </dl>`
+    : '<p class="admin-help">No update published yet. Customers\' programs stay on the version they have.</p>';
+  $('upFile').value = '';
+  if ($('upDrop')) $('upDrop').textContent = 'Drag the .exe here, or choose it below.';
+  $('upVersion').value = '';
+  $('upChangelog').value = '';
+  $('upRemoveBtn').hidden = !up || Boolean(updateTask);
+}
+
+/* Writes `update` onto the product, like persistDownload does for `download`. */
+async function persistUpdate(id, update) {
+  const ref = doc(db, 'catalog', id);
+  if (state.catalogSaved[id]) {
+    await updateDoc(ref, { update });
+  } else {
+    await setDoc(ref, toDoc({ ...state.catalog[id], update }));
+  }
+  state.catalog[id].update = update;
+  state.catalogSaved[id] = true;
+}
+
+async function publishUpdate() {
+  const id = editor.id;
+  const msg = $('upMsg');
+  if (!id || updateTask) return;
+  const current = state.catalog[id].update;
+  const file = $('upFile').files[0];
+  const version = $('upVersion').value.trim();
+  const changelog = $('upChangelog').value.trim();
+  setMsg(msg, '');
+
+  if (!PRODUCT_ID_RE.test(id)) { setMsg(msg, 'This product id can\'t be used as a folder name, so a file can\'t be uploaded for it.', 'error'); return; }
+  if (!file) { setMsg(msg, 'Choose the new .exe first.', 'error'); return; }
+  if (!/\.exe$/i.test(file.name)) { setMsg(msg, 'Only .exe files can be published as a program update.', 'error'); return; }
+  if (file.size === 0) { setMsg(msg, 'That file is empty.', 'error'); return; }
+  if (file.size >= MAX_ZIP_BYTES) { setMsg(msg, `That file is ${fmtSize(file.size)}. It has to be under 300 MB.`, 'error'); return; }
+  if (!version) { setMsg(msg, 'Enter the new version, for example 1.1.0. It must match the version built into the program.', 'error'); return; }
+  if (!UPDATE_VERSION_RE.test(version)) { setMsg(msg, 'The version can only use letters, numbers, dots, + and -, like 1.1.0.', 'error'); return; }
+  if (current && current.version === version) { setMsg(msg, `Version ${version} is already published. Give the new build a new version number.`, 'error'); return; }
+  if (changelog.length > MAX_CHANGELOG) { setMsg(msg, `Keep what changed under ${MAX_CHANGELOG} characters.`, 'error'); return; }
+
+  const fileName = safeExeName(file.name);
+  const path = `downloads/${id}/program-${version}.exe`;
+  const bar = $('upProgress');
+  const barText = $('upProgressText');
+
+  $('upSaveBtn').disabled = true;
+  $('upRemoveBtn').hidden = true;
+  $('upProgressWrap').hidden = false;
+  bar.value = 0;
+  barText.textContent = 'Checking the file';
+
+  let uploaded = false;
+  try {
+    const hash = await sha256Hex(file);
+    $('upCancelBtn').hidden = false;
+    barText.textContent = 'Starting the upload';
+    updateTask = uploadBytesResumable(storageRef(getStore(), path), file, { contentType: 'application/vnd.microsoft.portable-executable' });
+    await new Promise((resolve, reject) => {
+      updateTask.on('state_changed', (snap) => {
+        const pct = snap.totalBytes ? Math.floor((snap.bytesTransferred / snap.totalBytes) * 100) : 0;
+        bar.value = pct;
+        barText.textContent = `${fmtSize(snap.bytesTransferred)} of ${fmtSize(snap.totalBytes)} (${pct}%)`;
+      }, reject, resolve);
+    });
+    uploaded = true;
+    barText.textContent = 'Uploaded. Publishing it';
+    const update = { path, fileName, version, hash, size: file.size, changelog, updatedAt: new Date().toISOString() };
+    await persistUpdate(id, update);
+    let extra = '';
+    if (current && current.path && current.path !== path) extra = await removeStoredFile(current.path);
+    const statusNote = id === 'exile-rr' ? await statusAfterRelease(version) : '';
+    if (editor.id === id) renderUpdate();
+    setMsg(msg, `Version ${version} published. Customers' programs get it on their next launch.${statusNote}${extra}`, extra ? 'error' : 'ok');
+  } catch (e) {
+    setMsg(msg, uploaded
+      ? 'The file uploaded, but it could not be published. ' + firestoreMessage(e, 'Publishing the update') + ' Press Publish update again.'
+      : (e && e.code ? storageMessage(e) : 'The file could not be read. Choose it again.'), 'error');
+  } finally {
+    updateTask = null;
+    $('upSaveBtn').disabled = false;
+    $('upCancelBtn').hidden = true;
+    $('upProgressWrap').hidden = true;
+    if (editor.id === id) $('upRemoveBtn').hidden = !state.catalog[id].update;
+  }
+}
+
+/* A published Exile RR build is what the public Status page shows: its
+   version, and "last updated" now. If the status was Updating (the game
+   patched and this is the fix), it goes back to Undetected from now.
+   Detected stays as it is: only staff clear that, on the Status page.
+   Returns a sentence for the publish message. */
+async function statusAfterRelease(version) {
+  const ref = doc(db, 'site', 'status');
+  try {
+    const snap = await getDoc(ref);
+    const prev = snap.exists() ? snap.data() : {};
+    const now = new Date().toISOString();
+    const data = { gameVersion: version, updatedAt: now, changedBy: 'Dashboard: published ' + version };
+    const fixed = prev.cheatStatus === 'updating';
+    if (fixed) Object.assign(data, { cheatStatus: 'undetected', statusSince: now, undetectedSince: now, daysUndetected: 0 });
+    await setDoc(ref, data, { merge: true });
+    state.status = { ...(state.status || prev), ...data };
+    renderStatus();
+    renderOverview();
+    return fixed
+      ? ' The status page now shows this version, and the status is back to Undetected.'
+      : ' The status page now shows this version.';
+  } catch (e) {
+    return ' The status page could not be updated (' + firestoreMessage(e, 'Saving the status') + '). Set the version on the Status page.';
+  }
+}
+
+async function removeUpdate() {
+  const id = editor.id;
+  const msg = $('upMsg');
+  if (!id || updateTask) return;
+  const current = state.catalog[id].update;
+  if (!current) return;
+  if (!confirm(`Remove version ${current.version}? Customers' programs will stop being offered an update until you publish one again.`)) return;
+  setMsg(msg, '');
+  try {
+    await persistUpdate(id, null);
+  } catch (e) {
+    setMsg(msg, firestoreMessage(e, 'Removing the update'), 'error');
+    return;
+  }
+  const extra = await removeStoredFile(current.path);
+  if (editor.id === id) renderUpdate();
+  setMsg(msg, 'Update removed.' + extra, extra ? 'error' : 'ok');
 }
 
 // ============================================================
@@ -1569,7 +1755,8 @@ function renderStatus() {
   setMsg($('statusMsg'), s && s.updatedAt ? 'Last saved ' + fmtDateTime(s.updatedAt) + '.' : '');
 }
 
-/* Same shape js/status.js reads: cheatStatus, gameVersion, daysUndetected, undetectedSince, updatedAt. */
+/* Same shape js/status.js reads: cheatStatus, gameVersion, daysUndetected, undetectedSince, updatedAt
+   (plus statusSince and changedBy, which the bot's status board shows). */
 async function saveStatus() {
   const msg = $('statusMsg');
   const cheatStatus = $('cheatStatusSelect').value;
@@ -1588,12 +1775,18 @@ async function saveStatus() {
     undetectedSince = keep ? prev.undetectedSince : new Date(Date.now() - days * DAY).toISOString();
   }
 
+  const now = new Date().toISOString();
+  const prevStatus = state.status;
   const data = {
     cheatStatus,
     gameVersion: $('gameVersion').value.trim(),
     daysUndetected: days,
     undetectedSince,
-    updatedAt: new Date().toISOString()
+    // When this status began (the bot's status board shows "since"): kept
+    // when only the game version or the days were changed.
+    statusSince: prevStatus && prevStatus.cheatStatus === cheatStatus && prevStatus.statusSince ? prevStatus.statusSince : now,
+    changedBy: 'Dashboard',
+    updatedAt: now
   };
   try {
     await setDoc(doc(db, 'site', 'status'), data, { merge: true });
@@ -2092,7 +2285,7 @@ async function sendTestEmail(template) {
 // ============================================================
 /* True while a product edit is unsaved or a file is uploading: the dashboard asks before signing out. */
 export function hasUnsavedWork() {
-  return Boolean(editor.dirty || uploadTask);
+  return Boolean(editor.dirty || uploadTask || updateTask);
 }
 
 /* Called once by dashboard.js for a staff account.
@@ -2125,7 +2318,7 @@ function wire() {
   // Products
   const productsPage = document.querySelector('.admin-page[id="page-products"]');
   productsPage.addEventListener('input', (e) => {
-    if (!e.target.closest('#downloadCard')) setDirty(true);
+    if (!e.target.closest('#downloadCard') && !e.target.closest('#updateCard')) setDirty(true);
   });
   productsPage.querySelectorAll('[data-action="save-product"]').forEach(btn => {
     btn.addEventListener('click', () => busy(btn, saveProduct));
@@ -2145,6 +2338,9 @@ function wire() {
   $('dlSaveBtn').addEventListener('click', saveDownload);
   $('dlCancelBtn').addEventListener('click', () => { if (uploadTask) uploadTask.cancel(); });
   $('dlRemoveBtn').addEventListener('click', () => busy($('dlRemoveBtn'), removeDownload));
+  $('upSaveBtn').addEventListener('click', publishUpdate);
+  $('upCancelBtn').addEventListener('click', () => { if (updateTask) updateTask.cancel(); });
+  $('upRemoveBtn').addEventListener('click', () => busy($('upRemoveBtn'), removeUpdate));
 
   // Key stock
   $('stockProduct').addEventListener('change', () => fillPlanSelect($('stockPlan'), $('stockProduct').value, false));
@@ -2220,9 +2416,37 @@ function wire() {
   });
 
   window.addEventListener('beforeunload', (e) => {
-    if (editor.dirty || uploadTask) {
+    if (editor.dirty || uploadTask || updateTask) {
       e.preventDefault();
       e.returnValue = '';
     }
   });
 }
+
+/* Drag and drop for the program update: dropping an .exe anywhere on the
+   card puts it in the file field, as if it had been chosen there. */
+(function setUpUpdateDrop() {
+  const card = $('updateCard');
+  const zone = $('upDrop');
+  if (!card || !zone) return;
+  let depth = 0;
+  const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+  card.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; zone.classList.add('is-over'); });
+  card.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  card.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) zone.classList.remove('is-over'); });
+  card.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth = 0;
+    zone.classList.remove('is-over');
+    const file = e.dataTransfer.files[0];
+    if (!file) return;
+    if (!/.exe$/i.test(file.name)) { setMsg($('upMsg'), 'Drop the .exe file, not ' + file.name + '.', 'error'); return; }
+    const list = new DataTransfer();
+    list.items.add(file);
+    $('upFile').files = list.files;
+    $('upFile').dispatchEvent(new Event('change', { bubbles: true }));
+    zone.textContent = file.name + ' (' + fmtSize(file.size) + ') is ready. Enter the version, then Publish update.';
+    $('upVersion').focus();
+  });
+})();
