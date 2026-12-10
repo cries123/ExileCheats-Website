@@ -42,6 +42,11 @@ const DAY = 86400000;
 const RESET_GAP_DAYS = 30;
 
 const HOUR = 3600000;
+const NOTES_KEY = 'exile:apiPreviewNotes:v1';
+const loadNotes = () => { try { return JSON.parse(sessionStorage.getItem(NOTES_KEY)) || {}; } catch { return {}; } };
+const PREVIEW_REVIEWS = [
+  { stars: 5, text: 'Setup took five minutes with the wizard. ESP is clean and the menu is easy to use.', product: 'Exile RR', createdAt: new Date(Date.now() - 2 * 86400000).toISOString() }
+];
 const PREVIEW_CUSTOMER = { uid: 'u_preview', email: 'you@example.com', name: 'PreviewPlayer' };
 
 const iso = (ms) => new Date(ms).toISOString();
@@ -165,7 +170,14 @@ const handlers = {
   me() {
     const state = settle(load());
     save(state);
-    return { keys: state.keys.map(customerKey), orders: state.orders, downloads: downloadsFor(state), staff: previewStaff() };
+    const profile = {
+      createdAt: new Date(Date.now() - 21 * DAY).toISOString(),
+      discord: state.discord || null,
+      reviews: PREVIEW_REVIEWS,
+      reviewCount: PREVIEW_REVIEWS.length,
+      reviewAverage: PREVIEW_REVIEWS.reduce((n, r) => n + r.stars, 0) / PREVIEW_REVIEWS.length
+    };
+    return { keys: state.keys.map(customerKey), orders: state.orders, downloads: downloadsFor(state), staff: previewStaff(), profile };
   },
 
   'link-key'({ key }) {
@@ -451,12 +463,33 @@ const handlers = {
     const account = previewAccounts().find(a => a.uid === uid);
     if (!account) fail('not-found', 'That account no longer exists.');
     const state = load();
+    // Every sample account with orders or keys shows that many of the preview customer's,
+    // so the counts in the list and on the account page always agree.
     const mine = uid === PREVIEW_CUSTOMER.uid;
+    const notes = loadNotes();
     return {
-      account,
-      orders: mine ? state.orders.map(o => ({ ...o })) : [],
-      keys: mine ? state.keys.map(k => k.key) : []
+      account: {
+        ...account,
+        discord: mine ? (state.discord || null) : (account.orders ? { name: account.name.toLowerCase() + '#0420', linkedAt: new Date(Date.now() - 3 * DAY).toISOString() } : null),
+        reviewCount: account.orders ? PREVIEW_REVIEWS.length : 0,
+        reviewAverage: account.orders ? 5 : 0
+      },
+      orders: state.orders.slice(0, mine ? state.orders.length : account.orders).map(o => ({ ...o })),
+      keys: state.keys.slice(0, mine ? state.keys.length : account.keys).map(k => k.key),
+      reviews: account.orders ? PREVIEW_REVIEWS : [],
+      note: notes[uid] || null
     };
+  },
+
+  'staff-note'({ uid, text }) {
+    need('customers.view');
+    const clean = String(text ?? '').trim();
+    if (clean.length > 2000) fail('invalid', 'A note can be at most 2,000 characters.');
+    const notes = loadNotes();
+    const staff = previewStaff();
+    notes[uid] = clean ? { text: clean, by: staff && staff.owner ? 'staff@example.com' : 'you', at: new Date().toISOString() } : null;
+    sessionStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+    return { note: notes[uid] };
   },
 
   'staff-act'(body) {

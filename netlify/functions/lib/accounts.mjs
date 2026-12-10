@@ -18,6 +18,7 @@ import { recordChange } from './staff.mjs';
 import { ORDER_ID, toOrder } from './orders.mjs';
 import { validKey, normaliseKey } from './keys.mjs';
 import { EMAIL } from './http.mjs';
+import { reviewsOf, discordForPage, readNote } from './profile.mjs';
 
 /* A Firebase account id (28 letters and digits for real accounts). */
 export const UID = /^[A-Za-z0-9_-]{1,128}$/;
@@ -36,16 +37,21 @@ async function commitInBatches(db, operations) {
    orders stay (orders without the account id and email); forum_bans and
    account_bans stay as a record. Safe to run twice. */
 export async function eraseAccount(db, auth, uid) {
-  const [profile, usernames, keys, orders, chatMessages, reviews] = await Promise.all([
+  const [profile, usernames, keys, orders, chatMessages, reviews, linkCodes] = await Promise.all([
     db.collection('forum_users').doc(uid).get(),
     db.collection('forum_usernames').where('uid', '==', uid).get(),
     db.collection('account_keys').where('uid', '==', uid).get(),
     db.collection('orders').where('uid', '==', uid).get(),
     db.collection('chat_messages').where('chatId', '==', uid).get(),
-    db.collection('reviews').where('uid', '==', uid).get()
+    db.collection('reviews').where('uid', '==', uid).get(),
+    db.collection('discord_link_codes').where('uid', '==', uid).get()
   ]);
 
   const operations = [];
+  // Profile extras: the Discord link, unused link codes and the staff note
+  for (const doc of linkCodes.docs) operations.push(batch => batch.delete(doc.ref));
+  operations.push(batch => batch.delete(db.collection('account_discord').doc(uid)));
+  operations.push(batch => batch.delete(db.collection('staff_notes').doc(uid)));
   const usernameIds = new Set(usernames.docs.map(doc => doc.id));
   if (profile.exists) {
     const nameLower = profile.data().nameLower;
@@ -142,7 +148,9 @@ export async function accountPage(db, auth, uid) {
   if (!a) fail('not-found', 'That account no longer exists.');
   const orders = a._orders.map(doc => toOrder(doc.id, doc.data()))
     .sort((x, y) => (Date.parse(y.createdAt || 0) || 0) - (Date.parse(x.createdAt || 0) || 0));
-  return { account: publicSummary(a), orders, keys: a._keys };
+  const [reviews, discord, note] = await Promise.all([reviewsOf(db, uid), discordForPage(db, uid), readNote(db, uid)]);
+  const account = { ...publicSummary(a), discord, reviewCount: reviews.count, reviewAverage: reviews.average };
+  return { account, orders, keys: a._keys, reviews: reviews.list, note };
 }
 
 /* The master search: an email, a username, a key or an order number.

@@ -5,7 +5,8 @@
    If KeyAuth isn't set up or doesn't answer, the keys come back with
    state 'unknown' instead of the whole call failing. */
 import { handler } from './lib/http.mjs';
-import { getDb } from './lib/admin.mjs';
+import { getDb, getAuth } from './lib/admin.mjs';
+import { reviewsOf, discordForPage } from './lib/profile.mjs';
 import { describeKeys, isUsable, byNewest } from './lib/keys.mjs';
 import { toOrder } from './lib/orders.mjs';
 import { getAllProducts } from './lib/catalog.mjs';
@@ -27,11 +28,14 @@ async function staffOf(db, user) {
 
 export default handler(async ({ user }) => {
   const db = getDb();
-  const [keySnap, orderSnap, products, staff] = await Promise.all([
+  const [keySnap, orderSnap, products, staff, reviews, discord, record] = await Promise.all([
     db.collection('account_keys').where('uid', '==', user.uid).get(),
     db.collection('orders').where('uid', '==', user.uid).get(),   // sorted below: no composite index needed
     getAllProducts(db),
-    staffOf(db, user)
+    staffOf(db, user),
+    reviewsOf(db, user.uid),
+    discordForPage(db, user.uid),
+    getAuth().getUser(user.uid).catch(() => null)
   ]);
 
   const { keys, configured } = await describeKeys(
@@ -65,7 +69,15 @@ export default handler(async ({ user }) => {
     }
   }
 
-  return { keys, orders, downloads, staff };
+  const created = record && record.metadata && record.metadata.creationTime ? Date.parse(record.metadata.creationTime) : NaN;
+  const profile = {
+    createdAt: Number.isFinite(created) ? new Date(created).toISOString() : null,
+    discord,
+    reviews: reviews.list,
+    reviewCount: reviews.count,
+    reviewAverage: reviews.average
+  };
+  return { keys, orders, downloads, staff, profile };
 }, { auth: 'verified' });
 
 export const config = { path: '/api/me' };
