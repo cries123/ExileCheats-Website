@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7",
+  "version": "1.0.8",
   "url": "https://exilecheats.net/downloads/ExileRR.exe",
   "hash": "",
-  "changelog": "Full auto-setup wizard, enhanced diagnostics, improved compatibility"
+  "changelog": "Critical: fixed driver blocklist registry path, EAC detection, ASR rule check, enhanced diagnostics"
 }
