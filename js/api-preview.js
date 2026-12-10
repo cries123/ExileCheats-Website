@@ -35,6 +35,7 @@ import { ApiError } from './api.js';
 import { previewSend, previewClose, listPreviewChats } from './chat-preview-store.js';
 import { DEFAULT_CATALOG } from './catalog.js';
 import { DEFAULT_ROLES, PERMISSIONS } from './staff-permissions.js';
+import { salesSummary, SALES_WINDOWS } from './sales-summary.js';
 
 const STORE_KEY = 'exile:apiPreview:v1';
 const DAY = 86400000;
@@ -403,6 +404,13 @@ const handlers = {
     return {};
   },
 
+  // Sales totals: the preview customer's orders plus a fixed spread of sample sales over 90 days.
+  'staff-sales'({ days }) {
+    need('sales.view');
+    const window = SALES_WINDOWS.has(Number(days)) ? Number(days) : 30;
+    return salesSummary([...load().orders, ...previewSampleSales()], DEFAULT_CATALOG, window);
+  },
+
   'staff-accounts'() {
     need('customers.view');
     // The list's banned is the forum ban; a banned account shows as disabled.
@@ -653,6 +661,22 @@ function previewStaff() {
   const prefix = Object.keys(PREFIX_ROLES).find(p => email.startsWith(p));
   const role = prefix && team.roles.find(r => r.id === PREFIX_ROLES[prefix]);
   return role ? { owner: false, roleName: role.name, permissions: [...role.permissions] } : null;
+}
+
+/* The same sample sales on every visit: a small pseudo-random sequence from a fixed seed. */
+function previewSampleSales() {
+  const plans = [['1d', 1, 5.99], ['7d', 7, 14.99], ['7d', 7, 14.99], ['30d', 30, 29.99]];
+  let seed = 7;
+  const next = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const out = [];
+  for (let day = 0; day < 90; day++) {
+    const count = Math.floor(next() * 5);
+    for (let i = 0; i < count; i++) {
+      const [planId, planDays, price] = plans[Math.floor(next() * plans.length)];
+      out.push({ productId: 'exile-rr', planId, planDays, price, status: 'delivered', createdAt: new Date(Date.now() - day * DAY - next() * DAY).toISOString() });
+    }
+  }
+  return out;
 }
 
 function need(permission) {
