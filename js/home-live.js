@@ -42,8 +42,8 @@ function showStatus(status, meta) {
   if (live) {
     live.className = 'status-badge hh-live ' + meta.cls;
     $('hhLiveText').textContent = days != null
-      ? `Exile RR is ${meta.label} · ${plural(days, 'day', 'days')}`
-      : `Exile RR is ${meta.label}`;
+      ? `${meta.label} · ${plural(days, 'day', 'days')}`
+      : meta.label;
     live.hidden = false;
   }
 
@@ -53,6 +53,13 @@ function showStatus(status, meta) {
   label.append(link);
   if (days != null) setStat(statusCell, [String(days), small(days === 1 ? ' day' : ' days')], label, { state: meta.cls });
   else setStat(statusCell, meta.label, label, { state: meta.cls });
+
+  // The Exile RR tab in the game switcher: its dot and a word for the status.
+  const tabDot = $('hsTabDot');
+  if (tabDot) {
+    tabDot.className = 'hs-dot ' + meta.cls;
+    $('hsTabState').textContent = meta.label;
+  }
 
   document.querySelectorAll('[data-live-status]').forEach(badge => {
     badge.className = badge.className.replace(/\b(undetected|updating|detected)\b/g, '').trim() + ' ' + meta.cls;

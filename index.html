@@ -54,31 +54,74 @@
   </header>
 
   <main>
-  <!-- ===== PART: hero ===== -->
-  <section class="hh" id="hero" aria-labelledby="hhTitle">
-    <div class="container hh-inner">
-      <div class="hh-copy">
-        <!-- Filled in from site/status (js/home-live.js); stays hidden if the status can't be read. -->
-        <a href="status.html" class="status-badge hh-live" id="hhLive" data-intro hidden><span class="dot"></span><span id="hhLiveText"></span></a>
+  <!-- ===== PART: hero (game switcher, js/home-switcher.js) ===== -->
+  <!-- One slide per game, art behind the words. Tabs along the bottom switch games and they
+       rotate slowly on their own (paused on hover/focus, off for reduced motion).
+       To change a game's art, replace its image file in assets/. -->
+  <section class="hh hs" id="hero" aria-labelledby="hhTitle">
+    <h1 class="sr-only" id="hhTitle">Exile Cheats: private game software for ROB RUN, with Fortnite and Apex Legends on the way</h1>
 
-        <h1 class="hh-title" id="hhTitle" data-intro>Play ROB RUN<br>with <span>Exile</span></h1>
-
-        <p class="hh-lead" data-intro>ESP, aimbot, radar and loot ESP in one private overlay. Check the live status before every session, pick a key, and the setup wizard does the rest.</p>
-
-        <div class="hh-buy" data-intro>
-          <a href="products.html" class="btn btn-primary btn-lg"><span>Buy now<span data-price-wrap> · from <span data-from-price="exile-rr">$5.99</span></span></span></a>
-          <a href="status.html" class="btn btn-ghost btn-lg">Check status</a>
+    <div class="hs-slides" id="hsSlides">
+      <article class="hs-slide is-on" id="hsSlide-rr" role="tabpanel" aria-labelledby="hsTab-rr" data-game="exile-rr">
+        <div class="hs-bg" aria-hidden="true"><img src="assets/thumb-robrun.jpg" alt="" width="616" height="353" fetchpriority="high"></div>
+        <div class="container hs-copy">
+          <p class="hs-kicker" data-intro>Exile RR · ROB RUN</p>
+          <!-- Filled in from site/status (js/home-live.js); stays hidden if the status can't be read. -->
+          <a href="status.html" class="status-badge hh-live" id="hhLive" data-intro hidden><span class="dot"></span><span id="hhLiveText"></span></a>
+          <h2 class="hs-title" data-intro>Rob, run,<br><span>see everyone.</span></h2>
+          <p class="hh-lead" data-intro>ESP, aimbot, radar and loot ESP in one private overlay. Check the live status before every session, pick a key, and the setup wizard does the rest.</p>
+          <div class="hh-buy" data-intro>
+            <a href="products.html" class="btn btn-primary btn-lg"><span>Buy now<span data-price-wrap> · from <span data-from-price="exile-rr">$5.99</span></span></span></a>
+            <a href="status.html" class="btn btn-ghost btn-lg">Check status</a>
+          </div>
         </div>
-      </div>
+      </article>
 
-      <figure class="hh-art" data-intro>
-        <img src="assets/thumb-robrun.jpg" alt="ROB RUN key art" width="616" height="353" fetchpriority="high">
-        <div class="hh-hud" aria-hidden="true">
-          <span class="hh-box" style="left:38%;top:30%;width:19%;height:62%"><em>ROBBER · 48 m · Pistol</em></span>
-          <span class="hh-box hh-box--loot" style="left:6%;top:58%;width:16%;height:22%"><em>VEHICLE · 31 m</em></span>
+      <article class="hs-slide hs-slide--soon" id="hsSlide-fn" role="tabpanel" aria-labelledby="hsTab-fn" data-game="exile-fn" hidden>
+        <div class="hs-bg" aria-hidden="true"><img src="assets/thumb-fortnite.jpg" alt="" width="1920" height="1080" loading="lazy"></div>
+        <div class="container hs-copy">
+          <p class="hs-kicker">Exile FN · Fortnite</p>
+          <span class="stage-badge hs-stage" data-stage="exile-fn">In development</span>
+          <h2 class="hs-title">Fortnite is<br><span>next.</span></h2>
+          <p class="hh-lead">Exile FN is being built now. It isn’t on sale yet: join our Discord to hear the moment it’s out.</p>
+          <div class="hh-buy">
+            <a href="/discord" class="btn btn-primary btn-lg" target="_blank" rel="noopener">Get notified in Discord</a>
+            <a href="exile-fn.html" class="btn btn-ghost btn-lg">Details</a>
+          </div>
         </div>
-        <figcaption class="hh-art-tag">Illustration · ESP overlay</figcaption>
-      </figure>
+      </article>
+
+      <article class="hs-slide hs-slide--soon" id="hsSlide-apex" role="tabpanel" aria-labelledby="hsTab-apex" data-game="exile-apex" hidden>
+        <div class="hs-bg" aria-hidden="true"><img src="assets/thumb-apex.jpg" alt="" width="736" height="736" loading="lazy"></div>
+        <div class="container hs-copy">
+          <p class="hs-kicker">Exile Apex · Apex Legends</p>
+          <span class="stage-badge hs-stage" data-stage="exile-apex">Planned</span>
+          <h2 class="hs-title">Apex Legends,<br><span>on the list.</span></h2>
+          <p class="hh-lead">Exile Apex is planned after Fortnite. Not on sale yet: join our Discord to follow along and tell us what you want in it.</p>
+          <div class="hh-buy">
+            <a href="/discord" class="btn btn-primary btn-lg" target="_blank" rel="noopener">Get notified in Discord</a>
+            <a href="exile-apex.html" class="btn btn-ghost btn-lg">Details</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="container hs-tabs" role="tablist" aria-label="Choose a game">
+      <button type="button" class="hs-tab is-on" id="hsTab-rr" role="tab" aria-selected="true" aria-controls="hsSlide-rr" data-slide="0">
+        <img src="assets/thumb-robrun.jpg" alt="" width="64" height="40">
+        <span><strong>Exile RR</strong><small><i class="hs-dot" id="hsTabDot" aria-hidden="true"></i><span id="hsTabState">ROB RUN</span></small></span>
+        <i class="hs-progress" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="hs-tab hs-tab--soon" id="hsTab-fn" role="tab" aria-selected="false" aria-controls="hsSlide-fn" data-slide="1" tabindex="-1">
+        <img src="assets/thumb-fortnite.jpg" alt="" width="64" height="40">
+        <span><strong>Exile FN</strong><small><i class="hs-dot" aria-hidden="true"></i><span data-stage="exile-fn">In development</span></small></span>
+        <i class="hs-progress" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="hs-tab hs-tab--soon" id="hsTab-apex" role="tab" aria-selected="false" aria-controls="hsSlide-apex" data-slide="2" tabindex="-1">
+        <img src="assets/thumb-apex.jpg" alt="" width="64" height="40">
+        <span><strong>Exile Apex</strong><small><i class="hs-dot" aria-hidden="true"></i><span data-stage="exile-apex">Planned</span></small></span>
+        <i class="hs-progress" aria-hidden="true"></i>
+      </button>
     </div>
 
     <!-- Each number is real or not shown: js/home-live.js swaps a cell in only when its data loads. -->
@@ -97,8 +140,8 @@
           <span class="hh-fact-label">Changing PC</span>
         </li>
         <li>
-          <span class="hh-fact-value">Emailed + in your dashboard</span>
-          <span class="hh-fact-label">Your keys</span>
+          <span class="hh-fact-value is-big">3<small> games</small></span>
+          <span class="hh-fact-label">1 live, 2 on the way</span>
         </li>
       </ul>
     </div>
@@ -167,7 +210,11 @@
     <div class="container">
       <div class="hf-head">
         <div>
-          <div class="section-label">Exile RR</div>
+          <div class="hf-games" aria-label="Which game">
+            <span class="hf-game is-on">Exile RR</span>
+            <span class="hf-game is-off" title="A preview comes when Exile FN launches">Exile FN · preview at launch</span>
+            <span class="hf-game is-off" title="A preview comes when Exile Apex launches">Exile Apex · preview at launch</span>
+          </div>
           <h2 class="section-title" id="hfTitle">See what it draws</h2>
           <p class="section-subtitle">Pick a part to see it on the preview, then flip the switches in the menu yourself.</p>
         </div>
@@ -603,6 +650,7 @@
   <script src="js/menu-demo.js"></script>
   <script type="module" src="js/product-page.js"></script>
   <script type="module" src="js/home-live.js"></script>
+  <script src="js/home-switcher.js"></script>
   <script src="js/site.js"></script>
 </body>
 </html>
