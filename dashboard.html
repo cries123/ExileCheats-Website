@@ -527,11 +527,20 @@
 
           <div class="admin-tabs" id="productTabs" role="tablist" aria-label="Product"></div>
 
+          <div class="ptab-bar" id="productSectionTabs" role="tablist" aria-label="Part of the product">
+            <button type="button" role="tab" data-ptab-show="details" class="is-on" aria-selected="true">Details<i hidden></i></button>
+            <button type="button" role="tab" data-ptab-show="plans" aria-selected="false">Plans &amp; prices<i hidden></i></button>
+            <button type="button" role="tab" data-ptab-show="reqs" aria-selected="false">Requirements<i hidden></i></button>
+            <button type="button" role="tab" data-ptab-show="steps" aria-selected="false">Setup steps<i hidden></i></button>
+            <button type="button" role="tab" data-ptab-show="download" aria-selected="false">Download<i hidden></i></button>
+            <button type="button" role="tab" data-ptab-show="updates" aria-selected="false">Program updates<i hidden></i></button>
+          </div>
+
           <div class="admin-note admin-note--error" id="catalogError" hidden></div>
           <div class="admin-note" id="productNotice" hidden></div>
           <div class="admin-note admin-note--error" id="productError" role="alert" hidden></div>
 
-          <div class="glass-card admin-card">
+          <div class="glass-card admin-card" data-ptab="details">
             <h2>Details</h2>
             <p class="admin-help">What is saved here is what every page of the site shows for this product.</p>
             <div class="admin-fields">
@@ -557,7 +566,7 @@
             </div>
           </div>
 
-          <div class="glass-card admin-card">
+          <div class="glass-card admin-card" data-ptab="plans">
             <div class="admin-card-head">
               <h2>Plans</h2>
               <div class="admin-actions">
@@ -576,7 +585,7 @@
             </div>
           </div>
 
-          <div class="glass-card admin-card">
+          <div class="glass-card admin-card" data-ptab="reqs">
             <h2>Requirements</h2>
             <div class="input-group">
               <label for="prodRequirements">One per line</label>
@@ -584,7 +593,7 @@
             </div>
           </div>
 
-          <div class="glass-card admin-card">
+          <div class="glass-card admin-card" data-ptab="steps">
             <div class="admin-card-head">
               <h2>Setup steps</h2>
               <button type="button" class="btn btn-ghost btn-sm" id="addStepBtn">Add step</button>
@@ -593,7 +602,7 @@
             <ol class="step-list" id="stepsList"></ol>
           </div>
 
-          <div class="glass-card admin-card" id="downloadCard">
+          <div class="glass-card admin-card" id="downloadCard" data-ptab="download">
             <h2>Download</h2>
             <p class="admin-help">One .zip per product, 300 MB at most. It is kept private; customers get it from their dashboard when their account has a key for this product. Uploading saves the file to the product straight away, separately from the Save product button.</p>
             <div id="downloadCurrent"></div>
@@ -619,7 +628,7 @@
             <p class="admin-msg" id="dlMsg" role="status"></p>
           </div>
 
-          <div class="glass-card admin-card" id="updateCard">
+          <div class="glass-card admin-card" id="updateCard" data-ptab="updates">
             <h2>Program updates (auto-updater)</h2>
             <p class="admin-help">The loader customers download (Downloads page, and the Download page with their key), and the .exe their programs update themselves to on their next launch. The file is never public. Publishing saves it to the product straight away, separately from the Save product button.</p>
             <div id="updateCurrent"></div>
@@ -650,8 +659,13 @@
             <p class="admin-msg" id="upMsg" role="status"></p>
           </div>
 
-          <div class="admin-actions admin-actions--end">
-            <button type="button" class="btn btn-primary btn-sm" data-action="save-product">Save product</button>
+          <!-- Stays at the bottom of the screen while you edit; yellow with unsaved changes -->
+          <div class="save-bar" id="productSaveBar">
+            <span id="productSaveText">No unsaved changes</span>
+            <div class="save-bar-actions">
+              <button type="button" class="btn btn-ghost btn-sm" data-action="discard-product" disabled>Discard</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="save-product">Save product</button>
+            </div>
           </div>
         </div>
 

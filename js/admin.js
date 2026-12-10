@@ -703,6 +703,25 @@ function toDraft(p) {
 function setDirty(on) {
   editor.dirty = Boolean(on);
   $('productDirty').hidden = !editor.dirty;
+  if (!editor.dirty) dirtyTabs.clear();
+  else if (typeof productTab === 'string') dirtyTabs.add(productTab);   // changes are made on the tab that's open
+  $('productSaveBar').classList.toggle('is-dirty', editor.dirty);
+  $('productSaveText').textContent = editor.dirty ? 'Unsaved changes' : 'No unsaved changes';
+  document.querySelector('[data-action="discard-product"]').disabled = !editor.dirty;
+  document.querySelectorAll('[data-ptab-show]').forEach(b => { b.querySelector('i').hidden = !dirtyTabs.has(b.dataset.ptabShow); });
+}
+
+/* ---- Products editor in tabs: one part of the product at a time ---- */
+let productTab = 'details';
+const dirtyTabs = new Set();   // tabs with unsaved changes (a dot on the tab)
+function showProductTab(tab) {
+  productTab = tab;
+  document.querySelectorAll('#page-products [data-ptab]').forEach(card => { card.hidden = card.dataset.ptab !== tab; });
+  document.querySelectorAll('[data-ptab-show]').forEach(b => {
+    const on = b.dataset.ptabShow === tab;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
 }
 
 function openProduct(id) {
@@ -2383,8 +2402,19 @@ function wire() {
   // Products
   const productsPage = document.querySelector('.admin-page[id="page-products"]');
   productsPage.addEventListener('input', (e) => {
-    if (!e.target.closest('#downloadCard') && !e.target.closest('#updateCard')) setDirty(true);
+    if (e.target.closest('#downloadCard') || e.target.closest('#updateCard')) return;
+    const card = e.target.closest('[data-ptab]');
+    if (card) dirtyTabs.add(card.dataset.ptab);
+    setDirty(true);
   });
+  productsPage.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-ptab-show]');
+    if (tab) showProductTab(tab.dataset.ptabShow);
+  });
+  productsPage.querySelector('[data-action="discard-product"]').addEventListener('click', () => {
+    if (editor.id && confirm('Discard your unsaved changes to this product?')) openProduct(editor.id);
+  });
+  showProductTab(productTab);
   productsPage.querySelectorAll('[data-action="save-product"]').forEach(btn => {
     btn.addEventListener('click', () => busy(btn, saveProduct));
   });

@@ -893,3 +893,42 @@ body[data-staff] .chat-launcher { display: none; }
 .sales-plan-bar i { display: block; height: 100%; background: var(--ember); border-radius: 4px; }
 .sales-lock { margin-bottom: 16px; }
 .sales-lock[hidden] { display: none; }
+
+/* ---- Products: editor in tabs, a save bar that stays in view ---- */
+.ptab-bar { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--border-glass); margin: 6px 0 16px; }
+.ptab-bar button { position: relative; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px 14px; color: var(--text-secondary); font: 500 0.86rem var(--font); cursor: pointer; }
+.ptab-bar button:hover { color: var(--text-primary); }
+.ptab-bar button.is-on { color: var(--text-primary); border-bottom-color: var(--red); }
+.ptab-bar button i { position: absolute; top: 8px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); }
+.ptab-bar button i[hidden] { display: none; }
+#page-products [data-ptab][hidden] { display: none !important; }
+.save-bar {
+  position: sticky; bottom: 12px; z-index: 5; margin-top: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px; border-radius: var(--radius-lg);
+  background: rgba(20, 20, 23, 0.96); border: 1px solid var(--border-glass-hover);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5); font-size: 0.86rem; color: var(--text-tertiary);
+}
+.save-bar.is-dirty { border-color: rgba(234, 179, 8, 0.5); color: var(--yellow); }
+.save-bar.is-dirty #productSaveText::before { content: '● '; }
+.save-bar-actions { display: flex; gap: 8px; }
+
+/* Checkboxes and file pickers in the dark theme (staff pages) */
+.admin-page input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 0; flex: none;
+  border: 1.5px solid var(--border-glass-hover); border-radius: 5px; background: var(--bg-primary);
+  display: inline-grid; place-items: center; cursor: pointer; vertical-align: middle;
+}
+.admin-page input[type="checkbox"]::after { content: ''; width: 9px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+.admin-page input[type="checkbox"]:checked { background: var(--btn-red); border-color: var(--btn-red); }
+.admin-page input[type="checkbox"]:checked::after { opacity: 1; }
+.admin-page input[type="checkbox"]:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.admin-page input.file-input {
+  width: 100%; padding: 14px !important; border: 1.5px dashed var(--border-glass-hover) !important;
+  border-radius: var(--radius-md); background: var(--bg-primary); color: var(--text-secondary); cursor: pointer;
+}
+.admin-page input.file-input:hover { border-color: var(--text-tertiary) !important; }
+.admin-page .file-input::file-selector-button {
+  margin-right: 12px; padding: 7px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass-hover);
+  background: var(--bg-tertiary); color: var(--text-primary); font: 600 0.8rem var(--font-head); cursor: pointer;
+}
