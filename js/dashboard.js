@@ -202,6 +202,11 @@ function setAccess(staff, { fromServer = false } = {}) {
   // Buttons and cards inside the staff pages that need one permission more
   document.querySelectorAll('[data-needs]').forEach(el => { el.hidden = !can(el.dataset.needs); });
 
+  // Staff answer chats on their own page: no chat button for them. Their own account folds away.
+  document.body.toggleAttribute('data-staff', isStaff());
+  if (isStaff() && !menuFoldSaved()) setGroupOpen('account', false, { remember: false });
+  updateNavFade();
+
   if (isStaff()) startStaff();
   if (fromServer && isStaff() && (access.owner || APPROVE.some(can))) countApprovals();
   // Once the server has said what this account may do, an address for a staff page it
@@ -235,6 +240,48 @@ async function startStaff() {
     });
   }
 }
+
+// ---- Menu groups fold open and closed; the choice is kept in this browser ----
+const FOLD_KEY = 'exile:navFold';
+const readFold = () => { try { return JSON.parse(localStorage.getItem(FOLD_KEY)) || {}; } catch { return {}; } };
+const menuFoldSaved = () => Object.prototype.hasOwnProperty.call(readFold(), 'account');
+function setGroupOpen(id, open, { remember = true } = {}) {
+  const group = document.querySelector(`.nav-group[data-group="${id}"]`);
+  if (!group) return;
+  group.classList.toggle('is-folded', !open);
+  const btn = group.querySelector('[data-group-toggle]');
+  btn.setAttribute('aria-expanded', String(open));
+  const sub = btn.querySelector('.nav-group-sub');
+  if (sub) sub.hidden = open || !sub.textContent;
+  if (remember) {
+    const fold = readFold();
+    fold[id] = !open;
+    try { localStorage.setItem(FOLD_KEY, JSON.stringify(fold)); } catch { /* storage blocked: it just isn't remembered */ }
+  }
+  updateNavFade();
+}
+document.querySelectorAll('[data-group-toggle]').forEach(btn => btn.addEventListener('click', () => {
+  setGroupOpen(btn.dataset.groupToggle, btn.getAttribute('aria-expanded') !== 'true');
+}));
+
+// "more below" while the menu has links under the fold
+const navList = document.querySelector('#appSidebar .sidebar-nav');
+function updateNavFade() {
+  if (!navList) return;
+  $('navFade').hidden = navList.scrollHeight - navList.clientHeight - navList.scrollTop <= 4;
+}
+navList?.addEventListener('scroll', updateNavFade, { passive: true });
+window.addEventListener('resize', updateNavFade);
+Object.entries(readFold()).forEach(([id, folded]) => setGroupOpen(id, !folded, { remember: false }));
+
+// The live dot next to Status in the menu
+watchStatus((status, meta) => {
+  const dot = $('navStatusDot');
+  if (!meta) { dot.hidden = true; return; }
+  dot.className = 'nav-live-dot ' + meta.cls;
+  dot.title = 'Exile RR: ' + meta.label;
+  dot.hidden = false;
+}, () => { $('navStatusDot').hidden = true; });
 
 // ---- The pages of the dashboard: one shows at a time ----
 const CUSTOMER_PAGES = ['overview', 'keys', 'downloads', 'setup', 'orders'];
@@ -404,7 +451,10 @@ function renderOverview() {
   const fresh = keys.filter(k => k.state === 'unused').length;
   const products = ownedProducts();
 
-  $('navKeys').textContent = String(keys.length);
+  // The menu counts keys you can use now; expired ones are still listed on the page.
+  const active = keys.filter(k => k.state === 'active' || k.state === 'unused').length;
+  $('navKeys').textContent = active ? `${active} active` : String(keys.length);
+  $('navKeys').title = `${active} active of ${keys.length}`;
   $('navKeys').hidden = !keys.length;
   $('navOrders').textContent = String(data.orders.length);
   $('navOrders').hidden = !data.orders.length;

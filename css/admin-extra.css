@@ -808,3 +808,65 @@ body:has(.admin-sidebar.open) .chat-panel { display: none; }
 /* Program updates: drop the .exe on the card. */
 .drop-zone { border: 1px dashed var(--border-light, rgba(255, 255, 255, 0.18)); border-radius: var(--radius-sm); padding: 18px; text-align: center; color: var(--text-tertiary); font-size: 0.85rem; margin: 12px 0; transition: border-color 0.15s, background 0.15s; }
 .drop-zone.is-over { border-color: var(--red); background: var(--red-subtle); color: var(--text-primary); }
+
+/* ============================================================
+   Refresh (Dec 2026): menu groups, headers, one width
+   ============================================================ */
+/* ---- Menu groups fold open and closed ---- */
+.nav-group-head {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: none; border: 0; cursor: pointer; text-align: left; font-family: inherit;
+}
+.nav-group-head:hover { color: var(--text-secondary); }
+.nav-group-head span { flex: none; }
+.nav-group-sub { margin-left: auto; font-size: 0.68rem; letter-spacing: 0; text-transform: none; color: var(--text-tertiary); font-weight: 500; }
+.nav-group-sub[hidden] { display: none; }
+.nav-chev { width: 13px; height: 13px; flex: none; margin-left: auto; transition: transform 0.2s ease; opacity: 0.7; }
+.nav-group-sub:not([hidden]) + .nav-chev { margin-left: 8px; }
+.nav-group.is-folded .nav-chev { transform: rotate(-90deg); }
+.nav-group.is-folded .nav-group-items { display: none; }
+.nav-live-dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--text-tertiary); }
+.nav-live-dot.undetected { background: var(--green); box-shadow: 0 0 0 3px rgba(52, 194, 107, 0.18); }
+.nav-live-dot.updating { background: var(--yellow); }
+.nav-live-dot.detected { background: var(--red); }
+.nav-live-dot[hidden] { display: none; }
+.nav-fade {
+  position: relative; z-index: 1; margin-top: -34px; height: 34px; flex-shrink: 0; pointer-events: none;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px;
+  font-size: 0.68rem; color: var(--text-tertiary);
+  background: linear-gradient(transparent, var(--bg-secondary) 55%);
+}
+.nav-fade[hidden] { display: none; }
+
+/* ---- Name, email, then the role on its own line ---- */
+.app-user .panel-user-text { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.app-user .panel-user-text #dashEmail { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-user .app-role { margin-top: 4px; }
+.app-user-line strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; display: block; }
+
+/* ---- One page-header pattern: breadcrumb, title, subtitle, actions on the right ---- */
+.crumb { font-size: 0.75rem; color: var(--text-tertiary); margin: 0 0 4px; letter-spacing: 0.02em; }
+.admin-topbar { align-items: flex-end; }
+.topbar-title h1 { margin: 0; }
+.app-main .admin-topbar h1,
+.app-main .dash-section-head h1,
+.app-main .dash-section-head h2 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
+.app-main .dash-section-head p:not(.crumb) { margin-top: 4px; }
+
+/* ---- One content width on every dashboard page ---- */
+.app-main { --dash-max: 1240px; }
+.app-main > *, .app-customer, .app-customer .dash-body, .admin-page { max-width: var(--dash-max); }
+.app-customer .dash-section { max-width: none; }
+
+/* ---- No chat button for staff: they answer chats on the Live chats page ---- */
+body[data-staff] .chat-launcher { display: none; }
+
+@media (max-width: 900px) {
+  .app-main .admin-topbar h1, .app-main .dash-section-head h1, .app-main .dash-section-head h2 { font-size: 1.3rem; }
+}
+.app-main .dash-wrap { max-width: var(--dash-max); margin-left: 0; margin-right: 0; }
+.app-user .app-role {
+  display: inline-block; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ember); background: rgba(255, 154, 92, 0.1); border: 1px solid rgba(255, 154, 92, 0.3); border-radius: 4px; padding: 1px 6px;
+}
+.app-user .app-role[hidden] { display: none; }
