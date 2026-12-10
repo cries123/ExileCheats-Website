@@ -15,6 +15,22 @@
 # program.
 
 # ---------------------------------------------------------------------------
+# Build. Set here so it wins over the dashboard: run the build and publish
+# only dist/ (the dashboard had the whole repo as the publish folder).
+# ---------------------------------------------------------------------------
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Netlify's secret scan stops the build when it sees the Firebase *web* API
+  # key in js/firebase.js. That key is public by design (every visitor's
+  # browser gets it; Firestore and Storage rules guard the data), so it is
+  # listed here as expected. Real secrets stay in the dashboard's variables
+  # and are still scanned for.
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyAmAXoVVg5Wzm6UW3ZEh6fh5NAOECsbQ7g"
+
+# ---------------------------------------------------------------------------
 # Headers. They apply to the files in dist/; a function sets its own.
 # ---------------------------------------------------------------------------
 

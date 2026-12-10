@@ -321,7 +321,14 @@ export function installFetch({ keyauth = {}, resend = {}, discord = {} } = {}) {
       if (d.fail) return reply(500, { message: 'Internal Server Error SECRET-DISCORD-DETAIL' });
       const body = init.body ? JSON.parse(init.body) : {};
       const auth = (init.headers && (init.headers.authorization || init.headers.Authorization)) || '';
-      let m = new RegExp('^/api/v10/channels/([^/]+)/threads$').exec(url.pathname);
+      let m = new RegExp('^/api/v10/invites/([^/]+)$').exec(url.pathname);
+      if (m && (init.method || 'GET') === 'GET') {
+        const invite = (d.invites || {})[m[1]];
+        if (!invite) return reply(404, { message: 'Unknown Invite', code: 10006 });
+        d.inviteCalls = (d.inviteCalls || 0) + 1;
+        return reply(200, { code: m[1], approximate_member_count: invite.members, approximate_presence_count: invite.online });
+      }
+      m = new RegExp('^/api/v10/channels/([^/]+)/threads$').exec(url.pathname);
       if (m && init.method === 'POST') {
         const thread = { id: 'thread-' + (d.threads.length + 1), parent: m[1], name: body.name, auth };
         d.threads.push(thread);
@@ -483,7 +490,7 @@ export function captureErrors() {
 /* ---- A whole fake world: Firebase, the network and the environment ---- */
 import { setServicesForTests } from '../admin.mjs';
 
-const ENV_NAMES = ['FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_SERVICE_ACCOUNT_KEY', 'RESEND_API_KEY', 'MAIL_FROM', 'MAIL_REPLY_TO', 'KEYAUTH_SELLER_KEY', 'SITE_URL', 'STORAGE_BUCKET', 'DISCORD_BOT_TOKEN', 'DISCORD_CHAT_CHANNEL_ID', 'DISCORD_OWNER_ID', 'CHAT_BOT_SECRET'];
+const ENV_NAMES = ['FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_SERVICE_ACCOUNT_KEY', 'RESEND_API_KEY', 'MAIL_FROM', 'MAIL_REPLY_TO', 'KEYAUTH_SELLER_KEY', 'SITE_URL', 'STORAGE_BUCKET', 'DISCORD_BOT_TOKEN', 'DISCORD_CHAT_CHANNEL_ID', 'DISCORD_OWNER_ID', 'CHAT_BOT_SECRET', 'DISCORD_INVITE'];
 
 export const ADMIN = 'nG3q2yxpVUZ2JGOMlpQHyIDPA0A2';
 

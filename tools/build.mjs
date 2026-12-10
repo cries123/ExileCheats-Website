@@ -71,6 +71,8 @@ function writeFile(rel, data) {
 const isExternal = (url) => /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url);
 // A value assembled by a script (template literal or string concatenation):
 // it can be rewritten by its prefix but not checked.
+// Addresses answered by a function outside /api/ (netlify/functions/discord-invite.mjs).
+const FUNCTION_ROUTES = new Set(['discord']);
 const isDynamic = (url) => /[${}'"`+<>\s]/.test(url);
 const stripQuery = (url) => url.replace(/[?#].*$/, '');
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
@@ -131,7 +133,7 @@ function versioned(url, page) {
 function checkLink(url, page, attr) {
   if (!url || url.startsWith('#') || url.startsWith('?') || isExternal(url) || isDynamic(url)) return null;
   const clean = safeDecode(stripQuery(url)).replace(/^\.\//, '').replace(/^\//, '');
-  if (clean.startsWith('api/') || clean.startsWith('.netlify/')) return null;
+  if (clean.startsWith('api/') || clean.startsWith('.netlify/') || FUNCTION_ROUTES.has(clean)) return null;
   let file = clean;
   if (file === '') file = 'index.html';
   else if (file.endsWith('/')) file += 'index.html';

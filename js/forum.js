@@ -220,6 +220,11 @@ function renderSidebar() {
     </div>`;
   side.innerHTML = `
     <div class="side-card glass-card" id="sideAccount"></div>${sideSearch}
+    <div class="side-card glass-card side-discord">
+      <h2>Exile Discord</h2>
+      <p>Status alerts, quick help from the team and customer reviews.</p>
+      <a href="/discord" class="btn btn-discord" target="_blank" rel="noopener">Join Discord</a>
+    </div>
     <div class="side-card glass-card" id="sideLatest" hidden>
       <h2>Latest activity</h2>
       <ul class="side-list" id="sideLatestList"></ul>
@@ -284,6 +289,7 @@ const STATS_FROM_THREADS = 10;   // below this the thread/member numbers stay hi
 
 function initIndex() {
   const main = $('forumMain');
+  main.removeAttribute('data-loading');
   main.innerHTML = searchForm('forumSearchBox') + CATEGORIES.map(cat => `
     <section class="forum-cat glass-card">
       <div class="forum-cat-head"><h2>${esc(cat.name)}</h2><span>Threads</span><span>Latest</span></div>
@@ -294,8 +300,8 @@ function initIndex() {
             <span class="forum-row-name">${esc(s.name)}</span>
             <span class="forum-row-desc" style="display:block;">${esc(s.desc)}</span>
           </span>
-          <span class="forum-count" id="count-${s.slug}">—</span>
-          <span class="forum-latest" id="latest-${s.slug}">Loading…</span>
+          <span class="forum-count" id="count-${s.slug}"><span class="skel" style="width:28px"></span></span>
+          <span class="forum-latest" id="latest-${s.slug}"><span class="skel" style="width:80%"></span><span class="skel" style="width:45%;margin-top:6px"></span></span>
         </a>`).join('')}
     </section>`).join('') + `
     <section class="forum-stats glass-card" id="forumStats" aria-label="Forum numbers" hidden>
@@ -313,8 +319,9 @@ function initIndex() {
       // A zero is left blank: an empty column reads as "new", a row of zeros reads as "dead".
       countBox.innerHTML = sum.threadCount ? `${sum.threadCount} <small>${sum.threadCount === 1 ? 'thread' : 'threads'}</small>` : '';
       latestBox.innerHTML = latest
-        ? `<strong>${esc(latest.title)}</strong>${esc(latest.lastPostName)}, ${timeAgo(latest.lastPostAt)}`
+        ? `${avatar(latest.lastPostName, 'avatar--sm')}<span class="forum-latest-text"><strong>${esc(latest.title)}</strong>${esc(latest.lastPostName)}, ${timeAgo(latest.lastPostAt)}</span>`
         : (s.staffOnly ? 'Team news will appear here' : 'Be the first to post');
+      latestBox.classList.toggle('has-post', !!latest);
       return sum;
     } catch (e) {
       countBox.textContent = '—';

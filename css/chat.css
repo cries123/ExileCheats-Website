@@ -169,3 +169,10 @@ body.chat-open .chat-launcher { display: none; }
   .chat-form textarea { font-size: 16px; }
   .chat-form { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Refresh (Dec 2026): a round icon button, so it no longer covers page content.
+   The word "Chat" stays for screen readers. */
+.chat-launcher { width: 54px; height: 54px; padding: 0; justify-content: center; box-shadow: 0 10px 30px rgba(217, 45, 32, 0.45); }
+.chat-launcher svg { width: 22px; height: 22px; }
+.chat-launcher span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) { .chat-launcher { width: 50px; height: 50px; } }

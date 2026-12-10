@@ -26,9 +26,9 @@
       <nav aria-label="Main">
         <ul class="nav-links" id="navLinks">
           <li><a href="index.html">Home</a></li>
-          <li><a href="forum.html">Forum</a></li>
-          <li><a href="products.html">Buy now</a></li>
+          <li><a href="products.html">Store</a></li>
           <li><a href="status.html" aria-current="page">Status</a></li>
+          <li><a href="forum.html">Forum</a></li>
           <li><a href="download.html">Download</a></li>
           <li><a href="faq.html">FAQ</a></li>
           <li class="nav-only-mobile" data-auth="out"><a href="account.html">Sign in</a></li>
@@ -37,11 +37,13 @@
       </nav>
 
       <div class="nav-cta">
-        <a href="account.html" class="btn btn-primary btn-sm" data-auth="out">Sign in</a>
+        <a href="/discord" class="nav-icon" target="_blank" rel="noopener" aria-label="Join our Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg></a>
+        <a href="account.html" class="btn btn-ghost btn-sm nav-signin" data-auth="out">Sign in</a>
         <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span data-user-name>Dashboard</span>
         </a>
+        <a href="products.html" class="btn btn-primary btn-sm nav-buy">Buy now</a>
         <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
@@ -51,12 +53,18 @@
 
   <main>
     <section class="page-head">
-      <div class="container">
-        <h1>Status</h1>
-        <p>The current state of each product, set by the Exile team. Check it before every session and only play while your product is marked Undetected.</p>
-        <div class="status-summary" aria-live="polite">
-          <span class="status-badge" id="summaryBadge" hidden><span class="dot"></span><span id="summaryText"></span></span>
-          <span class="status-updated" id="summaryUpdated">Loading the current status…</span>
+      <div class="container page-head-row">
+        <div>
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Status</span></nav>
+          <h1>Status</h1>
+          <p>Set by the Exile team. Check it before every session and only play while your product shows Undetected.</p>
+        </div>
+        <!-- Counted from the live status and the catalog (js/status-page.js) -->
+        <div class="st-summary" aria-live="polite">
+          <div class="st-sum"><strong id="sumUndetected" class="is-green"><span class="skel skel--sm"></span></strong><span>Undetected</span></div>
+          <div class="st-sum"><strong id="sumIssues"><span class="skel skel--sm"></span></strong><span>Updating or detected</span></div>
+          <div class="st-sum"><strong id="sumSoon">2</strong><span>Coming soon</span></div>
+          <div class="st-sum"><strong id="sumUpdated" class="is-small"><span class="skel skel--sm"></span></strong><span>Last updated</span></div>
         </div>
       </div>
     </section>
@@ -64,72 +72,86 @@
     <section class="page-body">
       <div class="container">
 
-        <!-- One row per product. Exile RR is filled in from the site/status record the admin panel saves. -->
-        <div class="status-table glass-card">
-          <div class="status-row status-row--head" aria-hidden="true">
-            <span>Product</span>
-            <span>Status</span>
-            <span>Version</span>
-            <span>Undetected for</span>
-            <span></span>
-          </div>
+        <div class="st-error" id="statusError" role="alert" hidden>
+          <span class="status-badge updating"><span class="dot"></span>Can’t reach status</span>
+          <p>The live status couldn’t be loaded just now. Don’t play until it shows Undetected.</p>
+          <button type="button" class="btn btn-ghost btn-sm" id="statusRetry">Try again</button>
+        </div>
 
-          <div class="status-row">
-            <div class="status-product">
-              <img src="assets/thumb-robrun.jpg" alt="" width="616" height="353">
-              <div><strong>Exile RR</strong><span>ROB RUN · EasyAntiCheat</span></div>
-            </div>
-            <div class="status-cell"><small>Status</small><span class="status-badge" id="rrBadge" hidden><span class="dot"></span><span id="rrBadgeText"></span></span><span id="rrBadgeWait" class="is-muted">—</span></div>
-            <div class="status-cell"><small>Version</small><span id="rrVersion">—</span></div>
-            <div class="status-cell"><small>Undetected for</small><span id="rrDays">—</span></div>
-            <a href="products.html#exile-rr" class="btn btn-primary">Buy now</a>
+        <!-- ROB RUN: Exile RR, live from the site/status record the dashboard saves -->
+        <div class="st-group">
+          <div class="st-group-head">
+            <img src="assets/thumb-robrun.jpg" alt="" width="616" height="353">
+            <strong>ROB RUN</strong>
+            <span>EasyAntiCheat</span>
           </div>
-
-          <div class="status-row status-row--idle">
-            <div class="status-product">
-              <img src="assets/thumb-fortnite.jpg" alt="" width="1920" height="1080">
-              <div><strong>Exile FN</strong><span>Fortnite</span></div>
-            </div>
-            <div class="status-cell"><small>Status</small><span class="stage-badge" data-stage="exile-fn">In development</span></div>
-            <div class="status-cell is-muted"><small>Version</small>—</div>
-            <div class="status-cell is-muted"><small>Undetected for</small>Not released</div>
-            <a href="exile-fn.html" class="btn btn-ghost">Details</a>
+          <div class="st-row st-row--head" aria-hidden="true">
+            <span>Product</span><span>Status</span><span>Version</span><span>Undetected for</span><span>Last 30 days</span><span></span>
           </div>
-
-          <div class="status-row status-row--idle">
-            <div class="status-product">
-              <img src="assets/thumb-apex.jpg" alt="" width="736" height="736">
-              <div><strong>Exile Apex</strong><span>Apex Legends</span></div>
+          <div class="st-row">
+            <div class="st-product"><strong>Exile RR</strong><span>ESP · Aimbot · Radar · Loot ESP</span></div>
+            <div class="st-cell"><small>Status</small>
+              <span class="status-badge" id="rrBadge" hidden><span class="dot"></span><span id="rrBadgeText"></span></span>
+              <span class="skel skel--pill" id="rrBadgeWait"></span>
             </div>
-            <div class="status-cell"><small>Status</small><span class="stage-badge" data-stage="exile-apex">Planned</span></div>
-            <div class="status-cell is-muted"><small>Version</small>—</div>
-            <div class="status-cell is-muted"><small>Undetected for</small>Not released</div>
-            <a href="exile-apex.html" class="btn btn-ghost">Details</a>
+            <div class="st-cell st-mono"><small>Version</small><span id="rrVersion"><span class="skel skel--sm"></span></span></div>
+            <div class="st-cell"><small>Undetected for</small><span id="rrDays"><span class="skel skel--sm"></span></span></div>
+            <div class="st-cell st-history-cell"><small>Last 30 days</small>
+              <div class="st-history" id="rrHistory" role="img" aria-label="Status over the last 30 days">
+                <span class="skel" style="height:24px"></span>
+              </div>
+              <div class="st-history-ends" aria-hidden="true"><span>30 days ago</span><span>Today</span></div>
+            </div>
+            <a href="products.html#exile-rr" class="btn btn-primary btn-sm">Buy now</a>
+          </div>
+        </div>
+
+        <div class="st-group st-group--idle">
+          <div class="st-group-head">
+            <img src="assets/thumb-fortnite.jpg" alt="" width="1920" height="1080">
+            <strong>Fortnite</strong>
+            <span>Coming soon</span>
+          </div>
+          <div class="st-row">
+            <div class="st-product"><strong>Exile FN</strong><span>Not released yet</span></div>
+            <div class="st-cell"><small>Status</small><span class="stage-badge" data-stage="exile-fn">In development</span></div>
+            <div class="st-cell is-muted"><small>Version</small>—</div>
+            <div class="st-cell is-muted"><small>Undetected for</small>Not released</div>
+            <div class="st-cell is-muted st-history-cell"><small>Last 30 days</small>No history yet</div>
+            <a href="exile-fn.html" class="btn btn-ghost btn-sm">Details</a>
+          </div>
+        </div>
+
+        <div class="st-group st-group--idle">
+          <div class="st-group-head">
+            <img src="assets/thumb-apex.jpg" alt="" width="736" height="736">
+            <strong>Apex Legends</strong>
+            <span>Coming soon</span>
+          </div>
+          <div class="st-row">
+            <div class="st-product"><strong>Exile Apex</strong><span>Not released yet</span></div>
+            <div class="st-cell"><small>Status</small><span class="stage-badge" data-stage="exile-apex">Planned</span></div>
+            <div class="st-cell is-muted"><small>Version</small>—</div>
+            <div class="st-cell is-muted"><small>Undetected for</small>Not released</div>
+            <div class="st-cell is-muted st-history-cell"><small>Last 30 days</small>No history yet</div>
+            <a href="exile-apex.html" class="btn btn-ghost btn-sm">Details</a>
           </div>
         </div>
 
         <!-- What each status means -->
-        <div class="status-legend">
-          <div>
-            <span class="status-badge undetected"><span class="dot"></span>Undetected</span>
-            <p>Working on the current game version. No known detection. That is not a guarantee: using it can still get your game account banned.</p>
-          </div>
-          <div>
-            <span class="status-badge updating"><span class="dot"></span>Updating</span>
-            <p>The game was patched or a new build is on the way. Don't use it until it is back to Undetected.</p>
-          </div>
-          <div>
-            <span class="status-badge detected"><span class="dot"></span>Detected</span>
-            <p>Do not use it. What happened and what comes next is posted in the update log below.</p>
-          </div>
-        </div>
+        <ul class="st-key" aria-label="What each status means">
+          <li><span class="status-badge undetected"><span class="dot"></span>Undetected</span>Works on the current game version with no known detection. Not a guarantee: you can still be banned.</li>
+          <li><span class="status-badge updating"><span class="dot"></span>Updating</span>The game was patched or a new build is coming. Don’t use it until it’s back to Undetected.</li>
+          <li><span class="status-badge detected"><span class="dot"></span>Detected</span>Don’t use it. What happened and what comes next is in the update log below.</li>
+        </ul>
         <p class="status-note">What happens to the time on your key while a product is Detected or Updating is in the <a href="refund.html">Refund Policy</a>.</p>
 
         <!-- Update log -->
         <h2 class="status-log-title">Update log</h2>
         <p class="status-log-sub">Patches, outages and detections, newest first.</p>
-        <div class="status-log" id="statusLog">
-          <p class="log-empty">Loading the update log…</p>
+        <div class="st-log" id="statusLog">
+          <div class="st-log-item"><span class="skel" style="width:70px"></span><span class="skel" style="width:90px"></span><span class="skel"></span></div>
+          <div class="st-log-item"><span class="skel" style="width:70px"></span><span class="skel" style="width:90px"></span><span class="skel"></span></div>
         </div>
 
       </div>
@@ -145,12 +167,16 @@
             EXILE<span>CHEATS</span>
           </a>
           <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
+          <div class="footer-social">
+            <a href="/discord" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg></a>
+          </div>
+          <a href="status.html" class="status-badge footer-status" data-footer-status hidden><span class="dot"></span><span data-footer-status-text></span></a>
         </div>
 
         <div class="footer-col">
           <h4>Store</h4>
           <ul>
-            <li><a href="products.html">Buy now</a></li>
+            <li><a href="products.html">Store</a></li>
             <li><a href="exile-rr.html">Exile RR</a></li>
             <li><a href="exile-fn.html">Exile FN</a></li>
             <li><a href="exile-apex.html">Exile Apex</a></li>
@@ -187,82 +213,7 @@
   </footer>
 
   <script type="module" src="js/product-page.js"></script>
-  <script type="module">
-    import { db, collection, getDocs, query, orderBy } from './js/firebase.js';
-    import { watchStatus, formatUpdated } from './js/status.js';
-
-    const $ = (id) => document.getElementById(id);
-    const esc = (s) => s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-    /* "Undetected for" is counted from the date the admin panel saved when the product
-       went back to Undetected. Without that date nothing is shown: a number someone
-       typed in once is not a fact and would never count up. */
-    function daysSinceUndetected(status) {
-      if (status.cheatStatus !== 'undetected' || !status.undetectedSince) return null;
-      const since = new Date(status.undetectedSince).getTime();
-      if (Number.isNaN(since) || since > Date.now()) return null;
-      return Math.floor((Date.now() - since) / 86400000);
-    }
-
-    // ---- Exile RR: live from the admin panel ----
-    watchStatus((status, meta) => {
-      if (!meta) return statusUnavailable();
-
-      $('summaryBadge').className = 'status-badge ' + meta.cls;
-      $('summaryText').textContent = meta.sentence;
-      $('summaryBadge').hidden = false;
-      const updated = formatUpdated(status);
-      $('summaryUpdated').textContent = updated ? 'Last updated ' + updated : '';
-
-      $('rrBadge').className = 'status-badge ' + meta.cls;
-      $('rrBadgeText').textContent = meta.label;
-      $('rrBadge').hidden = false;
-      $('rrBadgeWait').hidden = true;
-
-      $('rrVersion').textContent = status.gameVersion || '—';
-
-      const days = daysSinceUndetected(status);
-      $('rrDays').textContent = days == null ? '—' : days + (days === 1 ? ' day' : ' days');
-      $('rrDays').classList.toggle('is-muted', days == null);
-    }, statusUnavailable);
-
-    function statusUnavailable() {
-      $('summaryBadge').hidden = true;
-      $('rrBadge').hidden = true;
-      $('rrBadgeWait').hidden = false;
-      $('rrVersion').textContent = '—';
-      $('rrDays').textContent = '—';
-      $('summaryUpdated').textContent = 'The status couldn’t be loaded. Refresh the page to try again.';
-    }
-
-    // ---- Update log ----
-    const SEVERITY = { resolved: 'Resolved', partial: 'Partial', major: 'Major' };
-    const log = $('statusLog');
-
-    getDocs(query(collection(db, 'incidents'), orderBy('date', 'desc'))).then(snap => {
-      if (snap.empty) {
-        log.innerHTML = '<p class="log-empty">No updates posted yet.</p>';
-        return;
-      }
-      log.innerHTML = snap.docs.map(d => {
-        const i = d.data();
-        const when = i.date ? new Date(i.date) : null;
-        const date = when && !Number.isNaN(when.getTime())
-          ? when.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-          : '';
-        const severity = SEVERITY[i.severity] ? i.severity : 'resolved';
-        return `<article class="log-item" data-severity="${severity}">
-          <header>
-            <h3>${esc(i.title)}</h3>
-            <time>${date}${date ? ' · ' : ''}${SEVERITY[severity]}</time>
-          </header>
-          ${i.desc ? `<p>${esc(i.desc)}</p>` : ''}
-        </article>`;
-      }).join('');
-    }).catch(() => {
-      log.innerHTML = '<p class="log-empty">The update log couldn’t be loaded. Refresh the page to try again.</p>';
-    });
-  </script>
+  <script type="module" src="js/status-page.js"></script>
   <script src="js/site.js"></script>
 </body>
 </html>

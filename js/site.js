@@ -85,6 +85,25 @@
     });
   });
 
+  // ---- Footer: the live Exile RR status, read only once the footer is close to the screen,
+  // so a page that doesn't otherwise need the database doesn't load it up front. ----
+  var footerStatus = document.querySelector('[data-footer-status]');
+  if (scriptUrl && footerStatus && 'IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      seen.disconnect();
+      import(new URL('status.js', scriptUrl).href).then(function (mod) {
+        mod.watchStatus(function (status, meta) {
+          if (!meta) { footerStatus.hidden = true; return; }
+          footerStatus.className = 'status-badge footer-status ' + meta.cls;
+          footerStatus.querySelector('[data-footer-status-text]').textContent = 'Exile RR: ' + meta.label;
+          footerStatus.hidden = false;
+        }, function () { footerStatus.hidden = true; });
+      }).catch(function () { /* no status line is better than a wrong one */ });
+    }, { rootMargin: '300px' });
+    seen.observe(footerStatus.closest('footer') || footerStatus.parentNode);   // a hidden element is never "on screen"
+  }
+
   // ---- Live chat: a button on every page; the box (js/chat.js) loads on the first press,
   // or at once from a ?chat=1 link. A page can opt out with <body data-no-chat>. ----
   if (scriptUrl && !document.body.hasAttribute('data-no-chat')) {
@@ -97,6 +116,7 @@
     launcher.type = 'button';
     launcher.className = 'chat-launcher';
     launcher.setAttribute('aria-expanded', 'false');
+    launcher.title = 'Live chat';
     launcher.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span>';
     document.body.appendChild(launcher);
 
