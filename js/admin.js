@@ -2198,13 +2198,17 @@ const STAFF_UI = {
     else setMsg($('custMsg'), keys.count ? `${keys.count} ${keys.count === 1 ? 'key' : 'keys'} on this account, below.` : 'No keys on this account.');
   },
   clearKeys: () => { cust.matches = []; cust.searched = ''; renderCustomers(); },
+  keyMatches: () => cust.matches,
+  actionLabel: (a) => STAFF_ACTION_LABELS[a] || a,
+  unitText,
+  keyHtml: (key) => keyHtml(key, esc),
   reloadStock: async () => { if (staffCan('stock.manage')) { await loadStock(); renderSelects(); renderStock(); renderOverview(); } }
 };
 
 /* Opens the account page for an account id (from the All accounts list). */
-export async function openAccount(uid) {
+export async function openAccount(uid, opts) {
   const tools = await accountPage();
-  if (tools) tools.openAccount(uid);
+  if (tools) tools.openAccount(uid, opts);
 }
 
 function readReason(form) {
