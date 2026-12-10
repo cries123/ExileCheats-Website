@@ -404,6 +404,20 @@ const handlers = {
     return {};
   },
 
+  // Linking Discord: a code is handed out; preview pretends it was typed in Discord at once,
+  // so the next /api/me shows the account as linked (see 'me').
+  'discord-link'({ action }) {
+    const state = load();
+    if (action === 'code') {
+      const code = Array.from({ length: 8 }, () => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 31)]).join('');
+      state.discord = { name: 'preview_player', linkedAt: new Date().toISOString() };
+      save(state);
+      return { code, expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString() };
+    }
+    if (action === 'unlink') { state.discord = null; save(state); return { unlinked: true }; }
+    fail('invalid', 'Unknown action.');
+  },
+
   // Sales totals: the preview customer's orders plus a fixed spread of sample sales over 90 days.
   'staff-sales'({ days }) {
     need('sales.view');

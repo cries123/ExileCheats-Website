@@ -23,6 +23,7 @@ import { createReviews } from './features/reviews.mjs';
 import { createModeration } from './features/moderation.mjs';
 import { createSetup } from './features/setup.mjs';
 import { createStatus } from './features/status.mjs';
+import { createLink } from './features/link.mjs';
 
 const { DISCORD_BOT_TOKEN, DISCORD_CHAT_CHANNEL_ID, CHAT_BOT_SECRET } = process.env;
 const SITE_URL = process.env.SITE_URL || 'https://exilecheats.net';
@@ -41,6 +42,7 @@ const client = new Client({
 
 const state = createState({ siteUrl: SITE_URL, secret: CHAT_BOT_SECRET });
 const reviews = createReviews(state);
+const link = createLink(state);
 const moderation = createModeration(state);
 const status = createStatus(state);
 const setup = createSetup(state, reviews, status);
@@ -95,6 +97,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
   try {
     // Settings missing (the website was unreachable at startup): try again now.
     if (!state.get(interaction.guildId)) await state.load(interaction.guildId).catch(() => {});
+    if (await link.route(interaction)) return;
     if (await reviews.route(interaction)) return;
     if (await moderation.route(interaction)) return;
     await setup.route(interaction);

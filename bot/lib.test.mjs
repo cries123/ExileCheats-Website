@@ -6,6 +6,7 @@ import { refusal, lockPlan, lockedEdit, restoreEdit, messageIdFrom } from './lib
 import { helpMessage } from './lib/help.mjs';
 import { callSite, unwrap } from './lib/site.mjs';
 import { COMMANDS } from './commands.mjs';
+import { linkReply } from './lib/link.mjs';
 
 test('durations', () => {
   assert.equal(parseDuration('10m'), 10 * MINUTE);
@@ -116,7 +117,7 @@ test('help shows staff commands only to those who can use them', () => {
 
 test('commands: names, permissions and option limits Discord accepts', () => {
   const names = COMMANDS.map(c => c.name);
-  assert.deepEqual(names, ['help', 'feedback', 'mute', 'unmute', 'kick', 'lock', 'unlock', 'review', 'setup']);
+  assert.deepEqual(names, ['help', 'feedback', 'link', 'mute', 'unmute', 'kick', 'lock', 'unlock', 'review', 'setup']);
   for (const c of COMMANDS) {
     assert.match(c.name, /^[a-z-]{1,32}$/);
     assert.ok(c.description.length <= 100, c.name);
@@ -191,4 +192,14 @@ test('Game Updated and Update Live from the right webhooks change the status', (
   assert.equal(webhookChange(msg('T', 'Game Updated', 65280), settings), null);
   assert.equal(webhookChange({ ...msg('T', 'Game Updated', 16711680), webhookId: null }, settings), null);
   assert.equal(webhookChange(msg('T', 'Game Updated', 16711680), {}), null);
+});
+
+test('/link: the command and what it answers', () => {
+  const link = COMMANDS.find(c => c.name === 'link');
+  assert.ok(link, 'the command is registered');
+  const code = link.options.find(o => o.name === 'code');
+  assert.equal(code.required, true);
+  assert.equal(code.max_length, 12);
+  assert.equal(linkReply({ linked: true, name: 'Alpha' }), 'Linked to **Alpha**. You can unlink it from your profile on the site.');
+  assert.equal(linkReply({ refused: 'expired' }), 'That code has expired or was already used. Get a new one on your profile.');
 });

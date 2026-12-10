@@ -18,6 +18,7 @@ const reason = { type: STRING, name: 'reason', description: 'Why (shown in the l
 export const COMMANDS = [
   { name: 'help', description: 'What this bot can do and how to leave a review' },
   { name: 'feedback', description: 'Review a product you bought and get a discount code' },
+  { name: 'link', description: 'Link this Discord account to your Exile Cheats account', dm_permission: false, options: [{ type: STRING, name: 'code', description: 'The code from your profile on the site', required: true, max_length: 12 }] },
   {
     name: 'mute', description: 'Time a member out', default_member_permissions: P.moderate, dm_permission: false,
     options: [member('Who to mute'), { type: STRING, name: 'duration', description: 'How long, like 10m, 2h, 3d (up to 28d)', required: true, max_length: 20 }, reason]
