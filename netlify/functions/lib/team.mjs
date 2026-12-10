@@ -14,9 +14,10 @@ const members = (db) => db.collection('staff_members');
       nothing until someone approves); Manager gains them and the approvals;
       an Owner role with every permission is added.
    3  Manager becomes exactly Support's permissions plus approving bans,
-      deletions and new keys (the owner's choice, 2026-12-08). */
-const ROLES_VERSION = 3;
-const MANAGER_EXTRAS = ['approve.bans', 'approve.accounts', 'approve.keys'];
+      deletions and new keys (the owner's choice, 2026-12-08).
+   4  Manager gains See sales (the owner's choice, 2026-12-10). */
+const ROLES_VERSION = 4;
+const MANAGER_EXTRAS = ['approve.bans', 'approve.accounts', 'approve.keys', 'sales.view'];
 const ADDED_IN_2 = {
   manager: ['accounts.ban', 'accounts.delete', 'keys.generate', 'approve.bans', 'approve.accounts', 'approve.keys'],
   support: ['accounts.ban', 'accounts.delete', 'keys.generate']
@@ -41,11 +42,18 @@ export async function upgradeRoles(db) {
       await roles(db).doc('owner').set({ name: owner.name, permissions: [...owner.permissions], createdAt: now });
     }
   }
-  if (!existing.empty) {
+  if (!existing.empty && version < 3) {
     const [support, manager] = await Promise.all([roles(db).doc('support').get(), roles(db).doc('manager').get()]);
     if (manager.exists) {
       const base = support.exists ? cleanList(support.data().permissions) : DEFAULT_ROLES.find(r => r.id === 'support').permissions;
       const permissions = cleanList([...base, ...MANAGER_EXTRAS]);
+      await manager.ref.update({ permissions });
+      await refreshRoleMembers(db, { id: 'manager', permissions });
+    }
+  } else if (!existing.empty && version < 4) {
+    const manager = await roles(db).doc('manager').get();
+    if (manager.exists) {
+      const permissions = cleanList([...cleanList(manager.data().permissions), 'sales.view']);
       await manager.ref.update({ permissions });
       await refreshRoleMembers(db, { id: 'manager', permissions });
     }

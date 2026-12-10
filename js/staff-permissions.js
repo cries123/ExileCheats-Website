@@ -42,7 +42,8 @@ export const PERMISSION_GROUPS = Object.freeze([
   },
   {
     id: 'store', label: 'Store', permissions: [
-      { id: 'orders.view', label: 'See orders', help: 'The order list and the overview’s sales figures.' },
+      { id: 'orders.view', label: 'See orders', help: 'The order list with customers’ emails and keys, and order counts.' },
+      { id: 'sales.view', label: 'See sales', help: 'Revenue totals, the revenue chart and best-selling plans. Totals only: no emails or keys.' },
       { id: 'orders.manage', label: 'Create orders and resend keys', help: 'Make an order by hand and resend a delivery email.' },
       { id: 'stock.manage', label: 'Manage key stock', help: 'Add keys to stock and remove unsold ones.' },
       { id: 'codes.manage', label: 'Manage discount codes', help: 'Create, change and turn off codes.' }
@@ -63,8 +64,9 @@ const SUPPORT = ['customers.view', 'keys.reset', 'keys.time', 'chat.answer', 'fo
 export const DEFAULT_ROLES = Object.freeze([
   { id: 'support', name: 'Support', permissions: [...SUPPORT] },
   { id: 'moderator', name: 'Moderator', permissions: ['forum.moderate', 'forum.ban'] },
-  // Support's work, plus approving (and doing directly) bans, deletions and new keys.
-  { id: 'manager', name: 'Manager', permissions: [...SUPPORT, 'approve.bans', 'approve.accounts', 'approve.keys'] },
+  // Support's work, plus approving (and doing directly) bans, deletions and new keys,
+  // and the sales figures (totals only, no orders).
+  { id: 'manager', name: 'Manager', permissions: [...SUPPORT, 'approve.bans', 'approve.accounts', 'approve.keys', 'sales.view'] },
   { id: 'owner', name: 'Owner', permissions: [...PERMISSIONS] }
 ]);
 
