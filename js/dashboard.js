@@ -11,7 +11,7 @@
    Hiding a page only tidies the menu: the server and the database
    rules check every staff action themselves.
    ============================================================ */
-import { isPreview, watchSession, signOutUser } from './forum-data.js';
+import { isPreview, watchSession, signOutUser, sectionSummary } from './forum-data.js';
 import { PERMISSIONS } from './staff-permissions.js';
 import { api } from './api.js';
 import { loadCatalog, money, planLabel } from './catalog.js';
@@ -413,6 +413,38 @@ function staffChangeLines(k, max) {
     .join('')}</ul>`;
 }
 
+/* ---- Games: art for each product, and the game picker ---- */
+const PRODUCT_ART = { 'exile-rr': 'assets/thumb-robrun.jpg', 'exile-fn': 'assets/thumb-fortnite.jpg', 'exile-apex': 'assets/thumb-apex.jpg' };
+const gameName = (id) => (catalog[id] && catalog[id].game) || '';
+const gameHead = (id, sub = '') => `
+  <div class="game-head">
+    ${PRODUCT_ART[id] ? `<img src="${PRODUCT_ART[id]}" alt="" width="34" height="34" loading="lazy">` : '<span class="game-head-blank" aria-hidden="true"></span>'}
+    <div><h3>${esc(productName(id))}</h3><p>${esc([gameName(id), sub].filter(Boolean).join(' · '))}</p></div>
+  </div>`;
+let gameFilter = null;   // a product id, or null for every game
+const shownProducts = () => ownedProducts().filter(id => !gameFilter || id === gameFilter);
+function gamePicker() {
+  const owned = ownedProducts();
+  if (owned.length < 2) { gameFilter = null; return ''; }
+  const chip = (id, label) => `<button type="button" class="game-chip${gameFilter === id ? ' is-on' : ''}" data-game="${id || ''}" aria-pressed="${gameFilter === id}">${id && PRODUCT_ART[id] ? `<img src="${PRODUCT_ART[id]}" alt="" width="20" height="20">` : ''}${esc(label)}</button>`;
+  return `<div class="game-picker" role="group" aria-label="Show one game">${chip(null, 'All games')}${owned.map(id => chip(id, productName(id))).join('')}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-game]');
+  if (!chip) return;
+  gameFilter = chip.dataset.game || null;
+  renderAll();
+});
+const ICON = {
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  order: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  help: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>'
+};
+const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
+
 /* The two ways to reach the team, worded the same everywhere on the dashboard. */
 const HELP_LINKS = 'post in the forum’s <a href="forum-section.html?s=support" class="text-link">Support section</a> or email <a href="mailto:support@exilecheats.net" class="text-link">support@exilecheats.net</a>.';
 const helpNote = (state) => (state.help ? ` If you think that’s a mistake, ${HELP_LINKS}` : '');
@@ -429,6 +461,7 @@ function accessRow(productId) {
   }
   return `
     <li class="ov-row">
+      ${PRODUCT_ART[productId] ? `<img class="ov-row-art" src="${PRODUCT_ART[productId]}" alt="" width="96" height="56" loading="lazy">` : ''}
       <div class="ov-row-main">
         <div class="ov-row-head">
           <h3>${esc(productName(productId))}</h3>
@@ -451,8 +484,8 @@ function renderOverview() {
   const fresh = keys.filter(k => k.state === 'unused').length;
   const products = ownedProducts();
 
-  // The menu counts keys you can use now; expired ones are still listed on the page.
-  const active = keys.filter(k => k.state === 'active' || k.state === 'unused').length;
+  // The menu counts running keys; the rest are still listed on the page.
+  const active = keys.filter(k => k.state === 'active').length;
   $('navKeys').textContent = active ? `${active} active` : String(keys.length);
   $('navKeys').title = `${active} active of ${keys.length}`;
   $('navKeys').hidden = !keys.length;
@@ -460,6 +493,7 @@ function renderOverview() {
   $('navOrders').hidden = !data.orders.length;
 
   if (!keys.length) {
+    $('overview').insertBefore($('dashStatus'), $('overviewBody'));
     $('overviewLead').textContent = 'There are no keys on this account yet.';
     $('overviewBody').innerHTML = `
       <div class="ov-start glass-card">
@@ -488,24 +522,60 @@ function renderOverview() {
       lastOrder && lastOrder.createdAt ? 'Last on ' + dayDate(lastOrder.createdAt) : 'Nothing bought here yet']
   ];
 
+  const tileIcons = ['key', 'download', 'order'];
+  // The status box lives in the right column; park it outside before redrawing so it isn't lost.
+  $('overview').insertBefore($('dashStatus'), $('overviewBody'));
   $('overviewBody').innerHTML = `
-    <div class="ov-tiles">
-      ${tiles.map(([href, label, value, sub]) => `
-        <a href="${href}" class="ov-tile glass-card">
-          <span>${esc(label)}</span>
-          <strong>${esc(value)}</strong>
-          <small>${esc(sub)}</small>
-        </a>`).join('')}
-    </div>
-    <div class="ov-access">
-      <h2>Your access</h2>
-      <ul class="ov-list glass-card">${products.map(accessRow).join('')}</ul>
-    </div>
-    <div class="ov-links">
-      <a href="#setup" class="ov-link glass-card"><strong>Setup guide</strong><span>The steps for your product, in order.</span></a>
-      <a href="status.html" class="ov-link glass-card"><strong>Status page</strong><span>Check it before every session.</span></a>
-      <a href="forum-section.html?s=support" class="ov-link glass-card"><strong>Support</strong><span>Ask in the forum’s Support section.</span></a>
+    ${gamePicker()}
+    <div class="ov-cols">
+      <div class="ov-main">
+        <div class="ov-tiles">
+          ${tiles.map(([href, label, value, sub], i) => `
+            <a href="${href}" class="ov-tile glass-card">
+              <span class="ov-tile-icon">${icon(tileIcons[i])}</span>
+              <span class="ov-tile-text"><span>${esc(label)}</span><strong>${esc(value)}</strong><small>${esc(sub)}</small></span>
+            </a>`).join('')}
+        </div>
+        <div class="ov-access">
+          <h2>Your access</h2>
+          <ul class="ov-list glass-card">${shownProducts().map(accessRow).join('')}</ul>
+        </div>
+        <div class="ov-links">
+          <a href="#setup" class="ov-link glass-card"><span class="ov-link-icon">${icon('book')}</span><span><strong>Setup guide</strong><span>The steps for your product, in order.</span></span><span class="ov-arrow" aria-hidden="true">→</span></a>
+          <a href="status.html" class="ov-link glass-card"><span class="ov-link-icon">${icon('pulse')}</span><span><strong>Status page</strong><span>Check it before every session.</span></span><span class="ov-arrow" aria-hidden="true">→</span></a>
+          <a href="forum-section.html?s=support" class="ov-link glass-card"><span class="ov-link-icon">${icon('help')}</span><span><strong>Support</strong><span>Forum or live chat.</span></span><span class="ov-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <aside class="ov-side" aria-label="News and status">
+        <div id="ovStatusSlot"></div>
+        <div class="ov-side-card glass-card" id="ovNews" hidden>
+          <h4>Latest news</h4>
+          <ul class="ov-news" id="ovNewsList"></ul>
+        </div>
+        <div class="ov-side-card ov-discord glass-card">
+          <h4>Discord</h4>
+          <p>Status alerts and quick help from the team.</p>
+          <a href="/discord" class="btn btn-discord btn-sm" target="_blank" rel="noopener">Join Discord</a>
+        </div>
+      </aside>
     </div>`;
+  // The status box sits in the right column.
+  $('ovStatusSlot').appendChild($('dashStatus'));
+  loadNews();
+}
+
+/* The forum's News section, newest first: three lines in the right column. */
+let newsCache = null;
+function loadNews() {
+  const paint = (items) => {
+    const box = $('ovNews');
+    if (!box || !items || !items.length) return;
+    $('ovNewsList').innerHTML = items.slice(0, 3).map(t => `
+      <li><a href="forum-thread.html?s=news&t=${encodeURIComponent(t.id)}">${esc(t.title)}</a><span>${esc(t.createdAt ? dayDate(t.createdAt) : '')}</span></li>`).join('');
+    box.hidden = false;
+  };
+  if (newsCache) return paint(newsCache);
+  sectionSummary('news').then(sum => { newsCache = sum.recent || []; paint(newsCache); }).catch(() => { /* no news box */ });
 }
 
 // ---- Your keys ----
@@ -585,10 +655,33 @@ function keyCard(k, index) {
     </article>`;
 }
 
+// Running keys first, then ones not started; ended keys fold away under each game.
+const KEY_RANK = { active: 0, unused: 1, unknown: 2, banned: 3, expired: 4 };
 function renderKeys() {
-  $('keyList').innerHTML = data.keys.length
-    ? data.keys.map(keyCard).join('')
-    : `<div class="forum-empty"><strong>No keys yet.</strong>Keys you buy here show up automatically. <a href="products.html" class="text-link">Buy now</a>, or link a key you already have below.</div>`;
+  if (!data.keys.length) {
+    $('keyList').innerHTML = `<div class="forum-empty"><strong>No keys yet.</strong>Keys you buy here show up automatically. <a href="products.html" class="text-link">Buy now</a>, or link a key you already have below.</div>`;
+    return;
+  }
+  const indexed = data.keys.map((k, i) => ({ k, i }));
+  const ids = [...new Set(data.keys.map(k => k.productId))].filter(id => !gameFilter || id === gameFilter);
+  $('keyList').innerHTML = gamePicker() + ids.map(id => {
+    const mine = indexed.filter(x => x.k.productId === id).sort((a, b) => (KEY_RANK[a.k.state] ?? 2) - (KEY_RANK[b.k.state] ?? 2));
+    const live = mine.filter(x => x.k.state !== 'expired');
+    const ended = mine.filter(x => x.k.state === 'expired');
+    const summary = [live.filter(x => x.k.state === 'active').length && `${live.filter(x => x.k.state === 'active').length} active`,
+      live.filter(x => x.k.state === 'unused').length && `${live.filter(x => x.k.state === 'unused').length} not started`,
+      ended.length && `${ended.length} expired`].filter(Boolean).join(', ');
+    return `
+      <section class="game-group">
+        ${gameHead(id, summary)}
+        ${live.map(x => keyCard(x.k, x.i)).join('')}
+        ${ended.length ? `
+          <details class="key-fold">
+            <summary><span>Show ${count(ended.length, 'expired key', 'expired keys')}</span><a href="products.html" class="btn btn-primary btn-sm">Buy more time</a></summary>
+            ${ended.map(x => keyCard(x.k, x.i)).join('')}
+          </details>` : ''}
+      </section>`;
+  }).join('');
 }
 
 // Put a key the server just answered with in place of the copy on the page (or add it on top).
@@ -696,7 +789,7 @@ async function refreshAfterLink(uid) {
 // ---- Downloads ----
 const downloadId = (d) => `${d.productId}:${d.kind || 'zip'}`;
 
-function downloadRow(d, index) {
+function downloadRow(d, index, { start = false } = {}) {
   const product = productName(d.productId);
   const loader = d.kind === 'loader';
   const name = loader ? product + ' loader' : product;
@@ -710,7 +803,7 @@ function downloadRow(d, index) {
   return `
     <li class="dl-row">
       <div class="dl-info">
-        <h3>${esc(name)}</h3>
+        <h3>${esc(name)}${start && d.kind === 'loader' ? ' <span class="dl-start">Start here</span>' : ''}</h3>
         <p class="dl-file">${esc(d.fileName)}</p>
         <p class="dl-facts">${facts.map(esc).join('<span aria-hidden="true"> · </span>')}</p>
       </div>
@@ -721,10 +814,27 @@ function downloadRow(d, index) {
     </li>`;
 }
 
+// Per game: the loader first, marked "Start here"; any other file under it, with when it's needed.
 function renderDownloads() {
-  $('downloadList').innerHTML = data.downloads.length
-    ? `<ul class="dl-list glass-card">${data.downloads.map(downloadRow).join('')}</ul>`
-    : '<div class="forum-empty">No downloads are available yet.</div>';
+  if (!data.downloads.length) {
+    $('downloadList').innerHTML = '<div class="forum-empty">No downloads are available yet.</div>';
+    return;
+  }
+  const indexed = data.downloads.map((d, i) => ({ d, i }));
+  const ids = [...new Set(data.downloads.map(d => d.productId))].filter(id => !gameFilter || id === gameFilter);
+  $('downloadList').innerHTML = gamePicker() + ids.map(id => {
+    const mine = indexed.filter(x => x.d.productId === id);
+    const main = mine.find(x => x.d.kind === 'loader') || mine[0];
+    const rest = mine.filter(x => x !== main);
+    return `
+      <section class="game-group">
+        ${gameHead(id)}
+        <ul class="dl-list glass-card dl-main">${downloadRow(main.d, main.i, { start: true })}</ul>
+        ${rest.length ? `
+          <p class="dl-also">Also available. Only needed if the loader can’t set things up for you:</p>
+          <ul class="dl-list glass-card">${rest.map(x => downloadRow(x.d, x.i)).join('')}</ul>` : ''}
+      </section>`;
+  }).join('');
 }
 
 // The server hands out a short-lived https address; preview mode hands out a link to this page itself.
@@ -774,7 +884,7 @@ function guideFor(product) {
     : '';
   return `
     <article class="guide dash-panel glass-card">
-      <h3>${esc(product.name)}</h3>
+      ${gameHead(product.id)}
       ${requirements || steps
         ? requirements + steps
         : `<p>Setup steps for ${esc(product.name)} haven’t been published yet.</p>`}
@@ -782,9 +892,9 @@ function guideFor(product) {
 }
 
 function renderGuide() {
-  const products = ownedProducts().map(id => catalog[id]).filter(Boolean);
+  const products = shownProducts().map(id => catalog[id]).filter(Boolean);
   $('guideList').innerHTML = products.length
-    ? products.map(guideFor).join('')
+    ? gamePicker() + products.map(guideFor).join('')
     : '<div class="forum-empty">The setup steps for your product show here once you have a key.</div>';
 }
 

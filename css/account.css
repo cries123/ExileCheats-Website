@@ -451,3 +451,76 @@
   .ov-row { grid-template-columns: 1fr; padding: 16px; }
   .ov-row-actions .btn { flex: 1 1 0; }
 }
+
+/* ============================================================
+   Refresh (Dec 2026): customer pages by game
+   ============================================================ */
+/* Game heading and picker */
+.game-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
+.game-head img, .game-head-blank { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex: none; background: var(--bg-tertiary); }
+.game-head h3 { font-size: 1.05rem; margin: 0; }
+.game-head p { font-size: 0.78rem; color: var(--text-tertiary); margin: 0; }
+.game-group + .game-group { margin-top: 28px; }
+.game-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.game-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 100px; border: 1px solid var(--border-glass-hover); background: transparent; color: var(--text-secondary); font: 500 0.8rem var(--font); cursor: pointer; }
+.game-chip img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; margin-left: -6px; }
+.game-chip.is-on { border-color: var(--red); color: var(--text-primary); background: var(--red-subtle); }
+
+/* Overview: two columns, cards with icons, link cards that look clickable */
+.ov-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.ov-side { display: flex; flex-direction: column; gap: 12px; }
+.ov-side .dash-status { margin: 0; flex-direction: column; align-items: flex-start; }
+.ov-side-card { padding: 16px 18px; }
+.ov-side-card h4 { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 10px; }
+.ov-side-card p { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px; }
+.ov-discord { background: linear-gradient(140deg, rgba(88, 101, 242, 0.18), transparent 70%), var(--bg-card); border-color: rgba(88, 101, 242, 0.35); }
+.ov-discord .btn { width: 100%; justify-content: center; }
+.ov-news { list-style: none; display: grid; }
+.ov-news li { padding: 8px 0; border-top: 1px solid var(--border-glass); font-size: 0.85rem; }
+.ov-news li:first-child { border-top: 0; padding-top: 0; }
+.ov-news a { color: var(--text-primary); }
+.ov-news a:hover { color: var(--red); }
+.ov-news span { display: block; font-size: 0.74rem; color: var(--text-tertiary); }
+.ov-tile { display: flex !important; flex-direction: row !important; align-items: center; gap: 14px; }
+.ov-tile-icon, .ov-link-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--red-subtle); border: 1px solid rgba(240, 68, 56, 0.25); color: var(--red); }
+.ov-tile-icon svg, .ov-link-icon svg { width: 18px; height: 18px; }
+.ov-tile-text { display: flex; flex-direction: column; min-width: 0; }
+.ov-link { display: flex !important; flex-direction: row !important; align-items: center; gap: 12px; transition: border-color 0.2s ease, transform 0.2s ease; }
+.ov-link:hover { border-color: var(--border-glass-hover); transform: translateY(-2px); }
+.ov-link-icon { width: 34px; height: 34px; background: var(--bg-tertiary); border-color: var(--border-glass); color: var(--text-secondary); }
+.ov-link > span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; }
+.ov-arrow { margin-left: auto; color: var(--text-tertiary); transition: transform 0.2s ease; }
+.ov-link:hover .ov-arrow { transform: translateX(3px); color: var(--text-primary); }
+.ov-row { align-items: center; }
+.ov-row-art { width: 96px; height: 56px; border-radius: 8px; object-fit: cover; flex: none; }
+
+/* Licenses: expired keys fold away */
+.key-fold { margin-top: 10px; border: 1px dashed var(--border-glass-hover); border-radius: var(--radius-lg); padding: 0 14px; }
+.key-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; cursor: pointer; color: var(--text-secondary); font-size: 0.88rem; list-style: none; }
+.key-fold > summary::-webkit-details-marker { display: none; }
+.key-fold > summary span::before { content: '▸ '; }
+.key-fold[open] > summary span::before { content: '▾ '; }
+.key-fold[open] { padding-bottom: 14px; }
+
+/* Downloads: one clear main download */
+.dl-main { border-color: rgba(240, 68, 56, 0.45) !important; background: linear-gradient(110deg, rgba(240, 68, 56, 0.1), transparent 60%), var(--bg-card) !important; }
+.dl-start { display: inline-block; vertical-align: 2px; margin-left: 6px; font: 700 0.62rem var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); border: 1px solid rgba(52, 194, 107, 0.35); border-radius: 4px; padding: 1px 6px; }
+.dl-also { font-size: 0.84rem; color: var(--text-secondary); margin: 12px 0 8px; padding-left: 12px; border-left: 2px solid var(--border-glass-hover); }
+
+@media (max-width: 1100px) { .ov-cols { grid-template-columns: 1fr; } }
+/* Phones: the overview's cards two per row */
+@media (max-width: 620px) {
+  .ov-tiles { grid-template-columns: 1fr 1fr !important; }
+  .ov-tile { flex-direction: column !important; align-items: flex-start; gap: 8px; padding: 12px !important; }
+  .ov-tile-icon { width: 32px; height: 32px; }
+  .ov-links { grid-template-columns: 1fr !important; }
+  .ov-row-art { display: none; }
+}
+.ov-side .dash-status p { flex: none; }
+.ov-main { display: grid; gap: 16px; min-width: 0; }
+.ov-row:has(.ov-row-art) { grid-template-columns: auto minmax(0, 1fr) auto; }
+@media (max-width: 620px) { .ov-row:has(.ov-row-art) { grid-template-columns: minmax(0, 1fr); } }
+.ov-tile-text strong { color: var(--text-primary); }
+.ov-tile-text > span { color: var(--text-tertiary); }
+/* Room under the last thing on the page, so the chat button never sits on top of it */
+body:not([data-staff]) .app-main { padding-bottom: 96px; }
