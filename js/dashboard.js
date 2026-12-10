@@ -11,7 +11,8 @@
    Hiding a page only tidies the menu: the server and the database
    rules check every staff action themselves.
    ============================================================ */
-import { isPreview, watchSession, signOutUser, sectionSummary } from './forum-data.js';
+import { isPreview, watchSession, signOutUser, sectionSummary, sendPasswordReset, deleteAccount } from './forum-data.js';
+import { createProfile } from './dashboard-profile.js';
 import { PERMISSIONS } from './staff-permissions.js';
 import { api } from './api.js';
 import { loadCatalog, money, planLabel } from './catalog.js';
@@ -101,6 +102,23 @@ function showStage(stage) {
   $('dashBody').hidden = stage !== 'ready';
 }
 
+// ---- Profile (js/dashboard-profile.js) ----
+let session = null;            // the signed-in member, as watchSession gave it
+const emptyProfile = () => ({ createdAt: null, discord: null, reviews: [], reviewCount: 0, reviewAverage: 0 });
+const profilePage = createProfile({
+  $, esc, api, dayDate, count, sendPasswordReset, deleteAccount, isPreview,
+  reload: async () => {
+    const me = await api('me');
+    if (!data) return;
+    data.profile = me.profile || emptyProfile();
+    renderProfile();
+  }
+});
+function renderProfile() {
+  if (!data || !session) return;
+  profilePage.render({ session, profile: data.profile, keys: data.keys, orders: data.orders, owned: ownedProducts().length });
+}
+
 // ---- Loading the account ----
 async function loadAccount() {
   const uid = loadedFor;
@@ -109,7 +127,7 @@ async function loadAccount() {
     const [products, me] = await Promise.all([loadCatalog(), api('me')]);
     if (loadedFor !== uid) return;   // signed out, or someone else signed in, while this was loading
     catalog = products;
-    data = { keys: me.keys, orders: me.orders, downloads: me.downloads };
+    data = { keys: me.keys, orders: me.orders, downloads: me.downloads, profile: me.profile || emptyProfile() };
     if (me.staff !== undefined) setAccess(me.staff, { fromServer: true });
     renderAll();
     showStage('ready');
@@ -127,7 +145,9 @@ async function loadAccount() {
 
 $('dashRetry').addEventListener('click', loadAccount);
 
+function setSession(s) { session = s; }
 function forgetAccount() {
+  profilePage.forget();
   loadedFor = null;
   data = null;
   keyNotes.clear();
@@ -139,6 +159,7 @@ function forgetAccount() {
 }
 
 function renderAll() {
+  renderProfile();
   renderOverview();
   renderKeys();
   renderDownloads();
@@ -284,7 +305,7 @@ watchStatus((status, meta) => {
 }, () => { $('navStatusDot').hidden = true; });
 
 // ---- The pages of the dashboard: one shows at a time ----
-const CUSTOMER_PAGES = ['overview', 'keys', 'downloads', 'setup', 'orders'];
+const CUSTOMER_PAGES = ['overview', 'keys', 'downloads', 'setup', 'orders', 'profile'];
 let openPage = null;
 let currentEmail = '';
 
@@ -782,7 +803,7 @@ async function refreshAfterLink(uid) {
     return;
   }
   if (loadedFor !== uid) return;
-  data = { keys: me.keys, orders: me.orders, downloads: me.downloads };
+  data = { keys: me.keys, orders: me.orders, downloads: me.downloads, profile: me.profile || emptyProfile() };
   renderAll();
 }
 
@@ -1029,6 +1050,7 @@ watchSession((session) => {
   }
   currentEmail = session.email || '';
   accessFor = session.uid;
+  setSession(session);
   setAccess(session.owner || (Array.isArray(session.permissions) && session.permissions.length)
     ? { owner: session.owner, permissions: session.permissions }
     : null);
