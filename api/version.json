@@ -1,6 +1,6 @@
 {
-  "version": "1.0.9",
+  "version": "1.1.0",
   "url": "https://exilecheats.net/downloads/ExileRR.exe",
   "hash": "",
-  "changelog": "Fixed SCM error 1072, service retry with randomized names"
+  "changelog": "Game wait polling - launch ExileRR before the game, it waits automatically"
 }
