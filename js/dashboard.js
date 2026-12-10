@@ -16,6 +16,7 @@ import { PERMISSIONS } from './staff-permissions.js';
 import { api } from './api.js';
 import { loadCatalog, money, planLabel } from './catalog.js';
 import { watchStatus, formatUpdated } from './status.js';
+import { keyHtml, installKeyReveal } from './key-mask.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -68,7 +69,8 @@ async function copyText(text) {
 // A value in a box with its own Copy button: license keys and setup commands.
 const copyButton = (text, what) =>
   `<button type="button" class="tool-btn" data-copy="${esc(text)}" aria-label="Copy ${esc(what)}">Copy</button>`;
-const keyBox = (key) => `<div class="key-box"><code>${esc(key)}</code>${copyButton(key, 'license key')}</div>`;
+// License keys are hidden until Show (js/key-mask.js); Copy works without showing them.
+const keyBox = (key) => `<div class="key-box">${keyHtml(key, esc)}</div>`;
 const note = (n) => n ? `<p class="${n.isError ? 'form-error' : 'form-note'}" role="${n.isError ? 'alert' : 'status'}">${esc(n.text)}</p>` : '';
 
 // ---- State ----
@@ -827,7 +829,10 @@ function renderStatus() {
   box.hidden = false;
 }
 
-// ---- Copy buttons (keys and setup commands), anywhere on the page ----
+// ---- Hidden keys: Show and Copy, anywhere on the page (the staff pages' keys too) ----
+installKeyReveal({ copy: copyText });
+
+// ---- Copy buttons (setup commands), anywhere on the page ----
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-copy]');
   if (!btn) return;

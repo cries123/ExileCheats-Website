@@ -21,6 +21,7 @@ import {
 } from './admin-db.js';
 import { api as callApi } from './api.js';
 import { DEFAULT_CATALOG, money, planLabel } from './catalog.js';
+import { keyHtml, maskKey } from './key-mask.js';
 
 // ---- Constants ----
 const DAY = 86400000;
@@ -1341,7 +1342,7 @@ function renderStock() {
   body.innerHTML = shown.map(k => {
     const available = k.status === 'available';
     return `<tr data-id="${esc(k.id)}">
-      <td data-label="Key"><button type="button" class="key-copy" data-action="copy-key" title="Copy this key">${esc(k.key)}</button></td>
+      <td data-label="Key">${keyHtml(k.key, esc)}</td>
       <td data-label="Product">${esc(productName(k.productId))}</td>
       <td data-label="Plan">${esc(planText(k.planId))}</td>
       <td data-label="Status"><span class="delivery-badge ${available ? 'available' : 'assigned'}">${available ? 'Available' : 'Assigned'}</span></td>
@@ -1503,7 +1504,7 @@ function renderOrders() {
     <td data-label="Product">${esc(productName(o.productId))}, ${esc(planText(o.planId, o.planDays))}</td>
     <td data-label="Price" class="cell-num">${esc(fmtMoney(o.price))}</td>
     <td data-label="Code" class="mono">${esc(o.discountCode) || '—'}</td>
-    <td data-label="Key">${o.key ? `<button type="button" class="key-copy" data-action="copy-key" title="Copy this key">${esc(o.key)}</button>` : '—'}</td>
+    <td data-label="Key">${o.key ? keyHtml(o.key, esc) : '—'}</td>
     <td data-label="Status">${orderBadge(o.status)}${o.emailError ? '<span class="cell-sub cell-warn">Email not sent</span>' : ''}</td>
     <td data-label=""><div class="table-actions"><button type="button" data-action="resend">Resend email</button></div></td>
   </tr>`).join('') || `<tr><td colspan="9" class="cell-empty">${state.orders.length ? 'No orders match.' : 'No orders yet. Use Create order when a customer has paid you directly.'}</td></tr>`;
@@ -1590,7 +1591,7 @@ async function createOrder() {
   resultText.classList.toggle('admin-note--ok', !emailFailed);
   resultText.classList.toggle('admin-note--warn', emailFailed);
   const keyBtn = $('orderResultKey');
-  keyBtn.textContent = order.key || 'No key returned';
+  keyBtn.textContent = order.key ? maskKey(order.key) + '  (press to copy)' : 'No key returned';
   keyBtn.dataset.key = order.key || '';
   keyBtn.disabled = !order.key;
   $('orderForm').hidden = true;
@@ -2032,8 +2033,7 @@ function custCard(match, i) {
         <span class="delivery-badge ${st.cls}">${st.label}</span>
       </header>
       <div class="cust-key">
-        <code class="key-text">${esc(k.key)}</code>
-        <button type="button" class="btn btn-ghost btn-sm" data-cust="copy">Copy</button>
+        ${keyHtml(k.key, esc)}
       </div>
       <dl class="cust-facts">${facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
       <div class="cust-actions" role="group" aria-label="Change this key"${actions.length ? '' : ' hidden'}>
