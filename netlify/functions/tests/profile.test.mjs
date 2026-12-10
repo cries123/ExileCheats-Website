@@ -79,3 +79,14 @@ test('deleting an account erases its Discord link, link codes and staff note', a
   assert.equal(w.db.read('staff_notes', 'cust-1'), undefined);
   assert.equal(w.db.all('discord_link_codes').filter(c => c.uid === 'cust-1').length, 0);
 });
+
+test('reviews left by the linked Discord account count on the profile, once each', async () => {
+  const { customer } = await setUp();
+  // A review whose order had no account (bought before signing up), left by the same Discord user
+  w.db._write('reviews/EX-AAAAAAA9', review(3, { uid: null }));
+  // One by another Discord user and no account: not theirs
+  w.db._write('reviews/EX-AAAAAAA8', review(2, { uid: null, discordUserId: '999999999999999999' }));
+  const p = (await call(me, '/api/me', { token: customer })).data.profile;
+  assert.equal(p.reviewCount, 3);
+  assert.equal(p.reviewAverage, 4);
+});

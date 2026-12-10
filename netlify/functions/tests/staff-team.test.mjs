@@ -244,3 +244,13 @@ test('roles version 4 gives an existing Manager role See sales, once', async () 
   await post(me, '/api/me', owner);
   assert.deepEqual(w.db._read('staff_roles/manager').permissions, ['customers.view'], 'the owner taking it away sticks');
 });
+
+test('roles version 4 gives an existing Owner role See sales too', async () => {
+  const { owner } = setUp();
+  w.db._write('staff_meta/roles', { version: 3 });
+  w.db._write('staff_roles/owner', { name: 'Owner', permissions: ['customers.view', 'orders.view'] });
+  w.db._write('staff_members/o-2', { email: 'o2@example.test', roleId: 'owner', grant: [], revoke: [], permissions: ['customers.view', 'orders.view'] });
+  await post(me, '/api/me', owner);
+  assert.ok(w.db._read('staff_roles/owner').permissions.includes('sales.view'));
+  assert.ok(w.db._read('staff_members/o-2').permissions.includes('sales.view'));
+});

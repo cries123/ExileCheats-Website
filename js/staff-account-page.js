@@ -83,12 +83,14 @@ export function showAccounts(accounts, query) {
 let tab = 'overview';     // overview | keys | orders | log
 let highlight = null;     // an order id to mark on the Orders tab (opened from Orders)
 let noteState = null;     // { text, kind } under the staff note
+let noteDraft = null;     // what is in the note box right now, kept across redraws (keys arriving, tabs)
 
 export async function openAccount(uid, { tab: wanted = 'overview', order = null } = {}) {
   const panel = $('acctPanel');
   tab = wanted;
   highlight = order;
   noteState = null;
+  noteDraft = null;
   showProfile(true);
   panel.innerHTML = `${backBar()}<div class="glass-card admin-card"><p class="admin-help">Loading the account…</p></div>`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -303,7 +305,7 @@ function renderPanel() {
         </section>
         <section class="glass-card admin-card sp-note">
           <h3>Staff notes</h3>
-          <textarea id="acctNote" maxlength="2000" rows="4" placeholder="Only staff see this. For example: asked for a refund on Dec 2, declined.">${ui.esc(note ? note.text : '')}</textarea>
+          <textarea id="acctNote" maxlength="2000" rows="4" placeholder="Only staff see this. For example: asked for a refund on Dec 2, declined.">${ui.esc(noteDraft ?? (note ? note.text : ''))}</textarea>
           <p class="sp-note-meta ${noteState && noteState.kind === 'error' ? 'is-error' : ''}" id="acctNoteMeta">${noteState ? ui.esc(noteState.text) : note ? `Last changed by ${ui.esc(note.by)} · ${ui.esc(ui.fmtDateTime(note.at))}` : 'Saved when you click away.'}</p>
         </section>
         <section class="glass-card admin-card sp-danger">
@@ -313,6 +315,7 @@ function renderPanel() {
       </aside>
     </div>`;
   const box = $('acctNote');
+  box.addEventListener('input', () => { noteDraft = box.value; });
   box.addEventListener('change', () => saveNote(box.value));
 }
 
@@ -323,7 +326,11 @@ async function saveNote(text) {
   $('acctNoteMeta').textContent = 'Saving…';
   const res = await ui.api('staff-note', { uid, text });
   if (!current || current.account.uid !== uid) return;
-  if (res.ok) { current.note = res.note; noteState = { text: res.note ? 'Saved.' : 'Note removed.', kind: 'ok' }; }
+  if (res.ok) {
+    current.note = res.note;
+    if (noteDraft === text) noteDraft = null;   // saved: the box shows the stored note again
+    noteState = { text: res.note ? 'Saved.' : 'Note removed.', kind: 'ok' };
+  }
   else noteState = { text: res.message || 'The note couldn’t be saved.', kind: 'error' };
   const meta = $('acctNoteMeta');
   meta.textContent = noteState.text;

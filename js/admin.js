@@ -1426,7 +1426,7 @@ function renderStock() {
   body.innerHTML = shown.map(k => {
     const available = k.status === 'available';
     return `<tr data-id="${esc(k.id)}">
-      <td data-label="Key">${keyHtml(k.key, esc)}</td>
+      <td data-label="Key">${keyHtml(k.key, esc, { compact: true })}</td>
       <td data-label="Product">${esc(productName(k.productId))}</td>
       <td data-label="Plan">${esc(planText(k.planId))}</td>
       <td data-label="Status"><span class="delivery-badge ${available ? 'available' : 'assigned'}">${available ? 'Available' : 'Assigned'}</span></td>
@@ -1588,7 +1588,7 @@ function renderOrders() {
     <td data-label="Product">${esc(productName(o.productId))}, ${esc(planText(o.planId, o.planDays))}</td>
     <td data-label="Price" class="cell-num">${esc(fmtMoney(o.price))}</td>
     <td data-label="Code" class="mono">${esc(o.discountCode) || '—'}</td>
-    <td data-label="Key">${o.key ? keyHtml(o.key, esc) : '—'}</td>
+    <td data-label="Key">${o.key ? keyHtml(o.key, esc, { compact: true }) : '—'}</td>
     <td data-label="Status">${orderBadge(o.status)}${o.emailError ? '<span class="cell-sub cell-warn">Email not sent</span>' : ''}</td>
     <td data-label="" class="cell-menu">${orderMenu(o)}</td>
   </tr>`).join('') || `<tr><td colspan="9" class="cell-empty">${state.orders.length ? 'No orders match.' : 'No orders yet. Use Create order when a customer has paid you directly.'}</td></tr>`;
@@ -1642,8 +1642,8 @@ function onOrdersClick(e) {
   const row = e.target.closest('tr[data-id]');
   if (!row) return;
   const id = row.dataset.id;
-  if (!btn) {   // a click on the row itself opens the customer
-    openOrderCustomer(state.orders.find(o => o.id === id));
+  if (!btn) {   // a click on the row itself opens the customer (rows that have one)
+    if (row.classList.contains('is-link')) openOrderCustomer(state.orders.find(o => o.id === id));
     return;
   }
   if (btn.dataset.action === 'menu') {
@@ -2245,7 +2245,7 @@ const STAFF_UI = {
   keyMatches: () => cust.matches,
   actionLabel: (a) => STAFF_ACTION_LABELS[a] || a,
   unitText,
-  keyHtml: (key) => keyHtml(key, esc),
+  keyHtml: (key) => keyHtml(key, esc, { compact: true }),
   reloadStock: async () => { if (staffCan('stock.manage')) { await loadStock(); renderSelects(); renderStock(); renderOverview(); } }
 };
 

@@ -3264,3 +3264,5 @@ body {
 .kmask .tool-btn:hover { border-color: var(--text-tertiary); }
 td .kmask { gap: 6px; }
 td .kmask-text { font-size: 0.75rem; white-space: nowrap; }
+.kmask--compact .kmask-text { white-space: nowrap; }
+.kmask--compact .tool-btn { padding: 3px 8px; font-size: 0.68rem; }

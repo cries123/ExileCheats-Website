@@ -19,11 +19,20 @@ export function maskKey(key) {
   return k.slice(0, 4) + '•'.repeat(Math.min(k.length - 8, 8)) + k.slice(-4);
 }
 
-/* esc: the page's HTML escaper. The key itself only goes in a data attribute. */
-export function keyHtml(key, esc, { copyLabel = 'Copy' } = {}) {
+/* For narrow table cells: 'EXILE…QF4XD'. */
+export function shortKey(key) {
+  const k = key == null ? '' : String(key);
+  const parts = k.split('-');
+  return parts.length >= 3 ? `${parts[0]}…${parts[parts.length - 1]}` : maskKey(k);
+}
+const hiddenText = (el) => (el.dataset.compact !== undefined ? shortKey(el.dataset.key) : maskKey(el.dataset.key));
+
+/* esc: the page's HTML escaper. The key itself only goes in a data attribute.
+   compact: the short form, for table cells. */
+export function keyHtml(key, esc, { copyLabel = 'Copy', compact = false } = {}) {
   if (!key) return '';
-  return `<span class="kmask" data-kmask data-key="${esc(key)}">` +
-    `<code class="kmask-text" data-key-text>${esc(maskKey(key))}</code>` +
+  return `<span class="kmask${compact ? ' kmask--compact' : ''}" data-kmask data-key="${esc(key)}"${compact ? ' data-compact' : ''}>` +
+    `<code class="kmask-text" data-key-text>${esc(compact ? shortKey(key) : maskKey(key))}</code>` +
     `<span class="kmask-actions">` +
     `<button type="button" class="tool-btn" data-key-show aria-label="Show the license key">Show</button>` +
     `<button type="button" class="tool-btn" data-key-copy aria-label="Copy the license key">${esc(copyLabel)}</button>` +
@@ -37,7 +46,7 @@ export function createRevealer({ setTimer = setTimeout, clearTimer = clearTimeou
   const hide = (el) => {
     if (open.has(el)) clearTimer(open.get(el));
     open.delete(el);
-    view.text(el, maskKey(el.dataset.key));
+    view.text(el, hiddenText(el));
     view.label(el, 'Show');
   };
   const show = (el) => {

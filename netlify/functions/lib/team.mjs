@@ -50,12 +50,15 @@ export async function upgradeRoles(db) {
       await manager.ref.update({ permissions });
       await refreshRoleMembers(db, { id: 'manager', permissions });
     }
-  } else if (!existing.empty && version < 4) {
-    const manager = await roles(db).doc('manager').get();
-    if (manager.exists) {
-      const permissions = cleanList([...cleanList(manager.data().permissions), 'sales.view']);
-      await manager.ref.update({ permissions });
-      await refreshRoleMembers(db, { id: 'manager', permissions });
+  }
+  if (!existing.empty && version < 4) {
+    // Manager gains See sales; the Owner role (saved with the list of its day) gets it too.
+    for (const id of version < 3 ? ['owner'] : ['manager', 'owner']) {
+      const role = await roles(db).doc(id).get();
+      if (!role.exists) continue;
+      const permissions = cleanList([...cleanList(role.data().permissions), 'sales.view']);
+      await role.ref.update({ permissions });
+      await refreshRoleMembers(db, { id, permissions });
     }
   }
   await metaRef.set({ version: ROLES_VERSION, upgradedAt: new Date() });

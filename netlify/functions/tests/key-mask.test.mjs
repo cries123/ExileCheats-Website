@@ -36,3 +36,10 @@ test('a revealed key hides itself again after 30 seconds', () => {
   r.toggle(el); r.toggle(el);
   assert.equal(el.textContent, 'EXILE-•••••-•••••-•••••-QF4XD', 'Hide masks it at once');
 });
+
+test('compact keys for tables: first and last group only', () => {
+  const html = keyHtml('EXILE-PRVW1-ACTIV-7K2M9-QF4XD', esc, { compact: true });
+  assert.match(html, />EXILE…QF4XD</);
+  assert.match(html, /data-key="EXILE-PRVW1-ACTIV-7K2M9-QF4XD"/, 'Show and Copy still use the whole key');
+  assert.match(html, /data-compact/);
+});

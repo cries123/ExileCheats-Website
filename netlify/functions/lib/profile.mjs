@@ -11,8 +11,16 @@ export const NOTE_MAX = 2000;
 
 /* The account's reviews that are still up, newest first, with the count and average. */
 export async function reviewsOf(db, uid) {
-  const snap = await db.collection('reviews').where('uid', '==', uid).get();
-  const list = snap.docs.map(d => d.data())
+  // Reviews of their own orders, plus any left by their linked Discord account (an order bought
+  // before they had an account here, say), each once.
+  const discord = await readDiscord(db, uid);
+  const [byAccount, byDiscord] = await Promise.all([
+    db.collection('reviews').where('uid', '==', uid).get(),
+    discord ? db.collection('reviews').where('discordUserId', '==', discord.id).get() : null
+  ]);
+  const docs = new Map();
+  for (const d of [...byAccount.docs, ...(byDiscord ? byDiscord.docs : [])]) docs.set(d.id, d);
+  const list = [...docs.values()].map(d => d.data())
     .filter(r => !r.removedAt && Number.isInteger(Number(r.stars)))
     .map(r => ({ stars: Number(r.stars), text: String(r.text || ''), product: String(r.productName || 'Exile'), createdAt: toIso(r.createdAt) }))
     .sort((a, b) => (Date.parse(b.createdAt || 0) || 0) - (Date.parse(a.createdAt || 0) || 0));
