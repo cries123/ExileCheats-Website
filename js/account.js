@@ -120,7 +120,8 @@ function render() {
     window.location.href = next || 'dashboard.html';
     return;
   }
-  renderOverview();
+  // Signed in with nothing to do here: their account settings live on their profile now.
+  window.location.replace('dashboard.html' + (isPreview ? '?preview=1' : '') + '#profile');
 }
 
 // ---- Signed out: sign in, create account, forgot password ----

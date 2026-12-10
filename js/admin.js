@@ -21,6 +21,7 @@ import {
 } from './admin-db.js';
 import { api as callApi } from './api.js';
 import { DEFAULT_CATALOG, money, planLabel } from './catalog.js';
+import { keyHtml, maskKey } from './key-mask.js';
 
 // ---- Constants ----
 const DAY = 86400000;
@@ -59,7 +60,8 @@ const state = {
   status: null,       // null = site/status does not exist
   incidents: [],
   legacyPlans: null,
-  errors: { catalog: '', stock: '', orders: '', codes: '', status: '', incidents: '' }
+  sales: null,
+  errors: { catalog: '', stock: '', orders: '', codes: '', status: '', incidents: '', sales: '' }
 };
 
 const editor = { id: null, draft: null, dirty: false };
@@ -241,7 +243,8 @@ async function loadAll(quiet = false) {
     if (staffCan('stock.manage')) loads.push(loadStock());
     if (staffCan('orders.view')) loads.push(loadOrders(true));
     if (staffCan('codes.manage')) loads.push(loadCodes());
-    if (staffCan('status.manage') || staffCan('orders.view')) loads.push(loadStatus());
+    if (staffCan('status.manage') || staffCan('orders.view') || staffCan('sales.view')) loads.push(loadStatus());
+    if (staffCan('sales.view')) loads.push(loadSales());
     if (staffCan('status.manage')) loads.push(loadIncidents());
     await Promise.all(loads);
     await findLegacyPlans();
@@ -378,8 +381,66 @@ async function findLegacyPlans() {
 function openModal(id) { document.getElementById(id).classList.add('visible'); }
 function closeModal(id) { document.getElementById(id).classList.remove('visible'); }
 
+// ---- Sales totals (See sales): from /api/staff-sales, totals only, never orders ----
+let salesDays = 30;
+async function loadSales(days = salesDays) {
+  salesDays = days;
+  state.errors.sales = '';
+  const res = await api('staff-sales', { days });
+  if (res.ok) state.sales = res;
+  else { state.sales = null; state.errors.sales = res.message || 'The sales totals couldn’t be loaded.'; }
+}
+
+function renderSales() {
+  if (!staffCan('sales.view')) return;
+  const s = state.sales;
+  document.querySelectorAll('[data-sales-days]').forEach(b => b.classList.toggle('is-on', Number(b.dataset.salesDays) === salesDays));
+  if (!s) {
+    for (const id of ['salesRevenue30', 'salesOrders30', 'salesRevenue7']) $(id).textContent = '—';
+    $('salesMsg').textContent = state.errors.sales || '';
+    $('salesBars').innerHTML = '';
+    $('salesPlans').innerHTML = '';
+    return;
+  }
+  $('salesMsg').textContent = '';
+  const t = s.totals;
+  const label = s.days === 30 ? '30 days' : `${s.days} days`;
+  document.querySelector('#salesRevenue30').closest('.stat-card').querySelector('.stat-label').textContent = `Revenue, last ${label}`;
+  document.querySelector('#salesOrders30').closest('.stat-card').querySelector('.stat-label').textContent = `Orders, last ${label}`;
+  $('salesRevenue30').textContent = fmtMoney(t.revenue);
+  const change = t.previousRevenue > 0 ? Math.round(((t.revenue - t.previousRevenue) / t.previousRevenue) * 100) : null;
+  $('salesRevenue30Sub').textContent = change == null ? `Nothing in the ${label} before` : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)}% vs the ${label} before`;
+  $('salesRevenue30Sub').className = 'stat-sub ' + (change == null ? '' : change >= 0 ? 'is-up' : 'is-down');
+  $('salesOrders30').textContent = String(t.orders);
+  $('salesOrders30Sub').textContent = t.orders ? `${fmtMoney(t.average)} average order` : 'No paid orders yet';
+  $('salesRevenue7').textContent = fmtMoney(s.last7.revenue);
+  $('salesRevenue7Sub').textContent = `${s.last7.orders} ${s.last7.orders === 1 ? 'order' : 'orders'}`;
+
+  const max = Math.max(...s.series.map(d => d.revenue), 0);
+  $('salesBars').innerHTML = s.series.map(d => {
+    const h = max ? Math.max(2, Math.round((d.revenue / max) * 100)) : 2;
+    const day = new Date(d.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return `<span class="sales-bar${d.revenue ? '' : ' is-zero'}" style="height:${h}%" title="${esc(day)} · ${esc(fmtMoney(d.revenue))} · ${d.orders} ${d.orders === 1 ? 'order' : 'orders'}"></span>`;
+  }).join('');
+  const first = s.series[0], last = s.series[s.series.length - 1];
+  const fmt = (d) => new Date(d.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  $('salesAxis').innerHTML = first ? `<span>${esc(fmt(first))}</span><span>Today</span>` : '';
+
+  const top = s.plans[0] ? s.plans[0].orders : 0;
+  $('salesPlans').innerHTML = s.plans.length
+    ? s.plans.map(p => `<li><span>${esc(p.name)}</span><span class="sales-plan-bar"><i style="width:${top ? Math.round((p.orders / top) * 100) : 0}%"></i></span><span>${p.orders} · ${esc(fmtMoney(p.revenue))}</span></li>`).join('')
+    : '<li class="cell-empty">No paid orders in this period.</li>';
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-sales-days]');
+  if (!btn) return;
+  busy(btn, async () => { await loadSales(Number(btn.dataset.salesDays)); renderSales(); });
+});
+
 function renderAll() {
   renderSelects();
+  renderSales();
   renderOverview();
   renderProductTabs();
   renderProductNotices();
@@ -413,6 +474,9 @@ function currentDaysUndetected(s) {
 }
 
 function renderOverview() {
+  const countsOnly = staffCan('orders.view') && !staffCan('sales.view');
+  document.querySelectorAll('[data-counts-only]').forEach(el => { el.hidden = !countsOnly; });
+  $('ordersLockNote').hidden = !(staffCan('sales.view') && !staffCan('orders.view'));
   $('overviewDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
   // Orders in the last 7 and 30 days
@@ -431,7 +495,8 @@ function renderOverview() {
     const total = inWindow.reduce((sum, o) => sum + (Number(o.price) || 0), 0);
     const incomplete = state.ordersMore && oldestLoadedOrder() >= cutoff;
     valueEl.textContent = inWindow.length + (incomplete ? '+' : '');
-    subEl.textContent = money(total) + ' total' + (incomplete ? ' so far loaded' : '');
+    // Money only with See sales (whose cards show it); here, counts only.
+    subEl.textContent = (staffCan('sales.view') ? money(total) + ' total' : 'orders') + (incomplete ? ' so far loaded' : '');
   }
 
   // Key stock
@@ -480,7 +545,8 @@ function renderOverview() {
     }
     summary.innerHTML = rows.join('') || '<tr><td colspan="4" class="cell-empty">No product has plans yet. Add plans under Products.</td></tr>';
 
-    if (low.length) {
+    // Only someone who can see the stock gets told it's low (otherwise the list above is empty, not short).
+    if (low.length && staffCan('stock.manage')) {
       lowNote.innerHTML = `<strong>Low stock.</strong> Fewer than ${LOW_STOCK} keys are available for:<ul>${low.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
       lowNote.hidden = false;
     } else {
@@ -637,6 +703,25 @@ function toDraft(p) {
 function setDirty(on) {
   editor.dirty = Boolean(on);
   $('productDirty').hidden = !editor.dirty;
+  if (!editor.dirty) dirtyTabs.clear();
+  else if (typeof productTab === 'string') dirtyTabs.add(productTab);   // changes are made on the tab that's open
+  $('productSaveBar').classList.toggle('is-dirty', editor.dirty);
+  $('productSaveText').textContent = editor.dirty ? 'Unsaved changes' : 'No unsaved changes';
+  document.querySelector('[data-action="discard-product"]').disabled = !editor.dirty;
+  document.querySelectorAll('[data-ptab-show]').forEach(b => { b.querySelector('i').hidden = !dirtyTabs.has(b.dataset.ptabShow); });
+}
+
+/* ---- Products editor in tabs: one part of the product at a time ---- */
+let productTab = 'details';
+const dirtyTabs = new Set();   // tabs with unsaved changes (a dot on the tab)
+function showProductTab(tab) {
+  productTab = tab;
+  document.querySelectorAll('#page-products [data-ptab]').forEach(card => { card.hidden = card.dataset.ptab !== tab; });
+  document.querySelectorAll('[data-ptab-show]').forEach(b => {
+    const on = b.dataset.ptabShow === tab;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
 }
 
 function openProduct(id) {
@@ -1341,7 +1426,7 @@ function renderStock() {
   body.innerHTML = shown.map(k => {
     const available = k.status === 'available';
     return `<tr data-id="${esc(k.id)}">
-      <td data-label="Key"><button type="button" class="key-copy" data-action="copy-key" title="Copy this key">${esc(k.key)}</button></td>
+      <td data-label="Key">${keyHtml(k.key, esc, { compact: true })}</td>
       <td data-label="Product">${esc(productName(k.productId))}</td>
       <td data-label="Plan">${esc(planText(k.planId))}</td>
       <td data-label="Status"><span class="delivery-badge ${available ? 'available' : 'assigned'}">${available ? 'Available' : 'Assigned'}</span></td>
@@ -1496,20 +1581,51 @@ function renderOrders() {
   const list = filteredOrders();
   $('orderCount').textContent = `${list.length} order${list.length === 1 ? '' : 's'}${state.ordersMore ? ' loaded so far' : ''}`;
 
-  body.innerHTML = list.map(o => `<tr data-id="${esc(o.id)}">
+  body.innerHTML = list.map(o => `<tr data-id="${esc(o.id)}" class="${o.uid && staffCan('customers.view') ? 'is-link' : ''}" title="${o.uid && staffCan('customers.view') ? 'Open the customer' : ''}">
     <td data-label="Order" class="mono">${esc(o.id)}${o.note ? `<span class="cell-sub">${esc(o.note)}</span>` : ''}</td>
     <td data-label="Date" class="mono">${esc(fmtDateTime(o.createdAt))}</td>
     <td data-label="Email"><span class="cell-email" title="${esc(o.email)}">${esc(o.email) || '—'}</span></td>
     <td data-label="Product">${esc(productName(o.productId))}, ${esc(planText(o.planId, o.planDays))}</td>
     <td data-label="Price" class="cell-num">${esc(fmtMoney(o.price))}</td>
     <td data-label="Code" class="mono">${esc(o.discountCode) || '—'}</td>
-    <td data-label="Key">${o.key ? `<button type="button" class="key-copy" data-action="copy-key" title="Copy this key">${esc(o.key)}</button>` : '—'}</td>
+    <td data-label="Key">${o.key ? keyHtml(o.key, esc, { compact: true }) : '—'}</td>
     <td data-label="Status">${orderBadge(o.status)}${o.emailError ? '<span class="cell-sub cell-warn">Email not sent</span>' : ''}</td>
-    <td data-label=""><div class="table-actions"><button type="button" data-action="resend">Resend email</button></div></td>
+    <td data-label="" class="cell-menu">${orderMenu(o)}</td>
   </tr>`).join('') || `<tr><td colspan="9" class="cell-empty">${state.orders.length ? 'No orders match.' : 'No orders yet. Use Create order when a customer has paid you directly.'}</td></tr>`;
 
   foot.hidden = !state.ordersMore;
   $('ordersFootText').textContent = state.ordersMore ? `The newest ${state.orders.length} orders are loaded. Search only looks through these.` : '';
+}
+
+/* The row's actions, behind a "⋯" button: only those this staff member can use. */
+function orderMenu(o) {
+  const items = [
+    staffCan('orders.manage') ? '<button type="button" role="menuitem" data-action="resend">Resend key email</button>' : '',
+    o.key ? '<button type="button" role="menuitem" data-action="copy-key">Copy key</button>' : '',
+    o.uid && staffCan('customers.view') ? '<button type="button" role="menuitem" data-action="open-customer">Open customer</button>' : ''
+  ].filter(Boolean);
+  if (!items.length) return '';
+  return `<div class="row-menu">
+    <button type="button" class="row-menu-btn" data-action="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for order ${esc(o.id)}">⋯</button>
+    <div class="row-menu-list" role="menu" hidden>${items.join('')}</div>
+  </div>`;
+}
+function closeRowMenus(except = null) {
+  document.querySelectorAll('.row-menu-list').forEach(list => {
+    if (list === except) return;
+    list.hidden = true;
+    list.previousElementSibling.setAttribute('aria-expanded', 'false');
+  });
+}
+document.addEventListener('click', (e) => { if (!e.target.closest('.row-menu')) closeRowMenus(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRowMenus(); });
+
+/* Opens the customer's profile on its Orders tab, with this order marked. */
+function openOrderCustomer(order) {
+  if (!order) return;
+  if (!order.uid || !staffCan('customers.view')) { toast('This order isn’t linked to an account.', true); return; }
+  window.location.hash = '#customers';
+  openAccount(order.uid, { tab: 'orders', order: order.id });
 }
 
 async function resendDelivery(orderId) {
@@ -1521,11 +1637,24 @@ async function resendDelivery(orderId) {
 }
 
 function onOrdersClick(e) {
+  if (e.target.closest('[data-kmask]')) return;   // Show / Copy on the key: handled by js/key-mask.js
   const btn = e.target.closest('button[data-action]');
-  if (!btn) return;
-  const row = btn.closest('tr[data-id]');
+  const row = e.target.closest('tr[data-id]');
   if (!row) return;
   const id = row.dataset.id;
+  if (!btn) {   // a click on the row itself opens the customer (rows that have one)
+    if (row.classList.contains('is-link')) openOrderCustomer(state.orders.find(o => o.id === id));
+    return;
+  }
+  if (btn.dataset.action === 'menu') {
+    const list = btn.nextElementSibling;
+    closeRowMenus(list);
+    list.hidden = !list.hidden;
+    btn.setAttribute('aria-expanded', String(!list.hidden));
+    return;
+  }
+  closeRowMenus();
+  if (btn.dataset.action === 'open-customer') { openOrderCustomer(state.orders.find(o => o.id === id)); return; }
   if (btn.dataset.action === 'copy-key') {
     const order = state.orders.find(o => o.id === id);
     if (order) copyKey(order.key);
@@ -1590,7 +1719,7 @@ async function createOrder() {
   resultText.classList.toggle('admin-note--ok', !emailFailed);
   resultText.classList.toggle('admin-note--warn', emailFailed);
   const keyBtn = $('orderResultKey');
-  keyBtn.textContent = order.key || 'No key returned';
+  keyBtn.textContent = order.key ? maskKey(order.key) + '  (press to copy)' : 'No key returned';
   keyBtn.dataset.key = order.key || '';
   keyBtn.disabled = !order.key;
   $('orderForm').hidden = true;
@@ -2032,8 +2161,7 @@ function custCard(match, i) {
         <span class="delivery-badge ${st.cls}">${st.label}</span>
       </header>
       <div class="cust-key">
-        <code class="key-text">${esc(k.key)}</code>
-        <button type="button" class="btn btn-ghost btn-sm" data-cust="copy">Copy</button>
+        ${keyHtml(k.key, esc)}
       </div>
       <dl class="cust-facts">${facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
       <div class="cust-actions" role="group" aria-label="Change this key"${actions.length ? '' : ' hidden'}>
@@ -2114,13 +2242,17 @@ const STAFF_UI = {
     else setMsg($('custMsg'), keys.count ? `${keys.count} ${keys.count === 1 ? 'key' : 'keys'} on this account, below.` : 'No keys on this account.');
   },
   clearKeys: () => { cust.matches = []; cust.searched = ''; renderCustomers(); },
+  keyMatches: () => cust.matches,
+  actionLabel: (a) => STAFF_ACTION_LABELS[a] || a,
+  unitText,
+  keyHtml: (key) => keyHtml(key, esc, { compact: true }),
   reloadStock: async () => { if (staffCan('stock.manage')) { await loadStock(); renderSelects(); renderStock(); renderOverview(); } }
 };
 
 /* Opens the account page for an account id (from the All accounts list). */
-export async function openAccount(uid) {
+export async function openAccount(uid, opts) {
   const tools = await accountPage();
-  if (tools) tools.openAccount(uid);
+  if (tools) tools.openAccount(uid, opts);
 }
 
 function readReason(form) {
@@ -2318,8 +2450,19 @@ function wire() {
   // Products
   const productsPage = document.querySelector('.admin-page[id="page-products"]');
   productsPage.addEventListener('input', (e) => {
-    if (!e.target.closest('#downloadCard') && !e.target.closest('#updateCard')) setDirty(true);
+    if (e.target.closest('#downloadCard') || e.target.closest('#updateCard')) return;
+    const card = e.target.closest('[data-ptab]');
+    if (card) dirtyTabs.add(card.dataset.ptab);
+    setDirty(true);
   });
+  productsPage.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-ptab-show]');
+    if (tab) showProductTab(tab.dataset.ptabShow);
+  });
+  productsPage.querySelector('[data-action="discard-product"]').addEventListener('click', () => {
+    if (editor.id && confirm('Discard your unsaved changes to this product?')) openProduct(editor.id);
+  });
+  showProductTab(productTab);
   productsPage.querySelectorAll('[data-action="save-product"]').forEach(btn => {
     btn.addEventListener('click', () => busy(btn, saveProduct));
   });

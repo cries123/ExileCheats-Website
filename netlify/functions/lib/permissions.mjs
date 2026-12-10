@@ -16,7 +16,7 @@ export const PERMISSIONS = Object.freeze([
   'accounts.ban', 'accounts.delete', 'keys.generate',
   'approve.bans', 'approve.accounts', 'approve.keys', 'approve.time',
   'forum.moderate', 'forum.ban',
-  'orders.view', 'orders.manage', 'stock.manage', 'codes.manage',
+  'orders.view', 'sales.view', 'orders.manage', 'stock.manage', 'codes.manage',
   'products.manage', 'status.manage'
 ]);
 const KNOWN = new Set(PERMISSIONS);
@@ -25,8 +25,9 @@ const SUPPORT = ['customers.view', 'keys.reset', 'keys.time', 'chat.answer', 'fo
 export const DEFAULT_ROLES = Object.freeze([
   { id: 'support', name: 'Support', permissions: [...SUPPORT] },
   { id: 'moderator', name: 'Moderator', permissions: ['forum.moderate', 'forum.ban'] },
-  // Support's work, plus approving (and doing directly) bans, deletions and new keys.
-  { id: 'manager', name: 'Manager', permissions: [...SUPPORT, 'approve.bans', 'approve.accounts', 'approve.keys'] },
+  // Support's work, plus approving (and doing directly) bans, deletions and new keys,
+  // and the sales figures (totals only, no orders).
+  { id: 'manager', name: 'Manager', permissions: [...SUPPORT, 'approve.bans', 'approve.accounts', 'approve.keys', 'sales.view'] },
   { id: 'owner', name: 'Owner', permissions: [...PERMISSIONS] }
 ]);
 

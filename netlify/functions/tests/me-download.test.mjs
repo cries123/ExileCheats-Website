@@ -34,7 +34,7 @@ test("me returns the caller's keys, orders (newest first) and downloads, in the 
   const token = w.auth.addUser({ uid: 'u1', email: 'u1@example.test' });
   const { status, data } = await call(me, '/api/me', { token });
   assert.equal(status, 200);
-  assert.deepEqual(Object.keys(data).sort(), ['downloads', 'keys', 'ok', 'orders', 'staff']);
+  assert.deepEqual(Object.keys(data).sort(), ['downloads', 'keys', 'ok', 'orders', 'profile', 'staff']);
   assert.equal(data.staff, null);
 
   assert.deepEqual(data.keys.map(k => k.key), [ACTIVE, EXPIRED]);

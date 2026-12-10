@@ -3255,3 +3255,14 @@ body {
 .side-discord { background: linear-gradient(140deg, rgba(88, 101, 242, 0.18), transparent 70%), var(--bg-card); border-color: rgba(88, 101, 242, 0.35); }
 .side-discord .btn { width: 100%; justify-content: center; }
 @media (max-width: 640px) { .forum-latest.has-post .avatar { display: none; } }
+
+/* ---- Hidden license keys (js/key-mask.js) ---- */
+.kmask { display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%; }
+.kmask-text { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 0.82rem; letter-spacing: 0.02em; overflow-wrap: anywhere; color: var(--text-primary); }
+.kmask-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.kmask .tool-btn { padding: 4px 10px; font-size: 0.72rem; border: 1px solid var(--border-glass-hover); border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); cursor: pointer; font-family: var(--font-head); font-weight: 600; }
+.kmask .tool-btn:hover { border-color: var(--text-tertiary); }
+td .kmask { gap: 6px; }
+td .kmask-text { font-size: 0.75rem; white-space: nowrap; }
+.kmask--compact .kmask-text { white-space: nowrap; }
+.kmask--compact .tool-btn { padding: 3px 8px; font-size: 0.68rem; }

@@ -6,6 +6,7 @@
    server straight away. Everyone sees their own requests and the answer.
    Uses /api/staff-approvals.
    ============================================================ */
+import { maskKey } from './key-mask.js';
 import { api } from './api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,7 +33,7 @@ function who(r) {
   if (!r.target) return '';
   const t = r.target;
   const name = t.name ? `${t.name}${t.email ? ` (${t.email})` : ''}` : (t.email || '');
-  return name ? `<p class="appr-meta">For ${esc(name)}${t.key ? `, key ${esc(t.key)}` : ''}</p>` : '';
+  return name ? `<p class="appr-meta">For ${esc(name)}${t.key ? `, key ${esc(maskKey(t.key))}` : ''}</p>` : '';
 }
 
 function item(r, { decide = false, mine = false } = {}) {

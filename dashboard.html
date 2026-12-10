@@ -72,13 +72,16 @@
       <div class="app-user">
         <span class="panel-avatar" id="dashAvatar" aria-hidden="true"></span>
         <div class="panel-user-text">
-          <span class="app-user-line"><strong id="dashName"></strong><span class="admin-tag app-role" id="rolePill" hidden></span></span>
+          <span class="app-user-line"><strong id="dashName"></strong></span>
           <span id="dashEmail"></span>
+          <span class="admin-tag app-role" id="rolePill" hidden></span>
         </div>
       </div>
 
       <nav class="sidebar-nav" aria-label="Dashboard">
-        <div class="sidebar-nav-label">Your account</div>
+        <div class="nav-group" data-group="account">
+        <button type="button" class="sidebar-nav-label nav-group-head" data-group-toggle="account" aria-expanded="true"><span>Your account</span><small class="nav-group-sub" hidden>6 pages</small><svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nav-group-items">
           <a class="sidebar-nav-item" href="#overview" data-route="overview">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
             <span>Overview</span>
@@ -101,13 +104,39 @@
             <span>Order history</span>
             <span class="app-count" id="navOrders" hidden></span>
           </a>
-          <a class="sidebar-nav-item" href="account.html">
+          <a class="sidebar-nav-item" href="#profile" data-route="profile">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span>Account settings</span>
+            <span>Profile</span>
           </a>
+        </div>
+        </div>
 
-        <div class="app-nav-group" data-nav-group hidden>
-          <div class="sidebar-nav-label">Shop</div>
+        <div class="nav-group" data-group="links">
+        <button type="button" class="sidebar-nav-label nav-group-head" data-group-toggle="links" aria-expanded="true"><span>Quick links</span><small class="nav-group-sub" hidden></small><svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nav-group-items">
+          <a class="sidebar-nav-item" href="products.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span>Store · buy more time</span>
+          </a>
+          <a class="sidebar-nav-item" href="status.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>Status</span>
+            <span class="nav-live-dot" id="navStatusDot" hidden></span>
+          </a>
+          <a class="sidebar-nav-item" href="forum.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Forum</span>
+          </a>
+          <a class="sidebar-nav-item" href="forum-section.html?s=support">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>
+            <span>Support</span>
+          </a>
+        </div>
+        </div>
+
+        <div class="app-nav-group nav-group" data-nav-group data-group="shop" hidden>
+          <button type="button" class="sidebar-nav-label nav-group-head" data-group-toggle="shop" aria-expanded="true"><span>Shop</span><small class="nav-group-sub" hidden></small><svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav-group-items">
           <a class="sidebar-nav-item" href="#sales" data-route="sales">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             <span>Sales</span>
@@ -137,10 +166,12 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
             <span>Discount codes</span>
           </a>
+          </div>
         </div>
 
-        <div class="app-nav-group" data-nav-group hidden>
-          <div class="sidebar-nav-label">Site</div>
+        <div class="app-nav-group nav-group" data-nav-group data-group="site" hidden>
+          <button type="button" class="sidebar-nav-label nav-group-head" data-group-toggle="site" aria-expanded="true"><span>Site</span><small class="nav-group-sub" hidden></small><svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav-group-items">
           <a class="sidebar-nav-item" href="#site-status" data-route="site-status">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             <span>Status</span>
@@ -149,10 +180,12 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>
             <span>Emails</span>
           </a>
+          </div>
         </div>
 
-        <div class="app-nav-group" data-nav-group hidden>
-          <div class="sidebar-nav-label">Team</div>
+        <div class="app-nav-group nav-group" data-nav-group data-group="team" hidden>
+          <button type="button" class="sidebar-nav-label nav-group-head" data-group-toggle="team" aria-expanded="true"><span>Team</span><small class="nav-group-sub" hidden></small><svg class="nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav-group-items">
           <a class="sidebar-nav-item" href="#approvals" data-route="approvals">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             <span>Approvals</span>
@@ -162,8 +195,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span>Staff</span>
           </a>
+          </div>
         </div>
       </nav>
+      <div class="nav-fade" id="navFade" hidden>more below ↓</div>
 
       <div class="sidebar-foot">
         <a class="sidebar-nav-item" href="index.html" title="Back to site" aria-label="Back to site">
@@ -213,6 +248,7 @@
 
         <section class="dash-section" id="overview" aria-labelledby="overviewTitle">
           <div class="dash-section-head">
+            <p class="crumb">Dashboard</p>
             <h1 id="overviewTitle">Dashboard</h1>
             <p id="overviewLead"></p>
           </div>
@@ -220,8 +256,18 @@
           <div id="overviewBody"></div>
         </section>
 
+        <section class="dash-section" id="profile" aria-labelledby="profileTitle" hidden>
+          <div class="dash-section-head">
+            <p class="crumb">Dashboard</p>
+            <h2 id="profileTitle">Profile</h2>
+            <p>Your account, your Discord and your settings.</p>
+          </div>
+          <div id="profileBody"></div>
+        </section>
+
         <section class="dash-section" id="keys" aria-labelledby="keysTitle" hidden>
           <div class="dash-section-head">
+            <p class="crumb">Dashboard</p>
             <h2 id="keysTitle">Licenses</h2>
             <p>Every license key on this account. Paste a key into the loader the first time it asks.</p>
           </div>
@@ -242,6 +288,7 @@
 
         <section class="dash-section" id="downloads" aria-labelledby="downloadsTitle" hidden>
           <div class="dash-section-head">
+            <p class="crumb">Dashboard</p>
             <h2 id="downloadsTitle">Downloads</h2>
             <p>The latest build of each product you have a key for.</p>
           </div>
@@ -250,6 +297,7 @@
 
         <section class="dash-section" id="setup" aria-labelledby="setupTitle" hidden>
           <div class="dash-section-head">
+            <p class="crumb">Dashboard</p>
             <h2 id="setupTitle">Setup guide</h2>
             <p>Follow the steps in order the first time you set up.</p>
           </div>
@@ -258,6 +306,7 @@
 
         <section class="dash-section" id="orders" aria-labelledby="ordersTitle" hidden>
           <div class="dash-section-head">
+            <p class="crumb">Dashboard</p>
             <h2 id="ordersTitle">Order history</h2>
             <p>What you bought on this site, newest first.</p>
           </div>
@@ -273,20 +322,36 @@
         <!-- ===== Sales (orders.view) ===== -->
         <div class="admin-page" id="page-sales" data-page-route="sales">
           <div class="admin-topbar">
-            <h1>Sales</h1>
+            <div class="topbar-title"><p class="crumb">Shop</p><h1>Sales</h1></div>
             <div class="admin-topbar-actions">
               <span class="admin-date" id="overviewDate"></span>
               <button type="button" class="btn btn-ghost btn-sm" id="overviewRefreshBtn">Refresh</button>
             </div>
           </div>
 
+          <!-- Money (See sales, from /api/staff-sales, totals only) or, with only See orders, order counts -->
           <div class="stats-row">
-            <div class="stat-card glass-card">
+            <div class="stat-card glass-card" data-needs="sales.view">
+              <div class="stat-label">Revenue, last 30 days</div>
+              <div class="stat-value" id="salesRevenue30">—</div>
+              <div class="stat-sub" id="salesRevenue30Sub"></div>
+            </div>
+            <div class="stat-card glass-card" data-needs="sales.view">
+              <div class="stat-label">Orders, last 30 days</div>
+              <div class="stat-value" id="salesOrders30">—</div>
+              <div class="stat-sub" id="salesOrders30Sub"></div>
+            </div>
+            <div class="stat-card glass-card" data-needs="sales.view">
+              <div class="stat-label">Revenue, last 7 days</div>
+              <div class="stat-value" id="salesRevenue7">—</div>
+              <div class="stat-sub" id="salesRevenue7Sub"></div>
+            </div>
+            <div class="stat-card glass-card" data-counts-only hidden>
               <div class="stat-label">Orders, last 7 days</div>
               <div class="stat-value" id="statOrders7">—</div>
               <div class="stat-sub" id="statOrders7Sub"></div>
             </div>
-            <div class="stat-card glass-card">
+            <div class="stat-card glass-card" data-counts-only hidden>
               <div class="stat-label">Orders, last 30 days</div>
               <div class="stat-value" id="statOrders30">—</div>
               <div class="stat-sub" id="statOrders30Sub"></div>
@@ -301,6 +366,25 @@
               <div class="stat-value stat-value--badge" id="statStatus">—</div>
               <div class="stat-sub" id="statStatusSub"></div>
             </div>
+          </div>
+
+          <div class="glass-card sales-chart" data-needs="sales.view">
+            <div class="sales-chart-head">
+              <h2>Revenue per day</h2>
+              <div class="seg" role="group" aria-label="How many days">
+                <button type="button" data-sales-days="7">7 days</button>
+                <button type="button" data-sales-days="30" class="is-on">30 days</button>
+                <button type="button" data-sales-days="90">90 days</button>
+              </div>
+            </div>
+            <div class="sales-bars" id="salesBars" role="img" aria-label="Revenue per day"></div>
+            <div class="sales-axis" id="salesAxis"></div>
+            <p class="admin-msg" id="salesMsg" role="status"></p>
+          </div>
+
+          <div class="glass-card sales-plans" data-needs="sales.view">
+            <h2>Best-selling plans</h2>
+            <ul id="salesPlans"></ul>
           </div>
 
           <div class="admin-note admin-note--warn" id="lowStockNote" hidden></div>
@@ -322,7 +406,9 @@
             </div>
           </div>
 
-          <div class="admin-section">
+          <div class="admin-note sales-lock" id="ordersLockNote" hidden>The order list and customers’ emails need the “See orders” permission. Ask the owner if you need them.</div>
+
+          <div class="admin-section" data-needs="orders.view">
             <div class="admin-section-header">
               <h2>Recent orders</h2>
               <a class="btn btn-ghost btn-sm" href="#all-orders">View all</a>
@@ -343,7 +429,7 @@
         <!-- ===== Customers: look up a key, change it in KeyAuth ===== -->
         <div class="admin-page" id="page-customers" data-page-route="customers">
           <div class="admin-topbar">
-            <h1>Customers</h1>
+            <div class="topbar-title"><p class="crumb">Shop</p><h1>Customers</h1></div>
           </div>
 
           <div class="admin-note admin-note--warn" id="keyauthNotice" hidden>KeyAuth isn’t connected yet. These tools start working once the seller key is added in Netlify (KEYAUTH_SELLER_KEY).</div>
@@ -419,7 +505,7 @@
         <!-- ===== Products ===== -->
         <div class="admin-page" id="page-chats" data-page-route="chats">
           <div class="admin-topbar">
-            <h1>Live chats</h1>
+            <div class="topbar-title"><p class="crumb">Shop</p><h1>Live chats</h1></div>
             <button type="button" class="btn btn-ghost btn-sm" id="chatsRefresh">Refresh</button>
           </div>
           <p class="admin-help">Every customer chat, newest first. Replies are written in the customer’s thread in the staff chat channel; this page is for reading back.</p>
@@ -432,7 +518,7 @@
 
         <div class="admin-page" id="page-products" data-page-route="products">
           <div class="admin-topbar">
-            <h1>Products</h1>
+            <div class="topbar-title"><p class="crumb">Shop</p><h1>Products</h1></div>
             <div class="admin-topbar-actions">
               <span class="dirty-flag" id="productDirty" hidden>Unsaved changes</span>
               <button type="button" class="btn btn-primary btn-sm" data-action="save-product">Save product</button>
@@ -441,11 +527,20 @@
 
           <div class="admin-tabs" id="productTabs" role="tablist" aria-label="Product"></div>
 
+          <div class="ptab-bar" id="productSectionTabs" role="tablist" aria-label="Part of the product">
+            <button type="button" role="tab" data-ptab-show="details" class="is-on" aria-selected="true">Details<i hidden></i></button>
+            <button type="button" role="tab" data-ptab-show="plans" aria-selected="false">Plans &amp; prices<i hidden></i></button>
+            <button type="button" role="tab" data-ptab-show="reqs" aria-selected="false">Requirements<i hidden></i></button>
+            <button type="button" role="tab" data-ptab-show="steps" aria-selected="false">Setup steps<i hidden></i></button>
+            <button type="button" role="tab" data-ptab-show="download" aria-selected="false">Download<i hidden></i></button>
+            <button type="button" role="tab" data-ptab-show="updates" aria-selected="false">Program updates<i hidden></i></button>
+          </div>
+
           <div class="admin-note admin-note--error" id="catalogError" hidden></div>
           <div class="admin-note" id="productNotice" hidden></div>
           <div class="admin-note admin-note--error" id="productError" role="alert" hidden></div>
 
-          <div class="glass-card admin-card">
+          <div class="glass-card admin-card" data-ptab="details">
             <h2>Details</h2>
             <p class="admin-help">What is saved here is what every page of the site shows for this product.</p>
             <div class="admin-fields">
@@ -471,7 +566,7 @@
             </div>
           </div>
 
-          <div class="glass-card admin-card">
+          <div class="glass-card admin-card" data-ptab="plans">
             <div class="admin-card-head">
               <h2>Plans</h2>
               <div class="admin-actions">
@@ -490,7 +585,7 @@
             </div>
           </div>
 
-          <div class="glass-card admin-card">
+          <div class="glass-card admin-card" data-ptab="reqs">
             <h2>Requirements</h2>
             <div class="input-group">
               <label for="prodRequirements">One per line</label>
@@ -498,7 +593,7 @@
             </div>
           </div>
 
-          <div class="glass-card admin-card">
+          <div class="glass-card admin-card" data-ptab="steps">
             <div class="admin-card-head">
               <h2>Setup steps</h2>
               <button type="button" class="btn btn-ghost btn-sm" id="addStepBtn">Add step</button>
@@ -507,7 +602,7 @@
             <ol class="step-list" id="stepsList"></ol>
           </div>
 
-          <div class="glass-card admin-card" id="downloadCard">
+          <div class="glass-card admin-card" id="downloadCard" data-ptab="download">
             <h2>Download</h2>
             <p class="admin-help">One .zip per product, 300 MB at most. It is kept private; customers get it from their dashboard when their account has a key for this product. Uploading saves the file to the product straight away, separately from the Save product button.</p>
             <div id="downloadCurrent"></div>
@@ -533,7 +628,7 @@
             <p class="admin-msg" id="dlMsg" role="status"></p>
           </div>
 
-          <div class="glass-card admin-card" id="updateCard">
+          <div class="glass-card admin-card" id="updateCard" data-ptab="updates">
             <h2>Program updates (auto-updater)</h2>
             <p class="admin-help">The loader customers download (Downloads page, and the Download page with their key), and the .exe their programs update themselves to on their next launch. The file is never public. Publishing saves it to the product straight away, separately from the Save product button.</p>
             <div id="updateCurrent"></div>
@@ -564,15 +659,20 @@
             <p class="admin-msg" id="upMsg" role="status"></p>
           </div>
 
-          <div class="admin-actions admin-actions--end">
-            <button type="button" class="btn btn-primary btn-sm" data-action="save-product">Save product</button>
+          <!-- Stays at the bottom of the screen while you edit; yellow with unsaved changes -->
+          <div class="save-bar" id="productSaveBar">
+            <span id="productSaveText">No unsaved changes</span>
+            <div class="save-bar-actions">
+              <button type="button" class="btn btn-ghost btn-sm" data-action="discard-product" disabled>Discard</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="save-product">Save product</button>
+            </div>
           </div>
         </div>
 
         <!-- ===== Key stock ===== -->
         <div class="admin-page" id="page-stock" data-page-route="stock">
           <div class="admin-topbar">
-            <h1>Key stock</h1>
+            <div class="topbar-title"><p class="crumb">Shop</p><h1>Key stock</h1></div>
           </div>
 
           <div class="glass-card admin-card" data-needs="keys.generate">
@@ -641,7 +741,7 @@
         <!-- ===== Orders ===== -->
         <div class="admin-page" id="page-all-orders" data-page-route="all-orders">
           <div class="admin-topbar">
-            <h1>Orders</h1>
+            <div class="topbar-title"><p class="crumb">Shop</p><h1>Orders</h1></div>
             <div class="admin-topbar-actions">
               <button type="button" class="btn btn-ghost btn-sm" id="ordersRefreshBtn">Refresh</button>
               <button type="button" class="btn btn-primary btn-sm" id="orderOpenBtn" data-needs="orders.manage">Create order</button>
@@ -679,7 +779,7 @@
         <!-- ===== Discount codes ===== -->
         <div class="admin-page" id="page-codes" data-page-route="codes">
           <div class="admin-topbar">
-            <h1>Discount codes</h1>
+            <div class="topbar-title"><p class="crumb">Shop</p><h1>Discount codes</h1></div>
           </div>
 
           <div class="glass-card admin-card">
@@ -735,7 +835,7 @@
         <!-- ===== Status ===== -->
         <div class="admin-page" id="page-site-status" data-page-route="site-status">
           <div class="admin-topbar">
-            <h1>Status</h1>
+            <div class="topbar-title"><p class="crumb">Site</p><h1>Status</h1></div>
           </div>
 
           <div class="admin-note" id="statusNotice" hidden></div>
@@ -810,7 +910,7 @@
         <!-- ===== Emails ===== -->
         <div class="admin-page" id="page-emails" data-page-route="emails">
           <div class="admin-topbar">
-            <h1>Emails</h1>
+            <div class="topbar-title"><p class="crumb">Site</p><h1>Emails</h1></div>
           </div>
 
           <div class="glass-card admin-card admin-card--narrow">
@@ -829,7 +929,7 @@
         <!-- ===== Approvals: requests from staff that need an owner or manager ===== -->
         <div class="admin-page" id="page-approvals" data-page-route="approvals">
           <div class="admin-topbar">
-            <h1>Approvals</h1>
+            <div class="topbar-title"><p class="crumb">Team</p><h1>Approvals</h1></div>
             <div class="admin-topbar-actions">
               <button type="button" class="btn btn-ghost btn-sm" id="apprRefresh">Refresh</button>
             </div>
@@ -852,7 +952,7 @@
 
         <div class="admin-page" id="page-staff" data-page-route="staff">
           <div class="admin-topbar">
-            <h1>Staff</h1>
+            <div class="topbar-title"><p class="crumb">Team</p><h1>Staff</h1></div>
           </div>
           <p class="admin-help staff-intro">Staff use the same dashboard as customers. They see the tools their role allows. Only you can change the team.</p>
           <div class="admin-note admin-note--error" id="teamError" role="alert" hidden></div>

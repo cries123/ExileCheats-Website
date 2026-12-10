@@ -79,9 +79,18 @@ export function showAccounts(accounts, query) {
     </section>`;
 }
 
-// ---- One account ----
-export async function openAccount(uid) {
+// ---- One account: a full profile ----
+let tab = 'overview';     // overview | keys | orders | log
+let highlight = null;     // an order id to mark on the Orders tab (opened from Orders)
+let noteState = null;     // { text, kind } under the staff note
+let noteDraft = null;     // what is in the note box right now, kept across redraws (keys arriving, tabs)
+
+export async function openAccount(uid, { tab: wanted = 'overview', order = null } = {}) {
   const panel = $('acctPanel');
+  tab = wanted;
+  highlight = order;
+  noteState = null;
+  noteDraft = null;
   showProfile(true);
   panel.innerHTML = `${backBar()}<div class="glass-card admin-card"><p class="admin-help">Loading the account…</p></div>`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -91,10 +100,13 @@ export async function openAccount(uid) {
     panel.innerHTML = `${backBar()}<div class="admin-note admin-note--error" role="alert">${ui.esc(res.message)}</div>`;
     return;
   }
-  current = { account: res.account, orders: res.orders || [], keys: res.keys || [] };
+  current = { account: res.account, orders: res.orders || [], keys: res.keys || [], reviews: res.reviews || [], note: res.note || null };
   renderPanel();
-  // Their keys, with the key tools, are the usual key cards, under the profile.
-  if (current.account.email) await ui.showKeysFor(current.account.email);
+  // Their keys, with the key tools, are the usual key cards (the Keys tab); the timeline uses their logs.
+  if (current.account.email) {
+    await ui.showKeysFor(current.account.email);
+    if (current && current.account.uid === uid) renderPanel();
+  }
 }
 
 /* The profile takes over the Customers page; Back returns to the search and the list. */
@@ -123,82 +135,219 @@ function initials(a) {
   const parts = source.split(/[ ._@-]+/).filter(Boolean);
   return ((parts[0] || '?')[0] + (parts[1] ? parts[1][0] : (parts[0] || '').slice(1, 2))).toUpperCase();
 }
+const hue = (s) => { let h = 0; for (const ch of String(s || '')) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+
+function ago(iso) {
+  const t = Date.parse(iso || '');
+  if (!Number.isFinite(t)) return '';
+  const m = Math.floor((Date.now() - t) / 60000);
+  if (m < 2) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} ${h === 1 ? 'hour' : 'hours'} ago`;
+  const d = Math.floor(h / 24);
+  return d < 30 ? `${d} ${d === 1 ? 'day' : 'days'} ago` : ui.fmtDate(iso);
+}
+
+/* Everything that happened on the account, newest first (at most 20). */
+function activity() {
+  const a = current.account;
+  const items = [];
+  for (const o of current.orders) {
+    items.push({ at: o.createdAt, kind: 'buy', text: `Bought <b>${ui.esc(ui.productName(o.productId))} · ${ui.esc(ui.planText(o.planId, o.planDays))}</b> for ${ui.esc(ui.fmtMoney(o.price))}`, sub: `Order ${ui.esc(o.id)}${o.discountCode ? ' · code ' + ui.esc(o.discountCode) : ''}` });
+  }
+  for (const m of ui.keyMatches()) {
+    for (const e of (m.key && m.key.log) || []) {
+      const amount = ui.unitText(e.amount, e.unit);
+      items.push({ at: e.at, kind: 'staff', text: `<b>${ui.esc(e.by || 'Staff')}</b>: ${ui.esc(ui.actionLabel(e.action))}${amount ? ' · ' + ui.esc(amount) : ''}`, sub: e.reason ? `“${ui.esc(e.reason)}”` : '' });
+    }
+  }
+  for (const r of current.reviews) {
+    items.push({ at: r.createdAt, kind: 'review', text: `Left a ${'★'.repeat(r.stars)} review of ${ui.esc(r.product)}`, sub: ui.esc(r.text.length > 90 ? r.text.slice(0, 90) + '…' : r.text) });
+  }
+  if (a.discord && a.discord.linkedAt) items.push({ at: a.discord.linkedAt, kind: 'link', text: `Linked Discord <b>${ui.esc(a.discord.name)}</b>`, sub: '' });
+  if (a.createdAt) items.push({ at: a.createdAt, kind: 'join', text: 'Created the account', sub: '' });
+  return items.filter(i => Number.isFinite(Date.parse(i.at || ''))).sort((x, y) => Date.parse(y.at) - Date.parse(x.at)).slice(0, 20);
+}
+const DOT = { buy: '$', staff: '+', review: '★', link: '#', join: '•' };
+
+function overviewTab() {
+  const a = current.account;
+  const spent = current.orders.filter(o => o.status === 'delivered').reduce((n, o) => n + (Number(o.price) || 0), 0);
+  const matches = ui.keyMatches();
+  const activeKeys = matches.filter(m => m.key && m.key.state === 'active').length;
+  const resets = matches.reduce((n, m) => n + ((m.key && m.key.log) || []).filter(e => e.action === 'reset-hwid').length + (Number(m.key && m.key.resetCount) || 0), 0);
+  const items = activity();
+  return `
+    <div class="sp-stats">
+      <div class="glass-card"><span>Total spent</span><strong>${ui.esc(ui.fmtMoney(spent))}</strong></div>
+      <div class="glass-card"><span>Orders</span><strong>${current.orders.length}</strong></div>
+      <div class="glass-card"><span>Active keys</span><strong class="${activeKeys ? 'is-green' : ''}">${matches.length || !a.keys ? activeKeys : '…'}</strong></div>
+      <div class="glass-card"><span>HWID resets</span><strong>${matches.length || !a.keys ? resets : '…'}</strong></div>
+    </div>
+    <section class="glass-card admin-card sp-activity" aria-label="Activity">
+      <h3>Activity</h3>
+      ${items.length ? `<ul class="sp-timeline">${items.map(i => `
+        <li><span class="sp-dot sp-dot--${i.kind}" aria-hidden="true">${DOT[i.kind]}</span>
+          <div><p>${i.text}</p>${i.sub ? `<small>${i.sub}</small>` : ''}</div>
+          <time>${ui.esc(ui.fmtDate(i.at))}</time></li>`).join('')}</ul>` : '<p class="admin-help">Nothing yet.</p>'}
+    </section>`;
+}
+
+function ordersTab() {
+  const orders = current.orders;
+  return `
+    <section class="glass-card admin-card" aria-label="Orders">
+      ${orders.length ? `
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Order</th><th>Date</th><th>Product</th><th>Paid</th><th>Status</th><th>Key</th></tr></thead>
+          <tbody>${orders.map(o => `
+            <tr${o.id === highlight ? ' class="is-highlight"' : ''}>
+              <td data-label="Order" class="cell-strong mono">${ui.esc(o.id)}</td>
+              <td data-label="Date" class="cell-num">${ui.esc(ui.fmtDate(o.createdAt))}</td>
+              <td data-label="Product">${ui.esc(ui.productName(o.productId))}, ${ui.esc(ui.planText(o.planId, o.planDays))}</td>
+              <td data-label="Paid" class="cell-num">${ui.esc(ui.fmtMoney(o.price))}${o.discountCode ? `<span class="cell-sub">Code ${ui.esc(o.discountCode)}</span>` : ''}</td>
+              <td data-label="Status">${o.status === 'delivered' ? '<span class="delivery-badge ok">Delivered</span>' : '<span class="delivery-badge warn">Pending</span>'}</td>
+              <td data-label="Key">${o.key ? ui.keyHtml(o.key) : '—'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : '<p class="admin-help">No orders yet.</p>'}
+    </section>`;
+}
+
+function logTab() {
+  const rows = [];
+  for (const m of ui.keyMatches()) for (const e of (m.key && m.key.log) || []) rows.push({ ...e, key: m.key.key });
+  rows.sort((x, y) => (Date.parse(y.at) || 0) - (Date.parse(x.at) || 0));
+  return `
+    <section class="glass-card admin-card" aria-label="Staff log">
+      ${rows.length ? `
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Date</th><th>Key</th><th>Action</th><th>Amount</th><th>Reason</th><th>By</th></tr></thead>
+          <tbody>${rows.map(e => `
+            <tr>
+              <td data-label="Date" class="cell-num">${ui.esc(ui.fmtDateTime(e.at))}</td>
+              <td data-label="Key">${ui.keyHtml(e.key)}</td>
+              <td data-label="Action">${ui.esc(ui.actionLabel(e.action))}</td>
+              <td data-label="Amount" class="cell-num">${ui.esc(ui.unitText(e.amount, e.unit) || '—')}</td>
+              <td data-label="Reason">${ui.esc(e.reason || '—')}</td>
+              <td data-label="By">${ui.esc(e.by || '—')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>` : `<p class="admin-help">${current.account.keys && !ui.keyMatches().length ? 'Loading their keys…' : 'No staff changes on this account’s keys.'}</p>`}
+    </section>`;
+}
 
 function renderPanel() {
   const a = current.account;
   const staffAccount = Boolean(a.staff);
-  const buttons = staffAccount ? '' : [
-    actionButton('generate', 'Generate keys'),
-    a.banned ? actionButton('unban', 'Unban account') : actionButton('ban', 'Ban account'),
-    actionButton('delete', 'Delete account')
+  const activeKeys = ui.keyMatches().filter(m => m.key && m.key.state === 'active').length;
+  const standing = a.banned ? '<span class="status-badge detected"><span class="dot"></span>Banned</span>'
+    : activeKeys ? '<span class="status-badge undetected"><span class="dot"></span>Active customer</span>'
+    : '<span class="status-badge idle"><span class="dot"></span>No active key</span>';
+  const badgeList = [
+    a.verified ? '<span class="sp-badge">Email confirmed</span>' : '<span class="sp-badge is-warn">Email not confirmed</span>',
+    a.discord ? `<span class="sp-badge is-discord">Discord · ${ui.esc(a.discord.name)}</span>` : '',
+    a.reviewCount ? `<span class="sp-badge is-gold">${a.reviewCount} ${a.reviewCount === 1 ? 'review' : 'reviews'} · ${'★'.repeat(Math.round(a.reviewAverage))}</span>` : '',
+    staffAccount ? `<span class="sp-badge is-ember">${a.staff === 'owner' ? 'Owner' : 'Staff'}</span>` : ''
   ].join('');
-  const orders = current.orders;
-  const stats = [
-    ['Keys', String(a.keys)],
-    ['Orders', String(a.orders)],
-    ['Joined', ui.fmtDate(a.createdAt)],
-    ['Last signed in', ui.fmtDate(a.lastSignInAt)]
-  ];
+  const facts = [
+    a.email ? ui.esc(a.email) : 'No email',
+    a.name ? `Forum: ${ui.esc(a.name)}` : '',
+    a.createdAt ? `Joined ${ui.esc(ui.fmtDate(a.createdAt))}` : '',
+    a.lastSignInAt ? `Last seen ${ui.esc(ago(a.lastSignInAt))}` : ''
+  ].filter(Boolean);
+  const tabs = [['overview', 'Overview'], ['keys', `Keys${a.keys ? ` <em>${a.keys}</em>` : ''}`], ['orders', `Orders${current.orders.length ? ` <em>${current.orders.length}</em>` : ''}`], ['log', 'Staff log']];
+  const body = tab === 'orders' ? ordersTab() : tab === 'log' ? logTab() : tab === 'keys' ? (a.keys ? '' : '<p class="admin-help">No keys on this account.</p>') : overviewTab();
+  const note = current.note;
+  const danger = staffAccount ? '<p class="admin-help">A staff account can’t be banned or deleted here. Remove them from the staff first.</p>'
+    : [a.banned ? actionButton('unban', 'Unban account') : actionButton('ban', 'Ban account'), actionButton('delete', 'Delete account')].join('');
+
+  $('page-customers').classList.toggle('tab-keys', tab === 'keys');
   $('acctPanel').innerHTML = `
     ${backBar()}
-    <section class="glass-card admin-card profile-card${a.banned ? ' is-banned' : ''}" aria-labelledby="acctPanelName">
-      <div class="profile-top">
-        <div class="profile-avatar" aria-hidden="true">${ui.esc(initials(a))}</div>
-        <div class="profile-id">
-          <h2 id="acctPanelName">${ui.esc(a.name || 'No username yet')}</h2>
-          <p class="profile-email">${ui.esc(a.email || 'No email')}</p>
-          <div class="acct-tags">${badges(a)}</div>
+    <section class="glass-card sp-hero${a.banned ? ' is-banned' : ''}" aria-labelledby="acctPanelName">
+      <div class="sp-cover" aria-hidden="true"></div>
+      <div class="sp-head">
+        <span class="sp-avatar" style="--h:${hue(a.name || a.email)}" aria-hidden="true">${ui.esc(initials(a))}</span>
+        <div class="sp-id">
+          <h2 id="acctPanelName">${ui.esc(a.name || 'No username yet')} ${standing}</h2>
+          <p>${facts.map(f => `<span>${f}</span>`).join('')}</p>
+          <div class="sp-badges">${badgeList}</div>
         </div>
-        <div class="profile-actions" role="group" aria-label="Account actions">${buttons}</div>
+        <div class="sp-actions" role="group" aria-label="Account actions">
+          ${ui.can('chat.answer') ? '<a class="btn btn-ghost btn-sm" href="#chats">Message</a>' : ''}
+          ${staffAccount ? '' : actionButton('generate', 'Generate keys')}
+          <button type="button" class="btn btn-ghost btn-sm" data-panel="copy-uid" title="Copy the account ID">Copy ID</button>
+        </div>
       </div>
       ${a.ban ? `<div class="admin-note admin-note--warn profile-ban" role="note"><strong>Banned</strong> ${ui.esc(ui.fmtDateTime(a.ban.at))} by ${ui.esc(a.ban.by || 'staff')}. Reason: ${ui.esc(a.ban.reason)}. They can’t sign in, and ${a.ban.keys === 1 ? 'their key was' : `their ${a.ban.keys} keys were`} banned in KeyAuth.</div>` : ''}
-      ${staffAccount ? '<p class="admin-help profile-note">This is a staff account, so it can’t be banned or deleted here. Remove them from the staff first.</p>' : ''}
       <p class="admin-msg" id="acctPanelMsg" role="status"></p>
-      <dl class="profile-stats">${stats.map(([t, d]) => `<div><dt>${t}</dt><dd>${ui.esc(d)}</dd></div>`).join('')}</dl>
+      <div class="sp-tabs" role="tablist" aria-label="Customer">${tabs.map(([id, label]) => `<button type="button" role="tab" class="${tab === id ? 'is-on' : ''}" aria-selected="${tab === id}" data-panel-tab="${id}">${label}</button>`).join('')}</div>
     </section>
 
-    <div class="profile-grid">
-      <section class="glass-card admin-card profile-about" aria-labelledby="acctAboutTitle">
-        <h3 id="acctAboutTitle">Account</h3>
-        <dl class="profile-list">
-          <div><dt>Email</dt><dd>${ui.esc(a.email || '—')}</dd></div>
-          <div><dt>Email confirmed</dt><dd>${a.verified ? 'Yes' : 'Not yet'}</dd></div>
-          <div><dt>Joined</dt><dd>${ui.esc(ui.fmtDateTime(a.createdAt))}</dd></div>
-          <div><dt>Last signed in</dt><dd>${ui.esc(ui.fmtDateTime(a.lastSignInAt))}</dd></div>
-          <div><dt>Account ID</dt><dd class="profile-uid"><code>${ui.esc(a.uid)}</code><button type="button" class="btn btn-ghost btn-sm" data-panel="copy-uid">Copy</button></dd></div>
-        </dl>
-      </section>
-      <section class="glass-card admin-card profile-orders" aria-labelledby="acctOrdersTitle">
-        <h3 id="acctOrdersTitle">Orders</h3>
-        ${orders.length ? `
-        <div class="admin-table-wrap">
-          <table class="admin-table">
-            <thead><tr><th>Order</th><th>Date</th><th>Product</th><th>Paid</th></tr></thead>
-            <tbody>${orders.map(o => `
-              <tr>
-                <td data-label="Order" class="cell-strong">${ui.esc(o.id)}</td>
-                <td data-label="Date" class="cell-num">${ui.esc(ui.fmtDate(o.createdAt))}</td>
-                <td data-label="Product">${ui.esc(ui.productName(o.productId))}, ${ui.esc(ui.planText(o.planId, o.planDays))}</td>
-                <td data-label="Paid" class="cell-num">${ui.esc(ui.fmtMoney(o.price))}</td>
-              </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>` : '<p class="admin-help">No orders yet.</p>'}
-      </section>
-    </div>
+    <div class="sp-cols">
+      <div class="sp-main">${body}</div>
+      <aside class="sp-side">
+        <section class="glass-card admin-card">
+          <h3>Account</h3>
+          <dl class="profile-list">
+            <div><dt>Email</dt><dd>${ui.esc(a.email || '—')}</dd></div>
+            <div><dt>Confirmed</dt><dd>${a.verified ? 'Yes' : 'Not yet'}</dd></div>
+            <div><dt>Joined</dt><dd>${ui.esc(ui.fmtDateTime(a.createdAt))}</dd></div>
+            <div><dt>Last sign-in</dt><dd>${ui.esc(ui.fmtDateTime(a.lastSignInAt))}</dd></div>
+            <div><dt>Account ID</dt><dd class="profile-uid"><code>${ui.esc(a.uid)}</code></dd></div>
+          </dl>
+        </section>
+        <section class="glass-card admin-card sp-note">
+          <h3>Staff notes</h3>
+          <textarea id="acctNote" maxlength="2000" rows="4" placeholder="Only staff see this. For example: asked for a refund on Dec 2, declined.">${ui.esc(noteDraft ?? (note ? note.text : ''))}</textarea>
+          <p class="sp-note-meta ${noteState && noteState.kind === 'error' ? 'is-error' : ''}" id="acctNoteMeta">${noteState ? ui.esc(noteState.text) : note ? `Last changed by ${ui.esc(note.by)} · ${ui.esc(ui.fmtDateTime(note.at))}` : 'Saved when you click away.'}</p>
+        </section>
+        <section class="glass-card admin-card sp-danger">
+          <h3>Danger zone</h3>
+          <div class="sp-danger-actions">${danger}</div>
+        </section>
+      </aside>
+    </div>`;
+  const box = $('acctNote');
+  box.addEventListener('input', () => { noteDraft = box.value; });
+  box.addEventListener('change', () => saveNote(box.value));
+}
 
-    <h3 class="profile-keys-title">${a.keys ? `Keys (${a.keys})` : 'Keys'}</h3>
-    ${a.keys ? '' : '<p class="admin-help">No keys on this account.</p>'}`;
+async function saveNote(text) {
+  if (!current) return;
+  const uid = current.account.uid;
+  noteState = { text: 'Saving…', kind: '' };
+  $('acctNoteMeta').textContent = 'Saving…';
+  const res = await ui.api('staff-note', { uid, text });
+  if (!current || current.account.uid !== uid) return;
+  if (res.ok) {
+    current.note = res.note;
+    if (noteDraft === text) noteDraft = null;   // saved: the box shows the stored note again
+    noteState = { text: res.note ? 'Saved.' : 'Note removed.', kind: 'ok' };
+  }
+  else noteState = { text: res.message || 'The note couldn’t be saved.', kind: 'error' };
+  const meta = $('acctNoteMeta');
+  meta.textContent = noteState.text;
+  meta.classList.toggle('is-error', noteState.kind === 'error');
 }
 
 function closePanel() {
   current = null;
+  $('page-customers').classList.remove('tab-keys');
   showProfile(false);
   $('acctPanel').innerHTML = '';
   $('custAccounts').hidden = !found.length;
 }
 
 function onPanelClick(e) {
+  const tabBtn = e.target.closest('[data-panel-tab]');
+  if (tabBtn && current) { tab = tabBtn.dataset.panelTab; renderPanel(); return; }
   const btn = e.target.closest('[data-panel]');
   if (!btn || btn.disabled) return;
   const what = btn.dataset.panel;

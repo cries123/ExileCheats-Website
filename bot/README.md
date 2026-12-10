@@ -23,6 +23,7 @@ The bot makes no decisions. The website checks every reply: only someone whose D
 - The website checks the order: it has to be a paid, delivered order that hasn't been reviewed before. Free orders (giveaways, comps, tests) can't be reviewed.
 - The review is posted as a card ("Verified purchase", with the product from the order), and the panel with the average and star bars moves back to the bottom.
 - Every reviewer gets a single-use discount code for their next order, **whatever their rating**. Rewarding only good reviews is illegal in the US, so never change that, and never remove a review for being low. The panel tells everyone about the reward. The codes show in the admin page's Discount codes, named `REVIEW-…`.
+- `/link code:XXXXXXXX` (anyone) links the member's Discord account to their site account. They get the code on their profile on the site (valid 10 minutes). Their profile then shows "Discord linked". After deploying, restart the bot so the new command is registered.
 - `/review remove` (Manage Messages) takes a card down by its message link or order number, for spam or abuse. The order still counts as reviewed, and the reviewer keeps their code.
 
 ## Moderation

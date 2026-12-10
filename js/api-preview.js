@@ -35,12 +35,18 @@ import { ApiError } from './api.js';
 import { previewSend, previewClose, listPreviewChats } from './chat-preview-store.js';
 import { DEFAULT_CATALOG } from './catalog.js';
 import { DEFAULT_ROLES, PERMISSIONS } from './staff-permissions.js';
+import { salesSummary, SALES_WINDOWS } from './sales-summary.js';
 
 const STORE_KEY = 'exile:apiPreview:v1';
 const DAY = 86400000;
 const RESET_GAP_DAYS = 30;
 
 const HOUR = 3600000;
+const NOTES_KEY = 'exile:apiPreviewNotes:v1';
+const loadNotes = () => { try { return JSON.parse(sessionStorage.getItem(NOTES_KEY)) || {}; } catch { return {}; } };
+const PREVIEW_REVIEWS = [
+  { stars: 5, text: 'Setup took five minutes with the wizard. ESP is clean and the menu is easy to use.', product: 'Exile RR', createdAt: new Date(Date.now() - 2 * 86400000).toISOString() }
+];
 const PREVIEW_CUSTOMER = { uid: 'u_preview', email: 'you@example.com', name: 'PreviewPlayer' };
 
 const iso = (ms) => new Date(ms).toISOString();
@@ -164,7 +170,14 @@ const handlers = {
   me() {
     const state = settle(load());
     save(state);
-    return { keys: state.keys.map(customerKey), orders: state.orders, downloads: downloadsFor(state), staff: previewStaff() };
+    const profile = {
+      createdAt: new Date(Date.now() - 21 * DAY).toISOString(),
+      discord: state.discord || null,
+      reviews: PREVIEW_REVIEWS,
+      reviewCount: PREVIEW_REVIEWS.length,
+      reviewAverage: PREVIEW_REVIEWS.reduce((n, r) => n + r.stars, 0) / PREVIEW_REVIEWS.length
+    };
+    return { keys: state.keys.map(customerKey), orders: state.orders, downloads: downloadsFor(state), staff: previewStaff(), profile };
   },
 
   'link-key'({ key }) {
@@ -403,6 +416,27 @@ const handlers = {
     return {};
   },
 
+  // Linking Discord: a code is handed out; preview pretends it was typed in Discord at once,
+  // so the next /api/me shows the account as linked (see 'me').
+  'discord-link'({ action }) {
+    const state = load();
+    if (action === 'code') {
+      const code = Array.from({ length: 8 }, () => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 31)]).join('');
+      state.discord = { name: 'preview_player', linkedAt: new Date().toISOString() };
+      save(state);
+      return { code, expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString() };
+    }
+    if (action === 'unlink') { state.discord = null; save(state); return { unlinked: true }; }
+    fail('invalid', 'Unknown action.');
+  },
+
+  // Sales totals: the preview customer's orders plus a fixed spread of sample sales over 90 days.
+  'staff-sales'({ days }) {
+    need('sales.view');
+    const window = SALES_WINDOWS.has(Number(days)) ? Number(days) : 30;
+    return salesSummary([...load().orders, ...previewSampleSales()], DEFAULT_CATALOG, window);
+  },
+
   'staff-accounts'() {
     need('customers.view');
     // The list's banned is the forum ban; a banned account shows as disabled.
@@ -429,12 +463,33 @@ const handlers = {
     const account = previewAccounts().find(a => a.uid === uid);
     if (!account) fail('not-found', 'That account no longer exists.');
     const state = load();
+    // Every sample account with orders or keys shows that many of the preview customer's,
+    // so the counts in the list and on the account page always agree.
     const mine = uid === PREVIEW_CUSTOMER.uid;
+    const notes = loadNotes();
     return {
-      account,
-      orders: mine ? state.orders.map(o => ({ ...o })) : [],
-      keys: mine ? state.keys.map(k => k.key) : []
+      account: {
+        ...account,
+        discord: mine ? (state.discord || null) : (account.orders ? { name: account.name.toLowerCase() + '#0420', linkedAt: new Date(Date.now() - 3 * DAY).toISOString() } : null),
+        reviewCount: account.orders ? PREVIEW_REVIEWS.length : 0,
+        reviewAverage: account.orders ? 5 : 0
+      },
+      orders: state.orders.slice(0, mine ? state.orders.length : account.orders).map(o => ({ ...o })),
+      keys: state.keys.slice(0, mine ? state.keys.length : account.keys).map(k => k.key),
+      reviews: account.orders ? PREVIEW_REVIEWS : [],
+      note: notes[uid] || null
     };
+  },
+
+  'staff-note'({ uid, text }) {
+    need('customers.view');
+    const clean = String(text ?? '').trim();
+    if (clean.length > 2000) fail('invalid', 'A note can be at most 2,000 characters.');
+    const notes = loadNotes();
+    const staff = previewStaff();
+    notes[uid] = clean ? { text: clean, by: staff && staff.owner ? 'staff@example.com' : 'you', at: new Date().toISOString() } : null;
+    sessionStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+    return { note: notes[uid] };
   },
 
   'staff-act'(body) {
@@ -653,6 +708,22 @@ function previewStaff() {
   const prefix = Object.keys(PREFIX_ROLES).find(p => email.startsWith(p));
   const role = prefix && team.roles.find(r => r.id === PREFIX_ROLES[prefix]);
   return role ? { owner: false, roleName: role.name, permissions: [...role.permissions] } : null;
+}
+
+/* The same sample sales on every visit: a small pseudo-random sequence from a fixed seed. */
+function previewSampleSales() {
+  const plans = [['1d', 1, 5.99], ['7d', 7, 14.99], ['7d', 7, 14.99], ['30d', 30, 29.99]];
+  let seed = 7;
+  const next = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const out = [];
+  for (let day = 0; day < 90; day++) {
+    const count = Math.floor(next() * 5);
+    for (let i = 0; i < count; i++) {
+      const [planId, planDays, price] = plans[Math.floor(next() * plans.length)];
+      out.push({ productId: 'exile-rr', planId, planDays, price, status: 'delivered', createdAt: new Date(Date.now() - day * DAY - next() * DAY).toISOString() });
+    }
+  }
+  return out;
 }
 
 function need(permission) {
