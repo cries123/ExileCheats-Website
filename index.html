@@ -28,9 +28,9 @@
       <nav aria-label="Main">
         <ul class="nav-links" id="navLinks">
           <li><a href="index.html" aria-current="page">Home</a></li>
-          <li><a href="forum.html">Forum</a></li>
-          <li><a href="products.html">Buy now</a></li>
+          <li><a href="products.html">Store</a></li>
           <li><a href="status.html">Status</a></li>
+          <li><a href="forum.html">Forum</a></li>
           <li><a href="download.html">Download</a></li>
           <li><a href="faq.html">FAQ</a></li>
           <li class="nav-only-mobile" data-auth="out"><a href="account.html">Sign in</a></li>
@@ -39,11 +39,13 @@
       </nav>
 
       <div class="nav-cta">
-        <a href="account.html" class="btn btn-primary btn-sm" data-auth="out">Sign in</a>
+        <a href="/discord" class="nav-icon" target="_blank" rel="noopener" aria-label="Join our Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg></a>
+        <a href="account.html" class="btn btn-ghost btn-sm nav-signin" data-auth="out">Sign in</a>
         <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span data-user-name>Dashboard</span>
         </a>
+        <a href="products.html" class="btn btn-primary btn-sm nav-buy">Buy now</a>
         <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
@@ -56,107 +58,106 @@
   <section class="hh" id="hero" aria-labelledby="hhTitle">
     <div class="container hh-inner">
       <div class="hh-copy">
-        <h1 class="hh-title" id="hhTitle" data-intro>Exile <span>Cheats</span> <small>Private game software</small></h1>
+        <!-- Filled in from site/status (js/home-live.js); stays hidden if the status can't be read. -->
+        <a href="status.html" class="status-badge hh-live" id="hhLive" data-intro hidden><span class="dot"></span><span id="hhLiveText"></span></a>
 
-        <p class="hh-lead" data-intro>Game overlays for PC: ESP, aimbot and radar, with a live status page so you can check before every session. Exile RR for ROB RUN is out now.</p>
+        <h1 class="hh-title" id="hhTitle" data-intro>Play ROB RUN<br>with <span>Exile</span></h1>
+
+        <p class="hh-lead" data-intro>ESP, aimbot, radar and loot ESP in one private overlay. Check the live status before every session, pick a key, and the setup wizard does the rest.</p>
 
         <div class="hh-buy" data-intro>
-          <a href="#games" class="btn btn-primary btn-lg">See products</a>
-          <a href="account.html?mode=create" class="btn btn-ghost btn-lg" data-auth="out">Create account</a>
-          <a href="dashboard.html" class="btn btn-ghost btn-lg" data-auth="in" hidden>Your dashboard</a>
+          <a href="products.html" class="btn btn-primary btn-lg"><span>Buy now<span data-price-wrap> · from <span data-from-price="exile-rr">$5.99</span></span></span></a>
+          <a href="status.html" class="btn btn-ghost btn-lg">Check status</a>
         </div>
       </div>
 
-      <div class="hh-crest" data-intro>
-        <div class="hh-sparks" aria-hidden="true">
-          <i style="left:22%;--d:6.5s;--dl:-1.2s;--x:-14px"></i>
-          <i style="left:31%;--d:5.2s;--dl:-3.8s;--x:12px"></i>
-          <i style="left:38%;--d:7.4s;--dl:-0.4s;--x:-6px"></i>
-          <i style="left:45%;--d:5.8s;--dl:-4.6s;--x:18px"></i>
-          <i style="left:51%;--d:6.9s;--dl:-2.2s;--x:-20px"></i>
-          <i style="left:57%;--d:5.4s;--dl:-5.1s;--x:8px"></i>
-          <i style="left:63%;--d:7.1s;--dl:-1.7s;--x:-10px"></i>
-          <i style="left:70%;--d:6.2s;--dl:-3.1s;--x:16px"></i>
-          <i style="left:76%;--d:5.6s;--dl:-0.9s;--x:-8px"></i>
-          <i style="left:42%;--d:8s;--dl:-6.2s;--x:4px"></i>
+      <figure class="hh-art" data-intro>
+        <img src="assets/thumb-robrun.jpg" alt="ROB RUN key art" width="616" height="353" fetchpriority="high">
+        <div class="hh-hud" aria-hidden="true">
+          <span class="hh-box" style="left:38%;top:30%;width:19%;height:62%"><em>ROBBER · 48 m · Pistol</em></span>
+          <span class="hh-box hh-box--loot" style="left:6%;top:58%;width:16%;height:22%"><em>VEHICLE · 31 m</em></span>
         </div>
-        <img src="assets/logo-full.webp" alt="Exile Cheats" width="460" height="460" fetchpriority="high">
-      </div>
+        <figcaption class="hh-art-tag">Illustration · ESP overlay</figcaption>
+      </figure>
     </div>
 
+    <!-- Each number is real or not shown: js/home-live.js swaps a cell in only when its data loads. -->
     <div class="hh-facts">
-      <ul class="container hh-facts-list" aria-label="How Exile Cheats works">
-        <li id="hhFactStatus">
-          <span class="hh-fact-label"><a href="status.html">Exile RR status</a></span>
-          <span class="hh-fact-value" id="hhFactStatusText">Loading…</span>
-          <span class="hh-fact-sub" id="hhFactUpdated" hidden></span>
+      <ul class="container hh-facts-list" aria-label="Exile at a glance">
+        <li id="hhStatStatus">
+          <span class="hh-fact-value is-big" id="hhStatStatusValue"><span class="skel skel--num"></span></span>
+          <span class="hh-fact-label"><a href="status.html" id="hhStatStatusLabel">Exile RR status</a></span>
         </li>
-        <li>
-          <span class="hh-fact-label">Your keys</span>
-          <span class="hh-fact-value">Emailed and saved to your account</span>
-        </li>
-        <li>
-          <span class="hh-fact-label">Key time</span>
+        <li id="hhStatReviews">
           <span class="hh-fact-value">Starts on first use</span>
+          <span class="hh-fact-label">Key time</span>
+        </li>
+        <li id="hhStatDiscord">
+          <span class="hh-fact-value">One HWID reset / 30 days</span>
+          <span class="hh-fact-label">Changing PC</span>
         </li>
         <li>
-          <span class="hh-fact-label">Changing PC</span>
-          <span class="hh-fact-value">One HWID reset every 30 days</span>
+          <span class="hh-fact-value">Emailed + in your dashboard</span>
+          <span class="hh-fact-label">Your keys</span>
         </li>
       </ul>
     </div>
   </section>
 
-  <!-- ===== PART: plans ===== -->
+  <!-- ===== PART: products ===== -->
   <section class="section hp" id="games" aria-labelledby="hpSectionTitle">
     <div class="container">
       <div class="hp-head">
         <h2 class="section-title" id="hpSectionTitle">Products</h2>
         <p class="section-subtitle">Exile RR for ROB RUN is on sale now. More games are on the way.</p>
       </div>
-      <article class="hp-card" data-hp-product="exile-rr">
-        <div class="hp-media">
-          <img src="assets/thumb-robrun.jpg" alt="ROB RUN key art" loading="lazy" width="616" height="353">
-          <a href="status.html" class="status-badge hp-status" id="hpStatus" hidden>
-            <span class="dot"></span><span id="hpStatusText"></span>
+      <div class="gc-grid">
+        <article class="gc">
+          <a class="gc-cover" href="products.html#exile-rr" tabindex="-1" aria-hidden="true">
+            <img src="assets/thumb-robrun.jpg" alt="" loading="lazy" width="616" height="353">
           </a>
-        </div>
-
-        <div class="hp-body">
-          <p class="hp-game">For ROB RUN</p>
-          <h3 class="hp-title" id="hpTitle">Exile RR</h3>
-          <p class="hp-lead">ESP, aimbot, loot ESP and a radar overlay for ROB RUN. Every key unlocks the same product; the only difference is how long it lasts.</p>
-
-          <ul class="hp-plans" id="hpPlans" aria-label="Exile RR keys">
-            <li class="hp-plan">
-              <span class="hp-len">1 day</span>
-              <span class="hp-price">$5.99</span>
-              <span class="hp-per">24 hours from first use</span>
-              <a class="btn btn-ghost btn-sm" href="products.html?plan=1d#exile-rr">Buy 1 day</a>
-            </li>
-            <li class="hp-plan is-featured">
-              <span class="hp-len">7 days</span>
-              <span class="hp-price">$14.99</span>
-              <span class="hp-per">$2.14 per day</span>
-              <a class="btn btn-primary btn-sm" href="products.html?plan=7d#exile-rr">Buy 7 days</a>
-            </li>
-            <li class="hp-plan">
-              <span class="hp-len">30 days</span>
-              <span class="hp-price">$29.99</span>
-              <span class="hp-per">$1.00 per day</span>
-              <a class="btn btn-ghost btn-sm" href="products.html?plan=30d#exile-rr">Buy 30 days</a>
-            </li>
-          </ul>
-
-          <p class="hp-note">The time on a key starts the first time you use it in the loader. <a href="exile-rr.html" class="text-link">Details and setup guide</a></p>
-        </div>
-      </article>
-
-      <p class="hp-later" id="hpLater">
-        Not released yet:
-        <a href="exile-fn.html">Exile FN</a> for Fortnite (<span data-hp-stage="exile-fn">In development</span>)
-        and <a href="exile-apex.html">Exile Apex</a> for Apex Legends (<span data-hp-stage="exile-apex">Planned</span>).
-      </p>
+          <a href="status.html" class="status-badge gc-status" data-live-status hidden><span class="dot"></span><span data-live-status-text></span></a>
+          <div class="gc-body">
+            <p class="gc-game">ROB RUN</p>
+            <h3 class="gc-title"><a href="products.html#exile-rr">Exile RR</a></h3>
+            <ul class="gc-chips"><li>ESP</li><li>Aimbot</li><li>Radar</li><li>Loot ESP</li><li>Streamer mode</li></ul>
+            <div class="gc-foot">
+              <p class="gc-price" data-price-wrap>From<strong data-from-price="exile-rr">$5.99</strong></p>
+              <a href="products.html#exile-rr" class="btn btn-primary btn-sm">View plans</a>
+            </div>
+          </div>
+        </article>
+        <article class="gc gc--soon">
+          <a class="gc-cover" href="exile-fn.html" tabindex="-1" aria-hidden="true">
+            <img src="assets/thumb-fortnite.jpg" alt="" loading="lazy" width="1920" height="1080">
+          </a>
+          <span class="stage-badge gc-status" data-stage="exile-fn">In development</span>
+          <div class="gc-body">
+            <p class="gc-game">Fortnite</p>
+            <h3 class="gc-title"><a href="exile-fn.html">Exile FN</a></h3>
+            <p class="gc-desc">Not released and not on sale yet.</p>
+            <div class="gc-foot">
+              <p class="gc-price">Release<strong>Coming soon</strong></p>
+              <a href="exile-fn.html" class="btn btn-ghost btn-sm">Details</a>
+            </div>
+          </div>
+        </article>
+        <article class="gc gc--soon">
+          <a class="gc-cover" href="exile-apex.html" tabindex="-1" aria-hidden="true">
+            <img src="assets/thumb-apex.jpg" alt="" loading="lazy" width="736" height="736">
+          </a>
+          <span class="stage-badge gc-status" data-stage="exile-apex">Planned</span>
+          <div class="gc-body">
+            <p class="gc-game">Apex Legends</p>
+            <h3 class="gc-title"><a href="exile-apex.html">Exile Apex</a></h3>
+            <p class="gc-desc">Not released and not on sale yet.</p>
+            <div class="gc-foot">
+              <p class="gc-price">Release<strong>Planned</strong></p>
+              <a href="exile-apex.html" class="btn btn-ghost btn-sm">Details</a>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -417,6 +418,35 @@
     </div>
   </section>
 
+  <!-- ===== PART: reviews and Discord ===== -->
+  <!-- Live from /api/community: reviews left with the Discord bot (paid orders only) and the server's member count. -->
+  <section class="section ht" id="reviews" aria-labelledby="htTitle">
+    <div class="container">
+      <div class="hp-head">
+        <h2 class="section-title" id="htTitle">From our customers</h2>
+        <p class="section-subtitle">Every review is from a paid order, left in our Discord with the order number.</p>
+      </div>
+
+      <div class="ht-reviews" id="htReviews" aria-live="polite">
+        <div class="ht-score"><span class="skel skel--num"></span><span class="skel" style="width:60%"></span></div>
+        <div class="ht-card"><span class="skel"></span><span class="skel" style="width:80%"></span><span class="skel" style="width:50%"></span></div>
+        <div class="ht-card"><span class="skel"></span><span class="skel" style="width:80%"></span><span class="skel" style="width:50%"></span></div>
+        <div class="ht-card"><span class="skel"></span><span class="skel" style="width:80%"></span><span class="skel" style="width:50%"></span></div>
+      </div>
+
+      <div class="ht-discord">
+        <svg class="ht-discord-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg>
+        <div class="ht-discord-text">
+          <h3>Join the Exile Discord</h3>
+          <p><span id="htDiscordCounts" hidden></span><span>Status alerts, support, reviews and release news.</span></p>
+        </div>
+        <a href="/discord" class="btn btn-discord" target="_blank" rel="noopener">Join Discord</a>
+      </div>
+
+      <p class="ht-pay"><span class="ht-pay-label">Pay with</span><span class="ht-chip">Card</span><span class="ht-chip">Crypto</span><span class="ht-pay-note">Your key is emailed to you and saved in your dashboard.</span></p>
+    </div>
+  </section>
+
   <!-- ===== PART: finish ===== -->
   <!-- Replaces the "How it works", "Before you buy" and closing CTA sections of index.html -->
 
@@ -518,12 +548,16 @@
             EXILE<span>CHEATS</span>
           </a>
           <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
+          <div class="footer-social">
+            <a href="/discord" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg></a>
+          </div>
+          <a href="status.html" class="status-badge footer-status" data-footer-status hidden><span class="dot"></span><span data-footer-status-text></span></a>
         </div>
 
         <div class="footer-col">
           <h4>Store</h4>
           <ul>
-            <li><a href="products.html">Buy now</a></li>
+            <li><a href="products.html">Store</a></li>
             <li><a href="exile-rr.html">Exile RR</a></li>
             <li><a href="exile-fn.html">Exile FN</a></li>
             <li><a href="exile-apex.html">Exile Apex</a></li>
@@ -568,8 +602,7 @@
   <script src="js/main.js"></script>
   <script src="js/menu-demo.js"></script>
   <script type="module" src="js/product-page.js"></script>
-  <script type="module" src="js/home-hero.js"></script>
-  <script type="module" src="js/home-plans.js"></script>
+  <script type="module" src="js/home-live.js"></script>
   <script src="js/site.js"></script>
 </body>
 </html>

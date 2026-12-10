@@ -29,9 +29,9 @@
       <nav aria-label="Main">
         <ul class="nav-links" id="navLinks">
           <li><a href="index.html">Home</a></li>
-          <li><a href="forum.html" aria-current="page">Forum</a></li>
-          <li><a href="products.html">Buy now</a></li>
+          <li><a href="products.html">Store</a></li>
           <li><a href="status.html">Status</a></li>
+          <li><a href="forum.html" aria-current="page">Forum</a></li>
           <li><a href="download.html">Download</a></li>
           <li><a href="faq.html">FAQ</a></li>
           <li class="nav-only-mobile" data-auth="out"><a href="account.html">Sign in</a></li>
@@ -40,11 +40,13 @@
       </nav>
 
       <div class="nav-cta">
-        <a href="account.html" class="btn btn-primary btn-sm" data-auth="out">Sign in</a>
+        <a href="/discord" class="nav-icon" target="_blank" rel="noopener" aria-label="Join our Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg></a>
+        <a href="account.html" class="btn btn-ghost btn-sm nav-signin" data-auth="out">Sign in</a>
         <a href="dashboard.html" class="btn btn-ghost btn-sm nav-user" data-auth="in" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span data-user-name>Dashboard</span>
         </a>
+        <a href="products.html" class="btn btn-primary btn-sm nav-buy">Buy now</a>
         <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
@@ -54,9 +56,16 @@
 
   <main>
     <section class="page-head">
-      <div class="container">
-        <h1>Forum</h1>
-        <p>News from the Exile Cheats team, product talk, and help before and after you buy.</p>
+      <div class="container page-head-row">
+        <div>
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Forum</span></nav>
+          <h1>Forum</h1>
+          <p>News from the team, Exile RR talk and configs, and help before and after you buy.</p>
+        </div>
+        <div class="page-head-actions">
+          <a href="forum-section.html?s=support" class="btn btn-ghost btn-sm">Get support</a>
+          <a href="forum-section.html?s=rr-general" class="btn btn-primary btn-sm">Start a thread</a>
+        </div>
       </div>
     </section>
 
@@ -64,7 +73,18 @@
       <div class="container">
         <div class="preview-banner" id="previewBanner" hidden>Preview mode. Everything you see and post here is test data kept in this browser only. Nothing is sent to the live site.</div>
         <div class="forum-layout">
-          <div class="forum-main" id="forumMain"></div>
+          <div class="forum-main" id="forumMain" data-loading>
+            <!-- Placeholders until js/forum.js draws the sections -->
+            <div class="forum-cat glass-card forum-skeleton" aria-hidden="true">
+              <div class="forum-cat-head"><span class="skel" style="width:140px;height:12px"></span></div>
+              <div class="forum-row"><span class="forum-icon"></span><span><span class="skel" style="width:40%;height:14px"></span><span class="skel" style="width:70%;margin-top:8px"></span></span><span class="skel" style="width:28px"></span><span class="skel" style="width:80%"></span></div>
+              <div class="forum-row"><span class="forum-icon"></span><span><span class="skel" style="width:35%;height:14px"></span><span class="skel" style="width:60%;margin-top:8px"></span></span><span class="skel" style="width:28px"></span><span class="skel" style="width:70%"></span></div>
+            </div>
+            <div class="forum-cat glass-card forum-skeleton" aria-hidden="true">
+              <div class="forum-cat-head"><span class="skel" style="width:110px;height:12px"></span></div>
+              <div class="forum-row"><span class="forum-icon"></span><span><span class="skel" style="width:45%;height:14px"></span><span class="skel" style="width:65%;margin-top:8px"></span></span><span class="skel" style="width:28px"></span><span class="skel" style="width:75%"></span></div>
+            </div>
+          </div>
           <aside class="forum-side" id="forumSide" aria-label="Account and quick links"></aside>
         </div>
       </div>
@@ -80,12 +100,16 @@
             EXILE<span>CHEATS</span>
           </a>
           <p>Private game software with live status, a member forum and downloads from your dashboard.</p>
+          <div class="footer-social">
+            <a href="/discord" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg></a>
+          </div>
+          <a href="status.html" class="status-badge footer-status" data-footer-status hidden><span class="dot"></span><span data-footer-status-text></span></a>
         </div>
 
         <div class="footer-col">
           <h4>Store</h4>
           <ul>
-            <li><a href="products.html">Buy now</a></li>
+            <li><a href="products.html">Store</a></li>
             <li><a href="exile-rr.html">Exile RR</a></li>
             <li><a href="exile-fn.html">Exile FN</a></li>
             <li><a href="exile-apex.html">Exile Apex</a></li>
@@ -121,6 +145,16 @@
     </div>
   </footer>
 
+  <script>
+    // If the forum script can't load at all (a blocked or failed download), say so instead of
+    // leaving the placeholders up. js/forum.js replaces #forumMain, which removes data-loading.
+    setTimeout(function () {
+      var main = document.getElementById('forumMain');
+      if (main && main.hasAttribute('data-loading')) {
+        main.innerHTML = '<div class="forum-empty"><strong>The forum can\u2019t be reached right now.</strong>Refresh the page, or try again in a little while.</div>';
+      }
+    }, 12000);
+  </script>
   <script type="module" src="js/forum.js"></script>
   <script src="js/site.js"></script>
 </body>
