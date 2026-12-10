@@ -2,7 +2,7 @@
      → { ok, reviews: { count, average, perStar, latest: [review] }, discord }
    review:  { stars, text, name, product, createdAt }   newest first, at most 6
    discord: { url, members, online } | null
-     null when no invite is set (DISCORD_INVITE) or Discord can't be reached;
+     null when Discord can't be reached or the invite is dead;
      the pages then leave every Discord number out rather than guess one.
 
    Reviews are the ones customers left with the Discord bot (/api/bot-review):
@@ -17,6 +17,9 @@ import { getDb } from './lib/admin.mjs';
 import { env, toIso } from './lib/config.mjs';
 
 export const LATEST = 6;
+/* The server's public invite. DISCORD_INVITE in Netlify overrides it. */
+export const DEFAULT_INVITE = 'https://discord.gg/FyayAb8FSV';
+export const inviteSetting = () => env('DISCORD_INVITE') || DEFAULT_INVITE;
 const DISCORD_TIMEOUT_MS = 4000;
 const CACHE = {
   'cache-control': 'public, max-age=120',
@@ -62,7 +65,7 @@ export async function reviewSummary(db) {
 }
 
 export async function discordSummary() {
-  const code = inviteCode(env('DISCORD_INVITE'));
+  const code = inviteCode(inviteSetting());
   if (!code) return null;
   try {
     const response = await fetch(`https://discord.com/api/v10/invites/${encodeURIComponent(code)}?with_counts=true`, {

@@ -1,11 +1,11 @@
-/* GET /discord — sends the visitor to the Discord invite in DISCORD_INVITE.
-   Every page links here, so changing the invite is one setting in Netlify
-   and no page has to be edited. Without an invite it goes to the forum. */
-import { env } from './lib/config.mjs';
-import { inviteCode } from './community.mjs';
+/* GET /discord — sends the visitor to the Discord invite (DEFAULT_INVITE in
+   community.mjs, or DISCORD_INVITE in Netlify). Every page links here, so
+   changing the invite never means editing a page. An unusable invite
+   setting sends the visitor to the forum instead. */
+import { inviteCode, inviteSetting } from './community.mjs';
 
 export default async () => {
-  const code = inviteCode(env('DISCORD_INVITE'));
+  const code = inviteCode(inviteSetting());
   return new Response(null, {
     status: 302,
     headers: { location: code ? `https://discord.gg/${code}` : '/forum.html', 'cache-control': 'public, max-age=300' }

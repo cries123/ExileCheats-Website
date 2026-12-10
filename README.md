@@ -83,7 +83,7 @@ They need these environment variables, set in Netlify and never in the repositor
 | `DISCORD_CHAT_CHANNEL_ID` | live chat: the staff channel that holds one thread per chat |
 | `DISCORD_OWNER_ID` | live chat: the owner's Discord user ID, so the owner can answer |
 | `CHAT_BOT_SECRET` | live chat: a long random value shared with the bot, which sends it with every reply |
-| `DISCORD_INVITE` | the public Discord invite (e.g. `https://discord.gg/abc123`): `/discord` redirects to it, and the home page shows its member and online counts. Without it `/discord` goes to the forum and no Discord numbers are shown |
+| `DISCORD_INVITE` | optional: a different public Discord invite (e.g. `https://discord.gg/abc123`). `/discord` redirects to the invite and the home page shows its member and online counts; without this setting the built-in invite in `netlify/functions/community.mjs` is used |
 
 Live chat is answered from Discord by staff, through the always-on bot in `bot/` (setup steps in `bot/README.md`). Without these settings the chat still works on the site, but nobody is told about new messages.
 | `SITE_URL` | the address used in email links |

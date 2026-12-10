@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import community, { config, inviteCode, LATEST } from '../community.mjs';
+import community, { config, inviteCode, LATEST, DEFAULT_INVITE } from '../community.mjs';
 import discordInvite, { config as discordConfig } from '../discord-invite.mjs';
 import { world, call, post, captureErrors } from '../lib/testing/fakes.mjs';
 
@@ -45,7 +45,7 @@ test('reviews: removed ones left out, newest first, only public fields', async (
   assert.deepEqual(Object.keys(data.reviews.latest[0]).sort(), ['createdAt', 'name', 'product', 'stars', 'text']);
   const text = JSON.stringify(data);
   for (const secret of ['u-secret', 'REVIEW-SECRET', '223456789012345678']) assert.ok(!text.includes(secret));
-  assert.equal(data.discord, null, 'no invite set');
+  assert.equal(data.discord, null, 'the default invite is unknown to the fake Discord');
   assert.match(response.headers.get('cache-control'), /max-age/);
 });
 
@@ -75,13 +75,23 @@ test('only GET', async () => {
   assert.equal(status, 405);
 });
 
-test('/discord redirects to the invite, or to the forum without one', async () => {
+test('the built-in invite is used when DISCORD_INVITE is not set', async () => {
+  const code = inviteCode(DEFAULT_INVITE);
+  assert.ok(code, 'DEFAULT_INVITE is a valid invite');
+  w = world({ discord: { invites: { [code]: { members: 50, online: 7 } } } });
+  const { data } = await get('/api/community');
+  assert.deepEqual(data.discord, { url: `https://discord.gg/${code}`, members: 50, online: 7 });
+  const res = await discordInvite(post('/discord', { method: 'GET' }));
+  assert.equal(res.headers.get('location'), `https://discord.gg/${code}`);
+});
+
+test('/discord redirects to the invite, or to the forum if the setting is unusable', async () => {
   w = world({ env: { DISCORD_INVITE: 'discord.com/invite/exile' } });
   let res = await discordInvite(post('/discord', { method: 'GET' }));
   assert.equal(res.status, 302);
   assert.equal(res.headers.get('location'), 'https://discord.gg/exile');
   w.close();
-  w = world();
+  w = world({ env: { DISCORD_INVITE: 'https://evil.example/x' } });
   res = await discordInvite(post('/discord', { method: 'GET' }));
   assert.equal(res.headers.get('location'), '/forum.html');
 });
