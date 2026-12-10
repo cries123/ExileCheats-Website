@@ -1,6 +1,6 @@
 # Dashboard redesign: menu, layout, hidden keys, sales for managers
 
-Date: 2026-12-10 · Status: draft, waiting for the owner's approval
+Date: 2026-12-10 · Status: approved by the owner ("build it", 2026-12-10)
 Mockups: the "Dashboard redesign examples" page shared in the session (customer overview, licenses, downloads, sales for owner and manager, products, orders, phone).
 
 ## Why
@@ -31,11 +31,26 @@ The owner audited `dashboard.html` (customers and staff) and asked for items 1�
     - The Sales page shows for anyone with `sales.view` or `orders.view`. Revenue cards and the chart need `sales.view`; the Recent orders table needs `orders.view` (without it, a short note says so). Someone with only `orders.view` sees order counts but no money.
 17. **Orders table:** row actions (Resend key email, Copy key, Open customer) move into a "⋯" menu; clicking a row opens a side panel with the whole order (key hidden as in 10).
 
+18. **Customer profile page for staff** (replaces the order side panel in 17 and today's stacked account boxes). "Open customer", a row in Customers and the customer link in an order all open it. It has:
+    - a header: cover banner, a large initials avatar (colour from the name), the username, an "Active customer / No active key / Banned" badge, the email, forum name, joined date and **last seen**, then badges: Email confirmed, **Discord linked · name**, **N reviews · ★ average**;
+    - actions: Message (opens their live chat if they have one), Generate keys, and "⋯" (Copy account ID);
+    - tabs: **Overview** (total spent, orders, active keys, HWID resets; the active key with its tools; an activity timeline of orders, staff key changes, reviews and the Discord link, newest first), **Keys** (today's key cards and tools, keys hidden), **Orders**, **Staff log**;
+    - a right column with account facts, **staff notes** and a red "Danger zone" holding Ban and Delete account;
+    - the existing bug fixed where the header said "2 orders" but the Orders box said "No orders yet".
+19. **The customer's own profile** (replaces "Account settings"; menu item "Profile"). Inside the dashboard: the same cover and avatar header with their username, "Member since", badges (Email confirmed, Discord linked, Verified buyer once they have a paid order, their review count), and a few numbers (games owned, active keys, days as a member). Tabs: **Profile** (the header, a "Link your Discord" card, their reviews) and **Settings** (everything on today's account page: username, password, email confirmation, sign-out everywhere if present, delete account).
+
+### The profile extras (all four, as asked)
+- **Last seen:** the account's last sign-in or token refresh from Firebase Auth (already read by the server today). Shown as "12 min ago"; staff only.
+- **Review badge:** count and average of the account's reviews (`reviews` where `uid` matches, removed ones left out). Staff profile and the customer's own profile.
+- **Discord linked:** new. The customer presses "Link Discord" on their profile and gets a code (8 characters, valid 10 minutes). In the Discord server they run `/link code:XXXXXXXX`; the bot sends it to a new `/api/bot-link` (bot secret, like the other bot endpoints), which saves `{ discordId, discordName, linkedAt }` on the account (server-only collection `account_discord/{uid}`). One Discord account links to one site account; linking again replaces it; Unlink is on the profile. Reviews left by a linked Discord account are tied to the profile. The bot needs the new `/link` command registered and a redeploy (it deploys from this repo on Railway).
+- **Staff notes:** new. One free-text note per customer (up to 2,000 characters), saved by `/api/staff-note` in a server-only collection `staff_notes/{uid}` with who changed it and when. Readable and writable by staff with "Look up customers and keys" (`customers.view`). Never shown to the customer; deleted with the account.
+
 ## Non-goals
 
 - No change to what data customers or staff can read, except the new `sales.view`, which only ever exposes totals.
 - No refunds or cancellations (the "Refund / cancel" item in the mockup was only an example).
 - The home page game switcher is a separate piece of work (still waiting on the art question).
+- No uploaded profile pictures: avatars are initials. No public profiles: profiles are seen by the customer and staff only (the forum keeps its own member pages).
 
 ## Anti-goals
 
