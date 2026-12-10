@@ -42,8 +42,8 @@ function seed() {
       inc1: { title: 'Game patch: offsets updated', description: 'Exile RR works again after today’s game update.', severity: 'resolved', createdAt: iso(now - 6 * DAY) }
     },
     orders: {
-      'EX-OTHER001': { email: 'buyer@example.com', productId: 'exile-rr', planId: '30d', planDays: 30, price: 29.99, discountCode: null, key: 'EXILE-SAMPLE-OTHER-0001', status: 'delivered', createdAt: iso(now - 4 * DAY) },
-      'EX-OTHER002': { email: 'second@example.com', productId: 'exile-rr', planId: '1d', planDays: 1, price: 5.99, discountCode: null, key: 'EXILE-SAMPLE-OTHER-0002', status: 'delivered', createdAt: iso(now - 9 * DAY) }
+      'EX-OTHER001': { uid: 'u_player', email: 'player@example.com', productId: 'exile-rr', planId: '30d', planDays: 30, price: 29.99, discountCode: null, key: 'EXILE-SAMPLE-OTHER-0001', status: 'delivered', createdAt: iso(now - 4 * DAY) },
+      'EX-OTHER002': { uid: null, email: 'second@example.com', productId: 'exile-rr', planId: '1d', planDays: 1, price: 5.99, discountCode: null, key: 'EXILE-SAMPLE-OTHER-0002', status: 'delivered', createdAt: iso(now - 9 * DAY) }
     }
   };
 }
@@ -64,7 +64,7 @@ function shopOrders() {
   try {
     const shop = JSON.parse(sessionStorage.getItem(SHOP_KEY));
     const list = shop && Array.isArray(shop.orders) ? shop.orders : [];
-    return Object.fromEntries(list.map(o => [o.id, { ...o, email: 'you@example.com', id: undefined }]));
+    return Object.fromEntries(list.map(o => [o.id, { ...o, uid: 'u_preview', email: 'you@example.com', id: undefined }]));
   } catch (e) {
     return {};
   }

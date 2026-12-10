@@ -1581,7 +1581,7 @@ function renderOrders() {
   const list = filteredOrders();
   $('orderCount').textContent = `${list.length} order${list.length === 1 ? '' : 's'}${state.ordersMore ? ' loaded so far' : ''}`;
 
-  body.innerHTML = list.map(o => `<tr data-id="${esc(o.id)}">
+  body.innerHTML = list.map(o => `<tr data-id="${esc(o.id)}" class="${o.uid && staffCan('customers.view') ? 'is-link' : ''}" title="${o.uid && staffCan('customers.view') ? 'Open the customer' : ''}">
     <td data-label="Order" class="mono">${esc(o.id)}${o.note ? `<span class="cell-sub">${esc(o.note)}</span>` : ''}</td>
     <td data-label="Date" class="mono">${esc(fmtDateTime(o.createdAt))}</td>
     <td data-label="Email"><span class="cell-email" title="${esc(o.email)}">${esc(o.email) || '—'}</span></td>
@@ -1590,11 +1590,42 @@ function renderOrders() {
     <td data-label="Code" class="mono">${esc(o.discountCode) || '—'}</td>
     <td data-label="Key">${o.key ? keyHtml(o.key, esc) : '—'}</td>
     <td data-label="Status">${orderBadge(o.status)}${o.emailError ? '<span class="cell-sub cell-warn">Email not sent</span>' : ''}</td>
-    <td data-label=""><div class="table-actions"><button type="button" data-action="resend">Resend email</button></div></td>
+    <td data-label="" class="cell-menu">${orderMenu(o)}</td>
   </tr>`).join('') || `<tr><td colspan="9" class="cell-empty">${state.orders.length ? 'No orders match.' : 'No orders yet. Use Create order when a customer has paid you directly.'}</td></tr>`;
 
   foot.hidden = !state.ordersMore;
   $('ordersFootText').textContent = state.ordersMore ? `The newest ${state.orders.length} orders are loaded. Search only looks through these.` : '';
+}
+
+/* The row's actions, behind a "⋯" button: only those this staff member can use. */
+function orderMenu(o) {
+  const items = [
+    staffCan('orders.manage') ? '<button type="button" role="menuitem" data-action="resend">Resend key email</button>' : '',
+    o.key ? '<button type="button" role="menuitem" data-action="copy-key">Copy key</button>' : '',
+    o.uid && staffCan('customers.view') ? '<button type="button" role="menuitem" data-action="open-customer">Open customer</button>' : ''
+  ].filter(Boolean);
+  if (!items.length) return '';
+  return `<div class="row-menu">
+    <button type="button" class="row-menu-btn" data-action="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for order ${esc(o.id)}">⋯</button>
+    <div class="row-menu-list" role="menu" hidden>${items.join('')}</div>
+  </div>`;
+}
+function closeRowMenus(except = null) {
+  document.querySelectorAll('.row-menu-list').forEach(list => {
+    if (list === except) return;
+    list.hidden = true;
+    list.previousElementSibling.setAttribute('aria-expanded', 'false');
+  });
+}
+document.addEventListener('click', (e) => { if (!e.target.closest('.row-menu')) closeRowMenus(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRowMenus(); });
+
+/* Opens the customer's profile on its Orders tab, with this order marked. */
+function openOrderCustomer(order) {
+  if (!order) return;
+  if (!order.uid || !staffCan('customers.view')) { toast('This order isn’t linked to an account.', true); return; }
+  window.location.hash = '#customers';
+  openAccount(order.uid, { tab: 'orders', order: order.id });
 }
 
 async function resendDelivery(orderId) {
@@ -1606,11 +1637,24 @@ async function resendDelivery(orderId) {
 }
 
 function onOrdersClick(e) {
+  if (e.target.closest('[data-kmask]')) return;   // Show / Copy on the key: handled by js/key-mask.js
   const btn = e.target.closest('button[data-action]');
-  if (!btn) return;
-  const row = btn.closest('tr[data-id]');
+  const row = e.target.closest('tr[data-id]');
   if (!row) return;
   const id = row.dataset.id;
+  if (!btn) {   // a click on the row itself opens the customer
+    openOrderCustomer(state.orders.find(o => o.id === id));
+    return;
+  }
+  if (btn.dataset.action === 'menu') {
+    const list = btn.nextElementSibling;
+    closeRowMenus(list);
+    list.hidden = !list.hidden;
+    btn.setAttribute('aria-expanded', String(!list.hidden));
+    return;
+  }
+  closeRowMenus();
+  if (btn.dataset.action === 'open-customer') { openOrderCustomer(state.orders.find(o => o.id === id)); return; }
   if (btn.dataset.action === 'copy-key') {
     const order = state.orders.find(o => o.id === id);
     if (order) copyKey(order.key);
