@@ -60,7 +60,8 @@ const state = {
   status: null,       // null = site/status does not exist
   incidents: [],
   legacyPlans: null,
-  errors: { catalog: '', stock: '', orders: '', codes: '', status: '', incidents: '' }
+  sales: null,
+  errors: { catalog: '', stock: '', orders: '', codes: '', status: '', incidents: '', sales: '' }
 };
 
 const editor = { id: null, draft: null, dirty: false };
@@ -242,7 +243,8 @@ async function loadAll(quiet = false) {
     if (staffCan('stock.manage')) loads.push(loadStock());
     if (staffCan('orders.view')) loads.push(loadOrders(true));
     if (staffCan('codes.manage')) loads.push(loadCodes());
-    if (staffCan('status.manage') || staffCan('orders.view')) loads.push(loadStatus());
+    if (staffCan('status.manage') || staffCan('orders.view') || staffCan('sales.view')) loads.push(loadStatus());
+    if (staffCan('sales.view')) loads.push(loadSales());
     if (staffCan('status.manage')) loads.push(loadIncidents());
     await Promise.all(loads);
     await findLegacyPlans();
@@ -379,8 +381,66 @@ async function findLegacyPlans() {
 function openModal(id) { document.getElementById(id).classList.add('visible'); }
 function closeModal(id) { document.getElementById(id).classList.remove('visible'); }
 
+// ---- Sales totals (See sales): from /api/staff-sales, totals only, never orders ----
+let salesDays = 30;
+async function loadSales(days = salesDays) {
+  salesDays = days;
+  state.errors.sales = '';
+  const res = await api('staff-sales', { days });
+  if (res.ok) state.sales = res;
+  else { state.sales = null; state.errors.sales = res.message || 'The sales totals couldn’t be loaded.'; }
+}
+
+function renderSales() {
+  if (!staffCan('sales.view')) return;
+  const s = state.sales;
+  document.querySelectorAll('[data-sales-days]').forEach(b => b.classList.toggle('is-on', Number(b.dataset.salesDays) === salesDays));
+  if (!s) {
+    for (const id of ['salesRevenue30', 'salesOrders30', 'salesRevenue7']) $(id).textContent = '—';
+    $('salesMsg').textContent = state.errors.sales || '';
+    $('salesBars').innerHTML = '';
+    $('salesPlans').innerHTML = '';
+    return;
+  }
+  $('salesMsg').textContent = '';
+  const t = s.totals;
+  const label = s.days === 30 ? '30 days' : `${s.days} days`;
+  document.querySelector('#salesRevenue30').closest('.stat-card').querySelector('.stat-label').textContent = `Revenue, last ${label}`;
+  document.querySelector('#salesOrders30').closest('.stat-card').querySelector('.stat-label').textContent = `Orders, last ${label}`;
+  $('salesRevenue30').textContent = fmtMoney(t.revenue);
+  const change = t.previousRevenue > 0 ? Math.round(((t.revenue - t.previousRevenue) / t.previousRevenue) * 100) : null;
+  $('salesRevenue30Sub').textContent = change == null ? `Nothing in the ${label} before` : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)}% vs the ${label} before`;
+  $('salesRevenue30Sub').className = 'stat-sub ' + (change == null ? '' : change >= 0 ? 'is-up' : 'is-down');
+  $('salesOrders30').textContent = String(t.orders);
+  $('salesOrders30Sub').textContent = t.orders ? `${fmtMoney(t.average)} average order` : 'No paid orders yet';
+  $('salesRevenue7').textContent = fmtMoney(s.last7.revenue);
+  $('salesRevenue7Sub').textContent = `${s.last7.orders} ${s.last7.orders === 1 ? 'order' : 'orders'}`;
+
+  const max = Math.max(...s.series.map(d => d.revenue), 0);
+  $('salesBars').innerHTML = s.series.map(d => {
+    const h = max ? Math.max(2, Math.round((d.revenue / max) * 100)) : 2;
+    const day = new Date(d.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return `<span class="sales-bar${d.revenue ? '' : ' is-zero'}" style="height:${h}%" title="${esc(day)} · ${esc(fmtMoney(d.revenue))} · ${d.orders} ${d.orders === 1 ? 'order' : 'orders'}"></span>`;
+  }).join('');
+  const first = s.series[0], last = s.series[s.series.length - 1];
+  const fmt = (d) => new Date(d.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  $('salesAxis').innerHTML = first ? `<span>${esc(fmt(first))}</span><span>Today</span>` : '';
+
+  const top = s.plans[0] ? s.plans[0].orders : 0;
+  $('salesPlans').innerHTML = s.plans.length
+    ? s.plans.map(p => `<li><span>${esc(p.name)}</span><span class="sales-plan-bar"><i style="width:${top ? Math.round((p.orders / top) * 100) : 0}%"></i></span><span>${p.orders} · ${esc(fmtMoney(p.revenue))}</span></li>`).join('')
+    : '<li class="cell-empty">No paid orders in this period.</li>';
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-sales-days]');
+  if (!btn) return;
+  busy(btn, async () => { await loadSales(Number(btn.dataset.salesDays)); renderSales(); });
+});
+
 function renderAll() {
   renderSelects();
+  renderSales();
   renderOverview();
   renderProductTabs();
   renderProductNotices();
@@ -414,6 +474,9 @@ function currentDaysUndetected(s) {
 }
 
 function renderOverview() {
+  const countsOnly = staffCan('orders.view') && !staffCan('sales.view');
+  document.querySelectorAll('[data-counts-only]').forEach(el => { el.hidden = !countsOnly; });
+  $('ordersLockNote').hidden = !(staffCan('sales.view') && !staffCan('orders.view'));
   $('overviewDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
   // Orders in the last 7 and 30 days
@@ -432,7 +495,8 @@ function renderOverview() {
     const total = inWindow.reduce((sum, o) => sum + (Number(o.price) || 0), 0);
     const incomplete = state.ordersMore && oldestLoadedOrder() >= cutoff;
     valueEl.textContent = inWindow.length + (incomplete ? '+' : '');
-    subEl.textContent = money(total) + ' total' + (incomplete ? ' so far loaded' : '');
+    // Money only with See sales (whose cards show it); here, counts only.
+    subEl.textContent = (staffCan('sales.view') ? money(total) + ' total' : 'orders') + (incomplete ? ' so far loaded' : '');
   }
 
   // Key stock
@@ -481,7 +545,8 @@ function renderOverview() {
     }
     summary.innerHTML = rows.join('') || '<tr><td colspan="4" class="cell-empty">No product has plans yet. Add plans under Products.</td></tr>';
 
-    if (low.length) {
+    // Only someone who can see the stock gets told it's low (otherwise the list above is empty, not short).
+    if (low.length && staffCan('stock.manage')) {
       lowNote.innerHTML = `<strong>Low stock.</strong> Fewer than ${LOW_STOCK} keys are available for:<ul>${low.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
       lowNote.hidden = false;
     } else {

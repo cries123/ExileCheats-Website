@@ -172,7 +172,7 @@ function renderAll() {
 /* The staff pages and the permissions that open them ('owner' = the owner only,
    'staff' = anyone on the staff). */
 const STAFF_PAGES = {
-  sales: ['orders.view'],
+  sales: ['sales.view', 'orders.view'],
   customers: ['customers.view'],
   chats: ['chat.answer'],
   'all-orders': ['orders.view'],

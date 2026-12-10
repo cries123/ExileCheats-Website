@@ -329,13 +329,29 @@
             </div>
           </div>
 
+          <!-- Money (See sales, from /api/staff-sales, totals only) or, with only See orders, order counts -->
           <div class="stats-row">
-            <div class="stat-card glass-card">
+            <div class="stat-card glass-card" data-needs="sales.view">
+              <div class="stat-label">Revenue, last 30 days</div>
+              <div class="stat-value" id="salesRevenue30">—</div>
+              <div class="stat-sub" id="salesRevenue30Sub"></div>
+            </div>
+            <div class="stat-card glass-card" data-needs="sales.view">
+              <div class="stat-label">Orders, last 30 days</div>
+              <div class="stat-value" id="salesOrders30">—</div>
+              <div class="stat-sub" id="salesOrders30Sub"></div>
+            </div>
+            <div class="stat-card glass-card" data-needs="sales.view">
+              <div class="stat-label">Revenue, last 7 days</div>
+              <div class="stat-value" id="salesRevenue7">—</div>
+              <div class="stat-sub" id="salesRevenue7Sub"></div>
+            </div>
+            <div class="stat-card glass-card" data-counts-only hidden>
               <div class="stat-label">Orders, last 7 days</div>
               <div class="stat-value" id="statOrders7">—</div>
               <div class="stat-sub" id="statOrders7Sub"></div>
             </div>
-            <div class="stat-card glass-card">
+            <div class="stat-card glass-card" data-counts-only hidden>
               <div class="stat-label">Orders, last 30 days</div>
               <div class="stat-value" id="statOrders30">—</div>
               <div class="stat-sub" id="statOrders30Sub"></div>
@@ -350,6 +366,25 @@
               <div class="stat-value stat-value--badge" id="statStatus">—</div>
               <div class="stat-sub" id="statStatusSub"></div>
             </div>
+          </div>
+
+          <div class="glass-card sales-chart" data-needs="sales.view">
+            <div class="sales-chart-head">
+              <h2>Revenue per day</h2>
+              <div class="seg" role="group" aria-label="How many days">
+                <button type="button" data-sales-days="7">7 days</button>
+                <button type="button" data-sales-days="30" class="is-on">30 days</button>
+                <button type="button" data-sales-days="90">90 days</button>
+              </div>
+            </div>
+            <div class="sales-bars" id="salesBars" role="img" aria-label="Revenue per day"></div>
+            <div class="sales-axis" id="salesAxis"></div>
+            <p class="admin-msg" id="salesMsg" role="status"></p>
+          </div>
+
+          <div class="glass-card sales-plans" data-needs="sales.view">
+            <h2>Best-selling plans</h2>
+            <ul id="salesPlans"></ul>
           </div>
 
           <div class="admin-note admin-note--warn" id="lowStockNote" hidden></div>
@@ -371,7 +406,9 @@
             </div>
           </div>
 
-          <div class="admin-section">
+          <div class="admin-note sales-lock" id="ordersLockNote" hidden>The order list and customers’ emails need the “See orders” permission. Ask the owner if you need them.</div>
+
+          <div class="admin-section" data-needs="orders.view">
             <div class="admin-section-header">
               <h2>Recent orders</h2>
               <a class="btn btn-ghost btn-sm" href="#all-orders">View all</a>

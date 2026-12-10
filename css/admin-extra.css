@@ -870,3 +870,26 @@ body[data-staff] .chat-launcher { display: none; }
   color: var(--ember); background: rgba(255, 154, 92, 0.1); border: 1px solid rgba(255, 154, 92, 0.3); border-radius: 4px; padding: 1px 6px;
 }
 .app-user .app-role[hidden] { display: none; }
+
+/* ---- Sales: revenue chart and best-selling plans (See sales) ---- */
+.stat-sub.is-up { color: var(--green); }
+.stat-sub.is-down { color: var(--red); }
+.sales-chart { padding: 18px 20px; margin-bottom: 16px; }
+.sales-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.sales-chart-head h2, .sales-plans h2 { font-size: 1rem; }
+.seg { display: inline-flex; border: 1px solid var(--border-glass-hover); border-radius: var(--radius-md); overflow: hidden; }
+.seg button { background: none; border: 0; padding: 5px 12px; font: 500 0.78rem var(--font); color: var(--text-secondary); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border-glass); }
+.seg button.is-on { background: var(--bg-tertiary); color: var(--text-primary); }
+.sales-bars { display: flex; align-items: flex-end; gap: 3px; height: 180px; border-bottom: 1px solid var(--border-glass); }
+.sales-bar { flex: 1; min-width: 2px; border-radius: 3px 3px 0 0; background: linear-gradient(to top, rgba(240, 68, 56, 0.55), var(--red)); transition: filter 0.15s ease; }
+.sales-bar:hover { filter: brightness(1.3); }
+.sales-bar.is-zero { background: var(--border-glass-hover); }
+.sales-axis { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-tertiary); margin-top: 6px; }
+.sales-plans { padding: 18px 20px; margin-bottom: 16px; }
+.sales-plans ul { list-style: none; display: grid; gap: 8px; margin-top: 12px; }
+.sales-plans li { display: grid; grid-template-columns: minmax(120px, 200px) 1fr auto; gap: 12px; align-items: center; font-size: 0.86rem; }
+.sales-plan-bar { height: 8px; border-radius: 4px; background: var(--bg-tertiary); overflow: hidden; }
+.sales-plan-bar i { display: block; height: 100%; background: var(--ember); border-radius: 4px; }
+.sales-lock { margin-bottom: 16px; }
+.sales-lock[hidden] { display: none; }
