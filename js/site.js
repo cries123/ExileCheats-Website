@@ -96,7 +96,9 @@
         mod.watchStatus(function (status, meta) {
           if (!meta) { footerStatus.hidden = true; return; }
           footerStatus.className = 'status-badge footer-status ' + meta.cls;
-          footerStatus.querySelector('[data-footer-status-text]').textContent = 'Exile RR: ' + meta.label;
+          // Brand-wide while all is well; name the product when it isn't, so people know which game.
+          footerStatus.querySelector('[data-footer-status-text]').textContent =
+            meta.cls === 'undetected' ? 'All systems operational' : 'Exile RR: ' + meta.label;
           footerStatus.hidden = false;
         }, function () { footerStatus.hidden = true; });
       }).catch(function () { /* no status line is better than a wrong one */ });
