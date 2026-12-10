@@ -1,6 +1,6 @@
 {
-  "version": "1.0.8",
+  "version": "1.0.9",
   "url": "https://exilecheats.net/downloads/ExileRR.exe",
   "hash": "",
-  "changelog": "Critical: fixed driver blocklist registry path, EAC detection, ASR rule check, enhanced diagnostics"
+  "changelog": "Fixed SCM error 1072, service retry with randomized names"
 }
