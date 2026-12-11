@@ -750,8 +750,10 @@
 @media (max-width: 760px) {
   .hs-slide { min-height: 0; }
   .hs-copy { padding-top: 32px; padding-bottom: 120px; }
-  .hs-tabs { grid-template-columns: repeat(3, minmax(150px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; margin-top: -96px; padding-bottom: 4px; }
-  .hs-tab { scroll-snap-align: start; padding: 8px 10px; gap: 8px; }
+  /* Each tab is as wide as its words; the row scrolls sideways instead of clipping them. */
+  .hs-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-top: -96px; padding-bottom: 4px; }
+  .hs-tabs::-webkit-scrollbar { display: none; }
+  .hs-tab { scroll-snap-align: start; padding: 8px 14px 8px 10px; gap: 10px; white-space: nowrap; }
   .hs-tab img { width: 44px; height: 30px; }
   .hs-tab strong { font-size: 0.88rem; }
 }
